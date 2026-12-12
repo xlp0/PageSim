@@ -87,7 +87,7 @@
   },
   "homepage": "https://github.com/xlp0/PageSim#readme",
   "devDependencies": {
-    "@antithesishq/bombadil": "0.7.10",
+    "@antithesishq/bombadil": "0.8.0",
     "@playwright/test": "^1.57.0",
     "ajv": "^8.20.0",
     "esbuild": "^0.27.1",

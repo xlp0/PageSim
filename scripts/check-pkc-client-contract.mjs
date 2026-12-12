@@ -93,12 +93,13 @@ export function runNegativeControls() {
   assert.ok(badLock.some((v) => v.includes('node_modules/react')));
 }
 
-function walkJsFiles(dir, out = []) {
+function walkClientFiles(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (ent.name === 'node_modules' || ent.name === 'dist' || ent.name === 'tests') continue;
     const full = path.join(dir, ent.name);
-    if (ent.isDirectory()) walkJsFiles(full, out);
-    else if (/\.(js|mjs|jsx)$/.test(ent.name)) out.push(full);
+    if (ent.isDirectory()) walkClientFiles(full, out);
+    else if (/\.(js|mjs|jsx|ts|tsx)$/.test(ent.name)) out.push(full);
   }
   return out;
 }
@@ -120,16 +121,24 @@ export function verifyLandingPageClientContract(rootDir = LANDING_ROOT, { buildF
   }
 
   const astroDir = path.join(rootDir, 'dist', 'client', '_astro');
-  const builtFiles = walkJsFiles(astroDir);
+  const builtFiles = walkClientFiles(astroDir);
   assert.ok(builtFiles.length > 0, 'Expected non-empty LandingPage dist/client/_astro bundle');
 
-  const clientSources = [...builtFiles, ...walkJsFiles(path.join(rootDir, 'src', 'islands'))];
+  const packageFiles = walkClientFiles(path.join(rootDir, 'packages'));
+  const clientSources = [
+    ...builtFiles,
+    ...walkClientFiles(path.join(rootDir, 'src', 'islands')),
+    ...packageFiles,
+  ];
   const leaked = [];
   for (const file of clientSources) {
+    const rel = path.relative(rootDir, file).replace(/\\/g, '/');
     const code = fs.readFileSync(file, 'utf8');
-    const hits = findForbiddenClientImports(code);
+    const hits = findForbiddenClientImports(code).filter(
+      (spec) => !(rel.startsWith('packages/server/') && (spec === 'ws' || spec === 'clm-kernel')),
+    );
     if (hits.length > 0) {
-      leaked.push(`${path.relative(rootDir, file)}: ${hits.join(', ')}`);
+      leaked.push(`${rel}: ${hits.join(', ')}`);
     }
   }
   assert.deepEqual(leaked, [], `Forbidden client imports found: ${leaked.join('; ')}`);
@@ -142,11 +151,41 @@ export function verifyLandingPageClientContract(rootDir = LANDING_ROOT, { buildF
   return {
     wsServerSha256: wsHash,
     builtChunkCount: builtFiles.length,
-    islandsScanned: walkJsFiles(path.join(rootDir, 'src', 'islands')).length,
+    islandsScanned: walkClientFiles(path.join(rootDir, 'src', 'islands')).length,
+    packagesScanned: packageFiles.length,
   };
 }
 
+export function runSelfTest(rootDir = LANDING_ROOT) {
+  const canaryPath = path.join(rootDir, 'packages', 'islands', '__tkn15_react_selftest__.ts');
+  fs.mkdirSync(path.dirname(canaryPath), { recursive: true });
+  fs.writeFileSync(canaryPath, "import React from 'react';\nexport const leak = React;\n", 'utf8');
+  let caught = false;
+  try {
+    verifyLandingPageClientContract(rootDir, { buildFirst: false });
+  } catch (err) {
+    if (String(err?.message ?? err).includes('__tkn15_react_selftest__.ts') && String(err?.message ?? err).includes('react')) {
+      caught = true;
+    } else {
+      throw err;
+    }
+  } finally {
+    fs.rmSync(canaryPath, { force: true });
+  }
+  assert.equal(caught, true, 'Self-test failed: planted react import in packages/islands/*.ts was not rejected');
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const selfTest = process.argv.includes('--self-test');
   const report = verifyLandingPageClientContract(LANDING_ROOT, { buildFirst: true });
-  console.log(`[check-pkc-client-contract] PASS (wsSha256=${report.wsServerSha256}, chunks=${report.builtChunkCount}, islands=${report.islandsScanned})`);
+  if (selfTest) {
+    runSelfTest(LANDING_ROOT);
+    console.log(
+      `[check-pkc-client-contract] SELF-TEST PASS (wsSha256=${report.wsServerSha256}, chunks=${report.builtChunkCount}, islands=${report.islandsScanned}, packages=${report.packagesScanned})`,
+    );
+  } else {
+    console.log(
+      `[check-pkc-client-contract] PASS (wsSha256=${report.wsServerSha256}, chunks=${report.builtChunkCount}, islands=${report.islandsScanned}, packages=${report.packagesScanned})`,
+    );
+  }
 }

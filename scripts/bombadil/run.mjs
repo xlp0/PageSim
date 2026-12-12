@@ -69,7 +69,7 @@ export function prepareOutputDir(outputPath, { repoRoot = REPO_ROOT, target, now
   const dir = outputPath
     ? path.resolve(outputPath)
     : path.join(repoRoot, 'bombadil-output', `${target}-${now.toISOString().replace(/[:.]/g, '-')}`);
-  if (fs.existsSync(path.join(dir, 'trace.jsonl'))) {
+  if (fs.existsSync(path.join(dir, 'trace.jsonl')) || fs.existsSync(path.join(dir, 'trace.bin'))) {
     throw new Error(`Output path ${dir} already holds a trace.jsonl. Bombadil refuses to overwrite it.`);
   }
   fs.mkdirSync(dir, { recursive: true });
@@ -134,10 +134,11 @@ export function resolveRunPlan(options, { env = process.env, repoRoot = REPO_ROO
     return {
       startUrl: entry.startUrl,
       outputDir: entry.outputDir,
+      traceFile: path.join(entry.outputDir, 'trace.bin'),
       args: [
         'browser', 'test', '--headless', '--exit-on-violation',
         '--time-limit', options.timeLimit,
-        '--output-path', entry.outputDir,
+        '--output-path', path.join(entry.outputDir, 'trace.bin'),
         ...entry.allowUrls.flatMap((pattern) => ['--allow-url', pattern]),
         ...envExtraArgs(cleanEnv),
         ...options.extra,

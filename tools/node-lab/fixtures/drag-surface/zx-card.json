@@ -1,0 +1,10 @@
+{
+  "schema": "tkn.drag_surface_fixture.v1",
+  "specId": "zx-drag-fixture",
+  "title": "Seeded ZX Drag Surface Card",
+  "targets": [
+    { "id": "t-alpha", "x": 180, "y": 80 },
+    { "id": "t-beta", "x": 180, "y": 80 },
+    { "id": "t-gamma", "x": 340, "y": 80 }
+  ]
+}

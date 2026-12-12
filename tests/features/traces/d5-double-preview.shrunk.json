@@ -1,0 +1,22 @@
+{
+  "schema": "tkn.shrunk_trace.v1",
+  "law": "D5",
+  "fault": "d5-double-preview",
+  "property": "d5_single_preview_at_coincident_targets",
+  "shrunk_exit_code": 0,
+  "state_count": 2,
+  "states": [
+    {
+      "step": 0,
+      "timestamp": 1797091350144022,
+      "action": null,
+      "violations": []
+    },
+    {
+      "step": 1,
+      "timestamp": 1797091350168397,
+      "action": null,
+      "violations": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@pkc/islands",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "dependencies": {
+    "preact": "11.1.0"
+  },
+  "devDependencies": {
+    "jsdom": "27.4.0"
+  }
+}

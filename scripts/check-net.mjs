@@ -16,6 +16,7 @@ export const ROOT_DIR = path.resolve(SCRIPT_DIR, '..');
 export const NET_ENVELOPE_SCHEMA = 'urn:gqc:net-envelope:v1';
 export const DEFAULT_NET_FILES = [
   'src/net/workbench-net.yaml',
+  'src/net/composed-app-net.yaml',
   'tests/fixtures/spa-test-target.graph.json'
 ];
 

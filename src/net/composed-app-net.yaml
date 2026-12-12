@@ -1,0 +1,288 @@
+schema: urn:gqc:net-envelope:v1
+netId: tkn-composed-app-net
+targetHandle: mcard:workbench:tkn-composed-app
+entryPlaceId: p_page_console
+topology:
+  name: tkn-composed-app-net
+  places:
+    - id: p_page_console
+      initialTokens: 1
+      description: Composed desktop Console entry mounting ExaminationPacksPresenter and @pkc/islands
+    - id: p_page_workbench
+      initialTokens: 0
+      description: Composed desktop Workbench read-only card and pack viewer
+    - id: p_page_drag_surface
+      initialTokens: 0
+      description: Declarative DragSurface fixture route (/dp-drag-surface/) for D1b, D5, D6, D7 exploration
+    - id: p_view_drag_preview
+      initialTokens: 0
+      description: Active drag preview state on the seeded ZX DragSurface
+    - id: p_pending_pack_exam
+      initialTokens: 0
+      description: In-flight gateway exam.run execution through the test-only invoke seam
+    - id: p_error_digest_refused
+      initialTokens: 0
+      description: Recoverable error state when a malformed hash or digest mismatch is refused
+  transitions:
+    - id: t_console_to_workbench
+      inputs:
+        - p_page_console
+      outputs:
+        - p_page_workbench
+    - id: t_workbench_to_console
+      inputs:
+        - p_page_workbench
+      outputs:
+        - p_page_console
+    - id: t_console_to_drag_surface
+      inputs:
+        - p_page_console
+      outputs:
+        - p_page_drag_surface
+    - id: t_drag_surface_to_console
+      inputs:
+        - p_page_drag_surface
+      outputs:
+        - p_page_console
+    - id: t_drag_begin_preview
+      inputs:
+        - p_page_drag_surface
+      outputs:
+        - p_view_drag_preview
+    - id: t_drag_settle_or_cancel
+      inputs:
+        - p_view_drag_preview
+      outputs:
+        - p_page_drag_surface
+    - id: t_exam_request
+      inputs:
+        - p_page_console
+      outputs:
+        - p_pending_pack_exam
+    - id: t_exam_ok
+      inputs:
+        - p_pending_pack_exam
+      outputs:
+        - p_page_console
+    - id: t_exam_digest_fail
+      inputs:
+        - p_pending_pack_exam
+      outputs:
+        - p_error_digest_refused
+    - id: t_recover_digest_error
+      inputs:
+        - p_error_digest_refused
+      outputs:
+        - p_page_console
+bindings:
+  places:
+    p_page_console:
+      kind: page
+      surface: composed-app
+      pageId: page_composed_console
+      pagePath: console/index.html
+      route: /console/
+      routeAliases:
+        - /console/index.html
+      routeHandle: mcard:route:/console/index.html
+      clmTypeUri: clm://type/view/tkn/console
+      mcardHash: null
+      migrationState: astro-islands
+      entry: true
+      deepLinkEntry: true
+      owner: UX Designer and Test Architect
+    p_page_workbench:
+      kind: page
+      surface: composed-app
+      pageId: page_composed_workbench
+      pagePath: workbench/index.html
+      route: /workbench/
+      routeAliases:
+        - /workbench/index.html
+      routeHandle: mcard:route:/workbench/index.html
+      clmTypeUri: clm://type/view/tkn/workbench
+      mcardHash: null
+      migrationState: astro-islands
+      entry: false
+      deepLinkEntry: true
+      owner: UX Designer and Test Architect
+    p_page_drag_surface:
+      kind: page
+      surface: composed-app
+      pageId: page_composed_drag_surface
+      pagePath: dp-drag-surface/index.html
+      route: /dp-drag-surface/
+      routeAliases:
+        - /dp-drag-surface/index.html
+      routeHandle: mcard:route:/dp-drag-surface/index.html
+      clmTypeUri: clm://type/view/tkn/drag-surface
+      mcardHash: null
+      migrationState: astro-islands
+      entry: false
+      deepLinkEntry: true
+      owner: UX Designer and Test Architect
+    p_view_drag_preview:
+      kind: view
+      surface: composed-app
+      parentPlaceId: p_page_drag_surface
+      route: /dp-drag-surface/
+      routeHandle: mcard:view:/dp-drag-surface/preview
+      clmTypeUri: clm://type/view/tkn/drag-preview
+      mcardHash: null
+      owner: UX Designer and Test Architect
+    p_pending_pack_exam:
+      kind: pending
+      surface: composed-app
+      parentPlaceId: p_page_console
+      route: /console/
+      routeHandle: mcard:pending:/console/exam
+      clmTypeUri: clm://type/view/tkn/pending-exam
+      mcardHash: null
+      owner: Test Architect
+    p_error_digest_refused:
+      kind: error
+      surface: composed-app
+      parentPlaceId: p_page_console
+      route: /console/
+      routeHandle: mcard:error:/console/digest-refused
+      clmTypeUri: clm://type/view/tkn/error-digest-refused
+      mcardHash: null
+      owner: Test Architect
+  transitions:
+    t_console_to_workbench:
+      kind: link
+      surface: composed-app
+      linkId: console_to_workbench
+      fromPlaceId: p_page_console
+      toPlaceId: p_page_workbench
+      route: /workbench/
+      triggerHref: /workbench/
+      trigger: Open Workbench view
+      triggerSource:
+        file: app/frontend/src/composeSubmodules.ts
+        selector: '[data-testid="composed-nav-workbench"]'
+      ownerPage: console/index.html
+      owner: UX Designer and Test Architect
+    t_workbench_to_console:
+      kind: link
+      surface: composed-app
+      linkId: workbench_to_console
+      fromPlaceId: p_page_workbench
+      toPlaceId: p_page_console
+      route: /console/
+      triggerHref: /console/
+      trigger: Return to Console view
+      triggerSource:
+        file: app/frontend/src/composeSubmodules.ts
+        selector: '[data-testid="composed-nav-console"]'
+      ownerPage: workbench/index.html
+      owner: UX Designer and Test Architect
+    t_console_to_drag_surface:
+      kind: link
+      surface: composed-app
+      linkId: console_to_drag_surface
+      fromPlaceId: p_page_console
+      toPlaceId: p_page_drag_surface
+      route: /dp-drag-surface/
+      triggerHref: /dp-drag-surface/
+      trigger: Open DragSurface fixture route
+      triggerSource:
+        file: mcard-studio/src/pages/dp-drag-surface.astro
+        selector: '[data-testid="zx-drag-handle"]'
+      ownerPage: console/index.html
+      owner: UX Designer and Test Architect
+    t_drag_surface_to_console:
+      kind: link
+      surface: composed-app
+      linkId: drag_surface_to_console
+      fromPlaceId: p_page_drag_surface
+      toPlaceId: p_page_console
+      route: /console/
+      triggerHref: /console/
+      trigger: Return from DragSurface to Console
+      triggerSource:
+        file: mcard-studio/src/pages/dp-drag-surface.astro
+        selector: '[data-testid="drag-surface-back"]'
+      ownerPage: dp-drag-surface/index.html
+      owner: UX Designer and Test Architect
+    t_drag_begin_preview:
+      kind: client-route
+      surface: composed-app
+      linkId: drag_begin_preview
+      fromPlaceId: p_page_drag_surface
+      toPlaceId: p_view_drag_preview
+      route: /dp-drag-surface/
+      trigger: Pointer or keyboard preview activation on zx-drag-handle
+      triggerSource:
+        file: mcard-studio/src/pages/dp-drag-surface.astro
+        selector: '[data-testid="zx-drag-handle"]'
+      ownerPage: dp-drag-surface/index.html
+      owner: UX Designer and Test Architect
+    t_drag_settle_or_cancel:
+      kind: client-route
+      surface: composed-app
+      linkId: drag_settle_or_cancel
+      fromPlaceId: p_view_drag_preview
+      toPlaceId: p_page_drag_surface
+      route: /dp-drag-surface/
+      trigger: Drag settle or Escape cancel returning to DragSurface idle state
+      triggerSource:
+        file: mcard-studio/src/pages/dp-drag-surface.astro
+        selector: '[data-testid="zx-drag-handle"]'
+      ownerPage: dp-drag-surface/index.html
+      owner: UX Designer and Test Architect
+    t_exam_request:
+      kind: server-call-request
+      surface: composed-app
+      linkId: exam_request
+      fromPlaceId: p_page_console
+      toPlaceId: p_pending_pack_exam
+      httpMethod: POST
+      httpPath: /__tkn_bridge__/invoke
+      trigger: Gateway exam.run through test-only invoke seam
+      triggerSource:
+        file: LandingPage/tools/node-lab/lib/invoke-shim.js
+        selector: '[data-testid="pack-run-btn"]'
+      ownerPage: console/index.html
+      owner: Test Architect
+    t_exam_ok:
+      kind: server-call-ok
+      surface: composed-app
+      linkId: exam_ok
+      fromPlaceId: p_pending_pack_exam
+      toPlaceId: p_page_console
+      httpMethod: POST
+      httpPath: /__tkn_bridge__/invoke
+      trigger: Verified digest envelope returned for exam.run
+      triggerSource:
+        file: LandingPage/tools/node-lab/lib/invoke-shim.js
+        selector: '[data-testid="pack-run-btn"]'
+      ownerPage: console/index.html
+      owner: Test Architect
+    t_exam_digest_fail:
+      kind: server-call-fail
+      surface: composed-app
+      linkId: exam_digest_fail
+      fromPlaceId: p_pending_pack_exam
+      toPlaceId: p_error_digest_refused
+      httpMethod: POST
+      httpPath: /__tkn_bridge__/invoke
+      trigger: Envelope digest mismatch or hash refusal displays error badge
+      triggerSource:
+        file: LandingPage/tools/node-lab/lib/invoke-shim.js
+        selector: '[data-testid="pkc-error-badge"]'
+      ownerPage: console/index.html
+      owner: Test Architect
+    t_recover_digest_error:
+      kind: recover
+      surface: composed-app
+      linkId: recover_digest_error
+      fromPlaceId: p_error_digest_refused
+      toPlaceId: p_page_console
+      trigger: Dismiss digest refusal error and return to Console
+      triggerSource:
+        file: mcard-studio/src/ui/renderers/ExaminationPacksPresenter.tsx
+        selector: '[data-testid="pack-refresh-btn"]'
+      ownerPage: console/index.html
+      owner: Test Architect
+  staticJsonAssets: []

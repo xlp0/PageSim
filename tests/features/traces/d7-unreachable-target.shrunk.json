@@ -1,0 +1,16 @@
+{
+  "schema": "tkn.shrunk_trace.v1",
+  "law": "D7",
+  "fault": "d7-unreachable-target",
+  "property": "d7_every_target_reachable_by_keyboard",
+  "shrunk_exit_code": 0,
+  "state_count": 1,
+  "states": [
+    {
+      "step": 0,
+      "timestamp": 1797091353614437,
+      "action": null,
+      "violations": []
+    }
+  ]
+}
