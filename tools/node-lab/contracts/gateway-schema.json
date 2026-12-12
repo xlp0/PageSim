@@ -394,6 +394,12 @@
         },
         "method": {
           "enum": [
+            "agent.audit.findings",
+            "agent.audit.run",
+            "agent.continuation.status",
+            "agent.propose_write",
+            "agent.turn.run",
+            "agent.verdicts",
             "card.describe",
             "card.get",
             "card.get_stream",
@@ -488,6 +494,102 @@
         "params"
       ],
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "agent.audit.findings"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/agent.audit.findings/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "agent.audit.run"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/agent.audit.run/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "agent.continuation.status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/agent.continuation.status/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "agent.propose_write"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/agent.propose_write/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "agent.turn.run"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/agent.turn.run/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "agent.verdicts"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/agent.verdicts/params"
+              }
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -732,6 +834,38 @@
           "if": {
             "properties": {
               "method": {
+                "const": "exam.consent.approve"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.consent.approve/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "exam.consent.request"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.consent.request/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "exam.probe"
               }
             }
@@ -772,6 +906,38 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/exam.witnesses/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "grant.issue"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/grant.issue/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "grant.revoke"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/grant.revoke/params"
               }
             }
           }
@@ -828,6 +994,22 @@
           "if": {
             "properties": {
               "method": {
+                "const": "handle.relocate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.relocate/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "handle.resolve"
               }
             }
@@ -844,6 +1026,22 @@
           "if": {
             "properties": {
               "method": {
+                "const": "identity.chain"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.chain/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "identity.create"
               }
             }
@@ -852,6 +1050,22 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/identity.create/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.delegate_agent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.delegate_agent/params"
               }
             }
           }
@@ -908,6 +1122,38 @@
           "if": {
             "properties": {
               "method": {
+                "const": "identity.revoke"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.revoke/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.rotate_node"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.rotate_node/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "identity.verify_recovery"
               }
             }
@@ -916,6 +1162,134 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/identity.verify_recovery/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.chat"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.chat/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.consent.grant"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.consent.grant/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.consent.revoke"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.consent.revoke/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.models"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.models/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.providers.discover_local"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.providers.discover_local/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.providers.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.providers.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.providers.upsert"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.providers.upsert/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.secret.set"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.secret.set/params"
               }
             }
           }
@@ -1228,6 +1602,38 @@
           "if": {
             "properties": {
               "method": {
+                "const": "petname.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/petname.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "petname.set"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/petname.set/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "session.close"
               }
             }
@@ -1460,310 +1866,6 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/vault.unpin/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "exam.consent.approve"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/exam.consent.approve/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "exam.consent.request"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/exam.consent.request/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "grant.issue"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/grant.issue/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "grant.revoke"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/grant.revoke/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "handle.relocate"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/handle.relocate/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "identity.chain"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/identity.chain/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "identity.delegate_agent"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/identity.delegate_agent/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "identity.revoke"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/identity.revoke/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "identity.rotate_node"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/identity.rotate_node/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "petname.list"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/petname.list/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "petname.set"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/petname.set/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.chat"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.chat/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.consent.grant"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.consent.grant/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.consent.revoke"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.consent.revoke/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.models"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.models/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.providers.discover_local"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.providers.discover_local/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.providers.list"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.providers.list/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.providers.upsert"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.providers.upsert/params"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "method": {
-                "const": "llm.secret.set"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "params": {
-                "$ref": "#/x-node/contracts/llm.secret.set/params"
               }
             }
           }
@@ -2181,6 +2283,12 @@
         "method": {
           "type": "string",
           "enum": [
+            "agent.audit.findings",
+            "agent.audit.run",
+            "agent.continuation.status",
+            "agent.propose_write",
+            "agent.turn.run",
+            "agent.verdicts",
             "auth.challenge",
             "auth.verify",
             "card.describe",
@@ -2431,6 +2539,66 @@
   ],
   "x-node": {
     "methods": [
+      {
+        "name": "agent.audit.findings",
+        "capability": "agent.run",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "agent.audit.run",
+        "capability": "agent.run",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "agent.continuation.status",
+        "capability": "agent.run",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "agent.propose_write",
+        "capability": "agent.run",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "agent.turn.run",
+        "capability": "agent.run",
+        "streaming": true,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "agent.verdicts",
+        "capability": "agent.run",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
       {
         "name": "card.describe",
         "capability": "card.read",
@@ -3195,6 +3363,160 @@
       }
     ],
     "contracts": {
+      "agent.audit.findings": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conversation_ref": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "agent.audit.run": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trace": {
+              "type": "object"
+            },
+            "trace_ref": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "agent.continuation.status": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "agent.propose_write": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target_handle",
+            "card_kind"
+          ],
+          "properties": {
+            "target_handle": {
+              "type": "string"
+            },
+            "card_kind": {
+              "type": "string"
+            },
+            "content": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "content_base64": {
+              "type": "string"
+            },
+            "expected_previous": {
+              "type": "string"
+            },
+            "delegated_handle_families": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "decided_at": {
+              "type": "string"
+            },
+            "agent_did": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "agent.turn.run": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "conversation_ref": {
+              "type": "string"
+            },
+            "predecessor_ref": {
+              "type": "string"
+            },
+            "clarification_id": {
+              "type": "string"
+            },
+            "clarification_ttl_ms": {
+              "type": "integer"
+            },
+            "proposed_writes": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "step_delay_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_steps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "now_ms": {
+              "type": "integer"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "agent.verdicts": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "target_handle": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
       "card.describe": {
         "params": {
           "type": "object",
@@ -3514,6 +3836,268 @@
           ]
         }
       },
+      "clm.augment": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "augment_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ref",
+            "augment_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "clm.merge": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "a_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "c_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "b_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "a_ref",
+            "c_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "clm.split": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "clm.substitute": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "impl_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ref",
+            "impl_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
       "evidence.sign_receipt": {
         "params": {
           "type": "object",
@@ -3570,6 +4154,171 @@
           "required": [
             "cancelled"
           ]
+        }
+      },
+      "exam.consent.approve": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "id",
+            "approved",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "operator": {
+              "type": "string"
+            },
+            "session_id": {
+              "type": "string"
+            },
+            "module_epoch": {
+              "type": "integer"
+            },
+            "created_at_ms": {
+              "type": "integer"
+            },
+            "expires_at_ms": {
+              "type": "integer"
+            },
+            "target_ref": {},
+            "path": {
+              "type": "string"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string"
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "consumed": {
+              "type": "boolean"
+            },
+            "revoked": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "exam.consent.request": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "args",
+            "cwd",
+            "digest"
+          ],
+          "properties": {
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest",
+            "args",
+            "cwd",
+            "approved",
+            "consumed"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "operator": {
+              "type": "string"
+            },
+            "session_id": {
+              "type": "string"
+            },
+            "module_epoch": {
+              "type": "integer"
+            },
+            "created_at_ms": {
+              "type": "integer"
+            },
+            "expires_at_ms": {
+              "type": "integer"
+            },
+            "target_ref": {},
+            "path": {
+              "type": "string"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string"
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "consumed": {
+              "type": "boolean"
+            },
+            "revoked": {
+              "type": "boolean"
+            }
+          }
         }
       },
       "exam.probe": {
@@ -3970,6 +4719,59 @@
           ]
         }
       },
+      "grant.issue": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer",
+            "actions"
+          ],
+          "properties": {
+            "peer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "ttl_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "grant.revoke": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer"
+          ],
+          "properties": {
+            "peer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
       "handle.bind": {
         "params": {
           "type": "object",
@@ -4131,6 +4933,49 @@
           ]
         }
       },
+      "handle.relocate": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "hash",
+            "transition_hash"
+          ],
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "hash": {
+              "type": "string"
+            },
+            "transition_hash": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "handle.resolve": {
         "params": {
           "type": "object",
@@ -4161,6 +5006,16 @@
             "handle",
             "hash"
           ]
+        }
+      },
+      "identity.chain": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
         }
       },
       "identity.create": {
@@ -4200,6 +5055,38 @@
             "did",
             "step"
           ]
+        }
+      },
+      "identity.delegate_agent": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "capabilities"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "ttl_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          }
+        },
+        "result": {
+          "type": "object"
         }
       },
       "identity.export_recovery": {
@@ -4322,6 +5209,55 @@
           ]
         }
       },
+      "identity.revoke": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subject",
+            "reason"
+          ],
+          "properties": {
+            "subject": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cause": {
+              "type": "string",
+              "enum": [
+                "rotated",
+                "compromised"
+              ]
+            },
+            "last_safe": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "identity.rotate_node": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ttl_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
       "identity.verify_recovery": {
         "params": {
           "type": "object",
@@ -4362,6 +5298,177 @@
             "verified",
             "step"
           ]
+        }
+      },
+      "llm.chat": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "providers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "model": {
+              "type": "string"
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "message_ref": {
+              "type": "string"
+            },
+            "context_hashes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.consent.grant": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "probe": {
+              "type": "boolean"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.consent.revoke": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.models": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.providers.discover_local": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.providers.list": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.providers.upsert": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "class",
+            "base_url",
+            "model"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "class": {
+              "type": "string",
+              "enum": [
+                "local",
+                "provisioned"
+              ]
+            },
+            "base_url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chat_completions_url": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secret_ref": {
+              "type": "string"
+            },
+            "no_training": {
+              "type": "boolean"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.secret.set": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "secret_ref",
+            "secret"
+          ],
+          "properties": {
+            "secret_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secret": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
         }
       },
       "module.list": {
@@ -5127,6 +6234,43 @@
           ]
         }
       },
+      "petname.list": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "petname.set": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "subject"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1
+            },
+            "previous_subject": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
       "session.close": {
         "params": {
           "type": "object",
@@ -5224,6 +6368,259 @@
           "required": [
             "cancelled"
           ]
+        }
+      },
+      "turn.fire": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "conversation_ref": {
+                      "$ref": "#/definitions/NodeCardHash"
+                    },
+                    "message_ref": {
+                      "$ref": "#/definitions/NodeCardHash"
+                    },
+                    "predecessor_ref": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/NodeCardHash"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "attempt_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "shape": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "slots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slot": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "ref": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "digest": {
+                            "$ref": "#/definitions/NodeCardHash"
+                          }
+                        },
+                        "required": [
+                          "slot",
+                          "ref",
+                          "digest"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "conversation": {
+                      "anyOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "continuation_ref": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/NodeCardHash"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "identity_class": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "initiating",
+                            "responding"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "clarification": {
+                      "anyOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "conversation_ref",
+                    "message_ref",
+                    "attempt_id",
+                    "shape",
+                    "slots"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "turn.list": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "conversation_ref": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limit": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "conversation_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pending": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "items",
+            "next_cursor",
+            "pending"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "turn.shapes": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "schema": {
+              "type": "string"
+            },
+            "engines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "shapes": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "schema",
+            "engines",
+            "shapes"
+          ],
+          "additionalProperties": false
         }
       },
       "vault.evict": {
@@ -5624,1081 +7021,6 @@
             "hash",
             "pinned"
           ]
-        }
-      },
-      "clm.split": {
-        "params": {
-          "type": "object",
-          "properties": {
-            "ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "dry_run": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "ref"
-          ],
-          "additionalProperties": false
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "outputs": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "face": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "hash": {
-                    "$ref": "#/definitions/NodeCardHash"
-                  },
-                  "size": {
-                    "type": "integer",
-                    "minimum": 0
-                  }
-                },
-                "required": [
-                  "face",
-                  "hash",
-                  "size"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "written": {
-              "type": "boolean"
-            },
-            "subsumption": {
-              "type": "object"
-            }
-          },
-          "required": [
-            "outputs",
-            "written"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "clm.merge": {
-        "params": {
-          "type": "object",
-          "properties": {
-            "a_ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "c_ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "b_ref": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "minLength": 1
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "dry_run": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "a_ref",
-            "c_ref"
-          ],
-          "additionalProperties": false
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "outputs": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "face": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "hash": {
-                    "$ref": "#/definitions/NodeCardHash"
-                  },
-                  "size": {
-                    "type": "integer",
-                    "minimum": 0
-                  }
-                },
-                "required": [
-                  "face",
-                  "hash",
-                  "size"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "written": {
-              "type": "boolean"
-            },
-            "subsumption": {
-              "type": "object"
-            }
-          },
-          "required": [
-            "outputs",
-            "written"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "clm.substitute": {
-        "params": {
-          "type": "object",
-          "properties": {
-            "ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "impl_ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "dry_run": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "ref",
-            "impl_ref"
-          ],
-          "additionalProperties": false
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "outputs": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "face": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "hash": {
-                    "$ref": "#/definitions/NodeCardHash"
-                  },
-                  "size": {
-                    "type": "integer",
-                    "minimum": 0
-                  }
-                },
-                "required": [
-                  "face",
-                  "hash",
-                  "size"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "written": {
-              "type": "boolean"
-            },
-            "subsumption": {
-              "type": "object"
-            }
-          },
-          "required": [
-            "outputs",
-            "written"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "clm.augment": {
-        "params": {
-          "type": "object",
-          "properties": {
-            "ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "augment_ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "dry_run": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "ref",
-            "augment_ref"
-          ],
-          "additionalProperties": false
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "outputs": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "face": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "hash": {
-                    "$ref": "#/definitions/NodeCardHash"
-                  },
-                  "size": {
-                    "type": "integer",
-                    "minimum": 0
-                  }
-                },
-                "required": [
-                  "face",
-                  "hash",
-                  "size"
-                ],
-                "additionalProperties": false
-              }
-            },
-            "written": {
-              "type": "boolean"
-            },
-            "subsumption": {
-              "type": "object"
-            }
-          },
-          "required": [
-            "outputs",
-            "written"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "turn.shapes": {
-        "params": {
-          "type": "object",
-          "properties": {},
-          "additionalProperties": false
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "schema": {
-              "type": "string"
-            },
-            "engines": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "shapes": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            }
-          },
-          "required": [
-            "schema",
-            "engines",
-            "shapes"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "turn.fire": {
-        "params": {
-          "type": "object",
-          "properties": {
-            "request": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "ref": {
-                      "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  "required": [
-                    "ref"
-                  ],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "conversation_ref": {
-                      "$ref": "#/definitions/NodeCardHash"
-                    },
-                    "message_ref": {
-                      "$ref": "#/definitions/NodeCardHash"
-                    },
-                    "predecessor_ref": {
-                      "anyOf": [
-                        {
-                          "$ref": "#/definitions/NodeCardHash"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "attempt_id": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "shape": {
-                      "type": "string",
-                      "minLength": 1
-                    },
-                    "slots": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "slot": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "ref": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "digest": {
-                            "$ref": "#/definitions/NodeCardHash"
-                          }
-                        },
-                        "required": [
-                          "slot",
-                          "ref",
-                          "digest"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "conversation": {
-                      "anyOf": [
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "message": {
-                      "anyOf": [
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "continuation_ref": {
-                      "anyOf": [
-                        {
-                          "$ref": "#/definitions/NodeCardHash"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "identity_class": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "initiating",
-                            "responding"
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "clarification": {
-                      "anyOf": [
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "conversation_ref",
-                    "message_ref",
-                    "attempt_id",
-                    "shape",
-                    "slots"
-                  ],
-                  "additionalProperties": false
-                }
-              ]
-            },
-            "dry_run": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "request"
-          ],
-          "additionalProperties": false
-        },
-        "value": {
-          "type": "object"
-        }
-      },
-      "turn.list": {
-        "params": {
-          "type": "object",
-          "properties": {
-            "conversation_ref": {
-              "$ref": "#/definitions/NodeCardHash"
-            },
-            "cursor": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "minLength": 1
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "limit": {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 200
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "required": [
-            "conversation_ref"
-          ],
-          "additionalProperties": false
-        },
-        "value": {
-          "type": "object",
-          "properties": {
-            "items": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            },
-            "next_cursor": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "pending": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            }
-          },
-          "required": [
-            "items",
-            "next_cursor",
-            "pending"
-          ],
-          "additionalProperties": false
-        }
-      },
-      "exam.consent.request": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "ref",
-            "args",
-            "cwd",
-            "digest"
-          ],
-          "properties": {
-            "ref": {
-              "oneOf": [
-                {
-                  "type": "string",
-                  "minLength": 1
-                },
-                {
-                  "type": "object"
-                }
-              ]
-            },
-            "args": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "cwd": {
-              "type": "string"
-            },
-            "digest": {
-              "type": "string",
-              "minLength": 1
-            },
-            "path": {
-              "type": "string"
-            }
-          }
-        },
-        "result": {
-          "type": "object",
-          "required": [
-            "id",
-            "digest",
-            "args",
-            "cwd",
-            "approved",
-            "consumed"
-          ],
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "operator": {
-              "type": "string"
-            },
-            "session_id": {
-              "type": "string"
-            },
-            "module_epoch": {
-              "type": "integer"
-            },
-            "created_at_ms": {
-              "type": "integer"
-            },
-            "expires_at_ms": {
-              "type": "integer"
-            },
-            "target_ref": {},
-            "path": {
-              "type": "string"
-            },
-            "args": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "cwd": {
-              "type": "string"
-            },
-            "digest": {
-              "type": "string"
-            },
-            "approved": {
-              "type": "boolean"
-            },
-            "consumed": {
-              "type": "boolean"
-            },
-            "revoked": {
-              "type": "boolean"
-            }
-          }
-        }
-      },
-      "exam.consent.approve": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "id"
-          ],
-          "properties": {
-            "id": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "result": {
-          "type": "object",
-          "required": [
-            "id",
-            "approved",
-            "digest"
-          ],
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "operator": {
-              "type": "string"
-            },
-            "session_id": {
-              "type": "string"
-            },
-            "module_epoch": {
-              "type": "integer"
-            },
-            "created_at_ms": {
-              "type": "integer"
-            },
-            "expires_at_ms": {
-              "type": "integer"
-            },
-            "target_ref": {},
-            "path": {
-              "type": "string"
-            },
-            "args": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "cwd": {
-              "type": "string"
-            },
-            "digest": {
-              "type": "string"
-            },
-            "approved": {
-              "type": "boolean"
-            },
-            "consumed": {
-              "type": "boolean"
-            },
-            "revoked": {
-              "type": "boolean"
-            }
-          }
-        }
-      },
-      "grant.issue": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "peer",
-            "actions"
-          ],
-          "properties": {
-            "peer": {
-              "type": "string",
-              "minLength": 1
-            },
-            "actions": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 1
-            },
-            "ttl_days": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 3650
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "grant.revoke": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "peer"
-          ],
-          "properties": {
-            "peer": {
-              "type": "string",
-              "minLength": 1
-            },
-            "reason": {
-              "type": "string"
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "handle.relocate": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "from",
-            "to"
-          ],
-          "properties": {
-            "from": {
-              "type": "string",
-              "minLength": 1
-            },
-            "to": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "result": {
-          "type": "object",
-          "required": [
-            "from",
-            "to",
-            "hash",
-            "transition_hash"
-          ],
-          "properties": {
-            "from": {
-              "type": "string"
-            },
-            "to": {
-              "type": "string"
-            },
-            "hash": {
-              "type": "string"
-            },
-            "transition_hash": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "identity.chain": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {}
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "identity.delegate_agent": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name",
-            "capabilities"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1
-            },
-            "capabilities": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "minItems": 1
-            },
-            "ttl_days": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 3650
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "identity.revoke": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "subject",
-            "reason"
-          ],
-          "properties": {
-            "subject": {
-              "type": "string",
-              "minLength": 1
-            },
-            "reason": {
-              "type": "string",
-              "minLength": 1
-            },
-            "cause": {
-              "type": "string",
-              "enum": [
-                "rotated",
-                "compromised"
-              ]
-            },
-            "last_safe": {
-              "type": "string"
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "identity.rotate_node": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "ttl_days": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 3650
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "petname.list": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {}
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "petname.set": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name",
-            "subject"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1
-            },
-            "subject": {
-              "type": "string",
-              "minLength": 1
-            },
-            "previous_subject": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.providers.list": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.providers.discover_local": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.providers.upsert": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name",
-            "class",
-            "base_url",
-            "model"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1
-            },
-            "class": {
-              "type": "string",
-              "enum": [
-                "local",
-                "provisioned"
-              ]
-            },
-            "base_url": {
-              "type": "string",
-              "minLength": 1
-            },
-            "chat_completions_url": {
-              "type": "string"
-            },
-            "model": {
-              "type": "string",
-              "minLength": 1
-            },
-            "secret_ref": {
-              "type": "string"
-            },
-            "no_training": {
-              "type": "boolean"
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.secret.set": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "secret_ref",
-            "secret"
-          ],
-          "properties": {
-            "secret_ref": {
-              "type": "string",
-              "minLength": 1
-            },
-            "secret": {
-              "type": "string"
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.consent.grant": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1
-            },
-            "probe": {
-              "type": "boolean"
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.consent.revoke": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1
-            }
-          }
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.models": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false
-        },
-        "result": {
-          "type": "object"
-        }
-      },
-      "llm.chat": {
-        "params": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "provider": {
-              "type": "string"
-            },
-            "providers": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "model": {
-              "type": "string"
-            },
-            "messages": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            },
-            "message_ref": {
-              "type": "string"
-            },
-            "context_hashes": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "result": {
-          "type": "object"
         }
       }
     },
