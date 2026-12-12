@@ -403,6 +403,10 @@
             "card.put_chunk",
             "card.put_commit",
             "card.seed_bundled",
+            "clm.augment",
+            "clm.merge",
+            "clm.split",
+            "clm.substitute",
             "evidence.sign_receipt",
             "exam.cancel",
             "exam.probe",
@@ -439,6 +443,9 @@
             "session.close",
             "session.open",
             "stream.cancel",
+            "turn.fire",
+            "turn.list",
+            "turn.shapes",
             "vault.evict",
             "vault.evict_preview",
             "vault.get",
@@ -602,6 +609,70 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/card.seed_bundled/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "clm.augment"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/clm.augment/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "clm.merge"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/clm.merge/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "clm.split"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/clm.split/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "clm.substitute"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/clm.substitute/params"
               }
             }
           }
@@ -1186,6 +1257,54 @@
           "if": {
             "properties": {
               "method": {
+                "const": "turn.fire"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/turn.fire/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "turn.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/turn.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "turn.shapes"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/turn.shapes/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "vault.evict"
               }
             }
@@ -1450,7 +1569,9 @@
                     "VaultRootUnavailable",
                     "ScopeEscapeDenied",
                     "PreviewStale",
-                    "VaultIntegrityError"
+                    "VaultIntegrityError",
+                    "TurnShapeUndeclared",
+                    "SlotDigestMismatch"
                   ]
                 }
               },
@@ -1798,7 +1919,14 @@
             "vault.set_budget",
             "vault.set_root",
             "vault.status",
-            "vault.unpin"
+            "vault.unpin",
+            "clm.augment",
+            "clm.merge",
+            "clm.split",
+            "clm.substitute",
+            "turn.fire",
+            "turn.list",
+            "turn.shapes"
           ]
         },
         "params": {}
@@ -2027,6 +2155,54 @@
           "console"
         ],
         "applies_to": []
+      },
+      {
+        "name": "clm.augment",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": [
+          "clm"
+        ]
+      },
+      {
+        "name": "clm.merge",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": [
+          "clm"
+        ]
+      },
+      {
+        "name": "clm.split",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": [
+          "clm"
+        ]
+      },
+      {
+        "name": "clm.substitute",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": [
+          "clm"
+        ]
       },
       {
         "name": "evidence.sign_receipt",
@@ -2356,6 +2532,38 @@
       {
         "name": "session.open",
         "capability": null,
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "turn.fire",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": [
+          "clm"
+        ]
+      },
+      {
+        "name": "turn.list",
+        "capability": "card.read",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "turn.shapes",
+        "capability": "card.read",
         "streaming": false,
         "sets": [
           "workbench",
@@ -4859,6 +5067,521 @@
             "pinned"
           ]
         }
+      },
+      "clm.split": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "clm.merge": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "a_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "c_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "b_ref": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "a_ref",
+            "c_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "clm.substitute": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "impl_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ref",
+            "impl_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "clm.augment": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "augment_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ref",
+            "augment_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "face": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "face",
+                  "hash",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "written": {
+              "type": "boolean"
+            },
+            "subsumption": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "outputs",
+            "written"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "turn.shapes": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "schema": {
+              "type": "string"
+            },
+            "engines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "shapes": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "schema",
+            "engines",
+            "shapes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "turn.fire": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "ref"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "conversation_ref": {
+                      "$ref": "#/definitions/NodeCardHash"
+                    },
+                    "message_ref": {
+                      "$ref": "#/definitions/NodeCardHash"
+                    },
+                    "predecessor_ref": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/NodeCardHash"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "attempt_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "shape": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "slots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slot": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "ref": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "digest": {
+                            "$ref": "#/definitions/NodeCardHash"
+                          }
+                        },
+                        "required": [
+                          "slot",
+                          "ref",
+                          "digest"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "conversation": {
+                      "anyOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "continuation_ref": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/NodeCardHash"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "identity_class": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "initiating",
+                            "responding"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "clarification": {
+                      "anyOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "conversation_ref",
+                    "message_ref",
+                    "attempt_id",
+                    "shape",
+                    "slots"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "request"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "turn.list": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "conversation_ref": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limit": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "conversation_ref"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pending": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "items",
+            "next_cursor",
+            "pending"
+          ],
+          "additionalProperties": false
+        }
       }
     },
     "error_kinds": [
@@ -4876,7 +5599,9 @@
       "VaultRootUnavailable",
       "ScopeEscapeDenied",
       "PreviewStale",
-      "VaultIntegrityError"
+      "VaultIntegrityError",
+      "TurnShapeUndeclared",
+      "SlotDigestMismatch"
     ],
     "applicability_tags": [
       "any",

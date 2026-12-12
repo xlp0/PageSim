@@ -90,6 +90,54 @@
       "applies_to": []
     },
     {
+      "name": "clm.augment",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": [
+        "clm"
+      ]
+    },
+    {
+      "name": "clm.merge",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": [
+        "clm"
+      ]
+    },
+    {
+      "name": "clm.split",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": [
+        "clm"
+      ]
+    },
+    {
+      "name": "clm.substitute",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": [
+        "clm"
+      ]
+    },
+    {
       "name": "evidence.sign_receipt",
       "capability": "identity.manage",
       "streaming": false,
@@ -425,6 +473,38 @@
       "applies_to": []
     },
     {
+      "name": "turn.fire",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": [
+        "clm"
+      ]
+    },
+    {
+      "name": "turn.list",
+      "capability": "card.read",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "turn.shapes",
+      "capability": "card.read",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "vault.evict",
       "capability": "vault.manage",
       "streaming": false,
@@ -509,6 +589,6 @@
       "applies_to": []
     }
   ],
-  "rows_sha256": "553d76af218a712ec52b2aa8294c8cd3c7d8112982adff8440c5c0fe46e9f600",
-  "schema_sha256": "c499aad005a3239a7c36ca902e79870972bf79231ec7156afd0b0dd0591a79e3"
+  "rows_sha256": "38979def84ede5f14177468d104a4680a746280f2bc05842d1cc589c176aee75",
+  "schema_sha256": "7a2bb02962958a1981ccd05bb76e30d40720b8d68e4509a8836731c363d9ef01"
 }
