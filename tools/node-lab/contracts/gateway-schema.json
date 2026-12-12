@@ -429,6 +429,13 @@
             "node.diagnose_stream",
             "node.methods",
             "node.status",
+            "pbt.case.get",
+            "pbt.case.put",
+            "pbt.corpus.list",
+            "pbt.generator.put",
+            "pbt.property.put",
+            "pbt.run.put",
+            "pbt.suite.promote",
             "session.close",
             "session.open",
             "stream.cancel",
@@ -1011,6 +1018,118 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/node.status/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "pbt.case.get"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/pbt.case.get/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "pbt.case.put"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/pbt.case.put/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "pbt.corpus.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/pbt.corpus.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "pbt.generator.put"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/pbt.generator.put/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "pbt.property.put"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/pbt.property.put/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "pbt.run.put"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/pbt.run.put/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "pbt.suite.promote"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/pbt.suite.promote/params"
               }
             }
           }
@@ -1617,49 +1736,60 @@
           "enum": [
             "auth.challenge",
             "auth.verify",
-            "cas.get",
-            "card.get",
-            "cas.put",
-            "card.put",
-            "collection.query",
-            "fiber.invoke",
-            "ptr.execute",
-            "stream.subscribe",
-            "cpn.subscribe",
-            "continuation.resume",
-            "membrane.action",
             "card.describe",
+            "card.get",
             "card.get_stream",
             "card.list",
+            "card.put",
             "card.put_begin",
             "card.put_chunk",
             "card.put_commit",
+            "card.seed_bundled",
+            "cas.get",
+            "cas.put",
+            "collection.query",
+            "continuation.resume",
+            "cpn.subscribe",
+            "evidence.sign_receipt",
+            "exam.cancel",
+            "exam.probe",
+            "exam.run",
+            "exam.witnesses",
+            "fiber.invoke",
             "handle.bind",
             "handle.history",
             "handle.list",
             "handle.resolve",
-            "module.list",
-            "module.mount",
-            "module.replace",
-            "module.unload",
-            "node.diagnose_stream",
-            "node.methods",
-            "node.status",
-            "session.close",
-            "session.open",
-            "stream.cancel",
-            "card.seed_bundled",
-            "evidence.sign_receipt",
             "identity.create",
             "identity.export_recovery",
             "identity.first_run_status",
             "identity.restore",
             "identity.verify_recovery",
+            "membrane.action",
+            "module.list",
+            "module.mount",
+            "module.replace",
+            "module.unload",
             "mount.list",
             "mount.read",
             "mount.register",
             "mount.register_path",
             "mount.revoke",
+            "node.diagnose_stream",
+            "node.methods",
+            "node.status",
+            "pbt.case.get",
+            "pbt.case.put",
+            "pbt.corpus.list",
+            "pbt.generator.put",
+            "pbt.property.put",
+            "pbt.run.put",
+            "pbt.suite.promote",
+            "ptr.execute",
+            "session.close",
+            "session.open",
+            "stream.cancel",
+            "stream.subscribe",
             "vault.evict",
             "vault.evict_preview",
             "vault.get",
@@ -1668,11 +1798,7 @@
             "vault.set_budget",
             "vault.set_root",
             "vault.status",
-            "vault.unpin",
-            "exam.cancel",
-            "exam.probe",
-            "exam.run",
-            "exam.witnesses"
+            "vault.unpin"
           ]
         },
         "params": {}
@@ -2140,6 +2266,76 @@
       {
         "name": "node.status",
         "capability": null,
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "pbt.case.get",
+        "capability": "card.read",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "pbt.case.put",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "pbt.corpus.list",
+        "capability": "card.read",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "pbt.generator.put",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "pbt.property.put",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "pbt.run.put",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "pbt.suite.promote",
+        "capability": "card.write",
         "streaming": false,
         "sets": [
           "workbench",
@@ -3873,6 +4069,295 @@
           "additionalProperties": false,
           "required": [
             "max_inline_card_bytes"
+          ]
+        }
+      },
+      "pbt.case.get": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ref"
+          ]
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "pbt.case.put": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "case": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "case"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "hash",
+            "handle"
+          ]
+        }
+      },
+      "pbt.corpus.list": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "shape": {
+              "enum": [
+                "property",
+                "generator",
+                "case",
+                "run",
+                "shrink"
+              ]
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "shape"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "rows",
+            "cursor"
+          ]
+        }
+      },
+      "pbt.generator.put": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "generator": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "generator"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "hash",
+            "handle"
+          ]
+        }
+      },
+      "pbt.property.put": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "property": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "property"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "hash",
+            "handle"
+          ]
+        }
+      },
+      "pbt.run.put": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "run": {
+              "type": "object"
+            },
+            "shrink": {
+              "anyOf": [
+                {
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "run"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "run_hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "run_handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "shrink_hash": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeCardHash"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "run_hash",
+            "run_handle",
+            "shrink_hash"
+          ]
+        }
+      },
+      "pbt.suite.promote": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "suite": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expected_head": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeCardHash"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "case": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "replay_refs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "dry_run": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "suite",
+            "replay_refs"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "manifest_hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "manifest_hash",
+            "members"
           ]
         }
       },

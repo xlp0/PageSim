@@ -335,6 +335,76 @@
       "applies_to": []
     },
     {
+      "name": "pbt.case.get",
+      "capability": "card.read",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "pbt.case.put",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "pbt.corpus.list",
+      "capability": "card.read",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "pbt.generator.put",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "pbt.property.put",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "pbt.run.put",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "pbt.suite.promote",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "session.close",
       "capability": null,
       "streaming": false,
@@ -439,6 +509,6 @@
       "applies_to": []
     }
   ],
-  "rows_sha256": "1212ce1245600eeca448d82a3a055ef526e88aad832f862fd90dcb2b0958c6bf",
-  "schema_sha256": "8c9d050890438e1e31b97539422a2bf91882d8a12a2336e65219f109a8161a9f"
+  "rows_sha256": "553d76af218a712ec52b2aa8294c8cd3c7d8112982adff8440c5c0fe46e9f600",
+  "schema_sha256": "c499aad005a3239a7c36ca902e79870972bf79231ec7156afd0b0dd0591a79e3"
 }

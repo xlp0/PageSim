@@ -1,0 +1,356 @@
+{
+  "schema": "tkn.pbt.seed_corpus.v1",
+  "version": 1,
+  "properties": [
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "typed_value_roundtrip_serialization",
+      "statement": "from_json(to_json(tv)) == tv preserving mime, universe, data, and content_hash",
+      "adapter": "python",
+      "subject_methods": [],
+      "declared_cases": 50,
+      "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "typed_value_content_hash_deterministic",
+      "statement": "Identical (mime, universe, data) constructs identical content_hash",
+      "adapter": "python",
+      "subject_methods": [],
+      "declared_cases": 30,
+      "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "typed_value_lift_preserves_data",
+      "statement": "Lifting U_i -> U_j (j > i) preserves data and content_hash and stamps _lifted_from",
+      "adapter": "python",
+      "subject_methods": [],
+      "declared_cases": 20,
+      "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "typed_value_validate_valid_construction",
+      "statement": "Every freshly constructed TypedValue validates and passes integrity verification",
+      "adapter": "python",
+      "subject_methods": [],
+      "declared_cases": 6,
+      "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "card_bytes_roundtrip",
+      "statement": "card.get(card.put(bytes).hash) returns exact submitted bytes",
+      "adapter": "gateway",
+      "subject_methods": [
+        "card.put",
+        "card.get"
+      ],
+      "declared_cases": 200,
+      "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "card_storage_hash_deterministic",
+      "statement": "Repeated card.put of identical bytes returns identical sha256 storage hash",
+      "adapter": "gateway",
+      "subject_methods": [
+        "card.put"
+      ],
+      "declared_cases": 200,
+      "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "handle_history_roundtrip",
+      "statement": "Distinct handle.bind movements record ordered handle.history entries while failing companion checks no-op rebind",
+      "adapter": "gateway",
+      "subject_methods": [
+        "card.put",
+        "handle.bind",
+        "handle.history"
+      ],
+      "declared_cases": 200,
+      "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "absent_coeffect_read",
+      "statement": "Absent handle or coeffect read fails cleanly without mutation while present read succeeds (E4)",
+      "adapter": "gateway",
+      "subject_methods": [
+        "handle.resolve",
+        "card.put",
+        "handle.bind"
+      ],
+      "declared_cases": 200,
+      "created_at": "2026-12-12T00:00:00Z"
+    }
+  ],
+  "generators": [
+    {
+      "schema": "tkn.pbt.generator.v1",
+      "name": "python_typed_value_donor_v1",
+      "version": "1.0.0",
+      "engine": "hypothesis",
+      "engine_version": "6.168.0",
+      "domain": {
+        "universes": [
+          "U0",
+          "U1",
+          "U2",
+          "U3",
+          "U4",
+          "U5"
+        ],
+        "mimes": [
+          "text/plain",
+          "application/json",
+          "application/octet-stream"
+        ],
+        "max_list_len": 10,
+        "max_dict_len": 5
+      },
+      "declared_by": "clm-python-donor",
+      "generator_digest": "sha256:585bca155cfc26d84e6921bf7795fa76102ad920b4e96babf2f31932434795cc"
+    },
+    {
+      "schema": "tkn.pbt.generator.v1",
+      "name": "gateway_fastcheck_v1",
+      "version": "1.0.0",
+      "engine": "fast-check",
+      "engine_version": "4.11.0",
+      "domain": {
+        "min_len": 0,
+        "max_len": 128,
+        "min_steps": 2,
+        "max_steps": 5,
+        "payload_classes": [
+          "empty",
+          "ascii",
+          "utf8",
+          "json",
+          "binary"
+        ]
+      },
+      "declared_by": "node-lab",
+      "generator_digest": "sha256:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c"
+    }
+  ],
+  "cases": [
+    {
+      "law_id": "typed_value_roundtrip_serialization",
+      "adapter": "python",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:typed_value_roundtrip_serialization",
+        "generator": "urn:pcard:program:pbt-gen:585bca155cfc26d84e6921bf7795fa76102ad920b4e96babf2f31932434795cc",
+        "seed": 1001,
+        "path": "0",
+        "values": {
+          "mime": "text/plain",
+          "universe": "U0",
+          "data": "hello-u0"
+        },
+        "case_digest": "sha256:8143fbd0fdda9db6d559dd181f4949cad5c4a984967154a1598114c530c7c90f"
+      }
+    },
+    {
+      "law_id": "typed_value_roundtrip_serialization",
+      "adapter": "python",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:typed_value_roundtrip_serialization",
+        "generator": "urn:pcard:program:pbt-gen:585bca155cfc26d84e6921bf7795fa76102ad920b4e96babf2f31932434795cc",
+        "seed": 1002,
+        "path": "1",
+        "values": {
+          "mime": "application/json",
+          "universe": "U3",
+          "data": {
+            "k": 42,
+            "nums": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        "case_digest": "sha256:8a710bcf714118debd815562ad135332fc36931bd3fccf6f37dccc177f10dce3"
+      }
+    },
+    {
+      "law_id": "typed_value_content_hash_deterministic",
+      "adapter": "python",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:typed_value_content_hash_deterministic",
+        "generator": "urn:pcard:program:pbt-gen:585bca155cfc26d84e6921bf7795fa76102ad920b4e96babf2f31932434795cc",
+        "seed": 1003,
+        "path": "2",
+        "values": {
+          "mime": "text/plain",
+          "universe": "U1",
+          "data": [
+            0,
+            -7,
+            13
+          ]
+        },
+        "case_digest": "sha256:3f5e75e6c2665fa1c4b7d8a07449a5d8b892fe0d2ab64ff218b5e8bb7476715e"
+      }
+    },
+    {
+      "law_id": "typed_value_content_hash_deterministic",
+      "adapter": "python",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:typed_value_content_hash_deterministic",
+        "generator": "urn:pcard:program:pbt-gen:585bca155cfc26d84e6921bf7795fa76102ad920b4e96babf2f31932434795cc",
+        "seed": 1004,
+        "path": "3",
+        "values": {
+          "mime": "text/plain",
+          "universe": "U4",
+          "data": {
+            "alpha": 1,
+            "beta": 2
+          }
+        },
+        "case_digest": "sha256:6430c60d97cd0fcae38cb798630ac3c4b9c880e32208e249e3e6e8f6a35f154c"
+      }
+    },
+    {
+      "law_id": "typed_value_lift_preserves_data",
+      "adapter": "python",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:typed_value_lift_preserves_data",
+        "generator": "urn:pcard:program:pbt-gen:585bca155cfc26d84e6921bf7795fa76102ad920b4e96babf2f31932434795cc",
+        "seed": 1005,
+        "path": "4",
+        "values": {
+          "from_level": 0,
+          "to_level": 5,
+          "data": "test"
+        },
+        "case_digest": "sha256:9d87328d65a796f84bfd4b9ad34f338850cdc7e28d3fa75546b53889b1ed6858"
+      }
+    },
+    {
+      "law_id": "typed_value_validate_valid_construction",
+      "adapter": "python",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:typed_value_validate_valid_construction",
+        "generator": "urn:pcard:program:pbt-gen:585bca155cfc26d84e6921bf7795fa76102ad920b4e96babf2f31932434795cc",
+        "seed": 1006,
+        "path": "5",
+        "values": {
+          "universe": "U2",
+          "data": "valid"
+        },
+        "case_digest": "sha256:5cf132e96b10a4903e1a26e0fd1bcd6bc1b7e3514c70e9410c2bdd75c46aca5d"
+      }
+    },
+    {
+      "law_id": "card_bytes_roundtrip",
+      "adapter": "gateway",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:card_bytes_roundtrip",
+        "generator": "urn:pcard:program:pbt-gen:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c",
+        "seed": 2001,
+        "path": "0",
+        "values": {
+          "payload_b64": "eyJkYXRhIjoiaGVsbG8tdTAiLCJtaW1lIjoidGV4dC9wbGFpbiIsInVuaXZlcnNlIjoiVTAifQ=="
+        },
+        "case_digest": "sha256:529cfd2cbb4683d5c9d2dbc57b3a003f505307a07191b48926241933b7e8517a"
+      }
+    },
+    {
+      "law_id": "card_bytes_roundtrip",
+      "adapter": "gateway",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:card_bytes_roundtrip",
+        "generator": "urn:pcard:program:pbt-gen:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c",
+        "seed": 2002,
+        "path": "1",
+        "values": {
+          "payload_b64": "eyJkYXRhIjp7ImsiOjQyLCJudW1zIjpbMSwyLDNdfSwibWltZSI6ImFwcGxpY2F0aW9uL2pzb24iLCJ1bml2ZXJzZSI6IlUzIn0="
+        },
+        "case_digest": "sha256:827693d9e3d117102d94b7bb1845a4d9298b15ea76dc1e0967d0fa664be2be8e"
+      }
+    },
+    {
+      "law_id": "card_storage_hash_deterministic",
+      "adapter": "gateway",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:card_storage_hash_deterministic",
+        "generator": "urn:pcard:program:pbt-gen:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c",
+        "seed": 2003,
+        "path": "2",
+        "values": {
+          "payload_b64": "eyJkYXRhIjpbMCwtNywxM10sIm1pbWUiOiJ0ZXh0L3BsYWluIiwidW5pdmVyc2UiOiJVMSJ9"
+        },
+        "case_digest": "sha256:b3e08237cbba5d1fe3249539e9bccfc48d654ed1e08430ae6ed6243a7bb55efc"
+      }
+    },
+    {
+      "law_id": "card_storage_hash_deterministic",
+      "adapter": "gateway",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:card_storage_hash_deterministic",
+        "generator": "urn:pcard:program:pbt-gen:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c",
+        "seed": 2004,
+        "path": "3",
+        "values": {
+          "payload_b64": "eyJkYXRhIjp7ImFscGhhIjoxLCJiZXRhIjoyfSwibWltZSI6InRleHQvcGxhaW4iLCJ1bml2ZXJzZSI6IlU1In0="
+        },
+        "case_digest": "sha256:942fc4e05d835e3e8e2c0f1760ffb0fc48f16a17441bde7ecf334b2e7bea434a"
+      }
+    },
+    {
+      "law_id": "handle_history_roundtrip",
+      "adapter": "gateway",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:handle_history_roundtrip",
+        "generator": "urn:pcard:program:pbt-gen:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c",
+        "seed": 2005,
+        "path": "4",
+        "values": {
+          "slug": "seed-hist-1",
+          "payloads_b64": [
+            "djE=",
+            "djI=",
+            "djM="
+          ]
+        },
+        "case_digest": "sha256:5cc706e7c5d21b15d4829a888a869ed4ed76bf80a9aa1509ba28bbc2db07a2ab"
+      }
+    },
+    {
+      "law_id": "absent_coeffect_read",
+      "adapter": "gateway",
+      "record": {
+        "schema": "tkn.pbt.case.v1",
+        "property": "urn:mcard:mcard:specification:pbt-law:absent_coeffect_read",
+        "generator": "urn:pcard:program:pbt-gen:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c",
+        "seed": 2006,
+        "path": "5",
+        "values": {
+          "absent_slug": "seed-absent-1",
+          "present_slug": "seed-present-1",
+          "payload_b64": "cHJlc2VudC1wYXlsb2Fk"
+        },
+        "case_digest": "sha256:fea33c79ca7d63b8d742bb51f94564f200698d65933f8261181ef5c7be06c626"
+      }
+    }
+  ],
+  "manifest_digest": "sha256:0ccbc080e85c80a857934f4eedd7fcd03b33076aafd61fa1d8d21070db48f560"
+}
