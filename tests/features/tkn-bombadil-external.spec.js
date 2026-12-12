@@ -110,18 +110,17 @@ async function readBombadilTraceJson(traceBinPath) {
   const states = [];
   const witnesses = new Set();
   for (const line of res.stdout.split('\n')) {
-    if (!line.trim()) continue;
-    try {
-      const obj = JSON.parse(line);
-      if (obj?.metadata) {
-        states.push(obj);
-        for (const snap of obj.metadata.snapshots ?? []) {
-          if (snap?.value === true && typeof snap.name === 'string' && snap.name.endsWith('_seen')) {
-            witnesses.add(snap.name.slice(0, -'_seen'.length));
-          }
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('{')) continue;
+    const obj = JSON.parse(trimmed);
+    if (obj?.metadata) {
+      states.push(obj);
+      for (const snap of obj.metadata.snapshots ?? []) {
+        if (snap?.value === true && typeof snap.name === 'string' && snap.name.endsWith('_seen')) {
+          witnesses.add(snap.name.slice(0, -'_seen'.length));
         }
       }
-    } catch {}
+    }
   }
   return { states, witnesses: [...witnesses].sort() };
 }
@@ -129,7 +128,7 @@ async function readBombadilTraceJson(traceBinPath) {
 function hashDirectory(dir) {
   const hash = crypto.createHash('sha256');
   const walk = (d) => {
-    for (const ent of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    for (const ent of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))) {
       const full = path.join(d, ent.name);
       if (ent.isDirectory()) walk(full);
       else if (ent.isFile()) {
@@ -169,17 +168,23 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
 
     const bridge = await startHttpBridge({ nodeBin, profile: profileDir, role: 'console' });
     const fixtureHash = await seedFixtureCard(bridge);
-    const server = await startComposedStaticServer({ distDir: webDir, bridgeUrl: bridge.baseUrl, fixtureHash });
+    const server = await startComposedStaticServer({
+      distDir: webDir,
+      bridgeUrl: bridge.baseUrl,
+      bridgeToken: bridge.bridgeToken,
+      fixtureHash,
+    });
 
     try {
-      // 1. Clean 180s L4 run across >= 40 states with zero violations and all 5 witnesses observed.
       const cleanTraceBin = path.join(workDir, 'clean.bin');
+      const cleanStartMs = Date.now();
       const cleanRun = await runCmd(process.execPath, [
         BOMBADIL_BIN, 'browser', 'test', ...BOMBADIL_BROWSER.flags,
         '--exit-on-violation', '--time-limit', '180s',
         '--output-path', cleanTraceBin, '--output-path-overwrite',
         `${server.baseUrl}/dp-drag-surface/`, SPEC_PATH,
       ]);
+      const cleanDurationSeconds = Math.max(1, Math.round((Date.now() - cleanStartMs) / 1000));
       expect(cleanRun.code, `Clean Bombadil run failed:\n${cleanRun.output}`).toBe(0);
       const cleanTrace = await readBombadilTraceJson(cleanTraceBin);
       expect(cleanTrace.states.length, 'Clean L4 run must explore at least 40 states').toBeGreaterThanOrEqual(40);
@@ -187,7 +192,6 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
         expect(cleanTrace.witnesses, `Missing witness ${w}`).toContain(w);
       }
 
-      // 2. Run each of the 4 planted drag faults, shrink with `browser shrink`, persist under TKN-D04.
       const promoted = [];
       for (const item of FAULT_MATRIX) {
         const rawBin = path.join(workDir, `${item.fault}.raw.bin`);
@@ -210,9 +214,24 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
           '--time-limit', '25s', '--calibration-runs', '1', '--confirmation-runs-max', '2',
           faultUrl, SPEC_PATH,
         ]);
-        const traceToRead = fs.existsSync(shrunkBin) ? shrunkBin : rawBin;
-        const shrunk = await readBombadilTraceJson(traceToRead);
+        expect(shrinkRun.code, `Bombadil shrink failed for ${item.fault}:\n${shrinkRun.output}`).toBe(0);
+        expect(fs.existsSync(shrunkBin), `Shrunk trace missing for ${item.fault}`).toBe(true);
+        const shrunk = await readBombadilTraceJson(shrunkBin);
         expect(shrunk.states.length).toBeGreaterThan(0);
+
+        const states = shrunk.states.map((s, idx) => ({
+          step: idx,
+          timestamp: s.metadata?.timestamp ?? null,
+          action: s.metadata?.action ?? null,
+          violations: (s.metadata?.violations ?? []).map((v) => ({
+            name: v?.name ?? null,
+            detail: v?.violation ?? null,
+          })),
+        }));
+        expect(
+          states.some((st) => st.violations.some((v) => v.name === item.property)),
+          `Shrunk trace for ${item.fault} must record ${item.property} violation`,
+        ).toBe(true);
 
         const traceRecord = {
           schema: 'tkn.shrunk_trace.v1',
@@ -220,13 +239,8 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
           fault: item.fault,
           property: item.property,
           shrunk_exit_code: shrinkRun.code,
-          state_count: shrunk.states.length,
-          states: shrunk.states.map((s, idx) => ({
-            step: idx,
-            timestamp: s.metadata?.timestamp ?? null,
-            action: s.action ?? null,
-            violations: s.violations ?? [],
-          })),
+          state_count: states.length,
+          states,
         };
         const outTracePath = path.join(TRACES_DIR, item.traceFile);
         const tmpTracePath = `${outTracePath}.${process.pid}.tmp`;
@@ -244,13 +258,12 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
         });
       }
 
-      // 3. Write build-bound tkn.web_property_receipt.v1 to TKN_EVIDENCE_OUT.
       const receipt = {
         schema: 'tkn.web_property_receipt.v1',
         evidence_class: 'test',
         build_digest: hashDirectory(webDir),
         explored_states: cleanTrace.states.length,
-        duration_seconds: 180,
+        duration_seconds: cleanDurationSeconds,
         violations: 0,
         witnesses: cleanTrace.witnesses,
         promoted,
@@ -277,29 +290,30 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
 
     const bridge = await startHttpBridge({ nodeBin, profile: profileDir, role: 'console' });
     const fixtureHash = await seedFixtureCard(bridge);
-    const server = await startComposedStaticServer({ distDir: webDir, bridgeUrl: bridge.baseUrl, fixtureHash });
+    const server = await startComposedStaticServer({
+      distDir: webDir,
+      bridgeUrl: bridge.baseUrl,
+      bridgeToken: bridge.bridgeToken,
+      fixtureHash,
+    });
 
     try {
-      // 1. Intact client loads clean verified card over the injected invoke seam.
       await page.goto(`${server.baseUrl}/dp-drag-surface/`);
       await expect(page.getByTestId('drag-surface-witness')).toHaveText('witness-surface-mounted');
       await page.getByTestId('load-fixture-card-btn').click();
       await expect(page.getByTestId('seam-card-element')).toHaveAttribute('data-verified-bytes', 'true');
       await expect(page.getByTestId('seam-card-element')).toHaveAttribute('data-envelope-verified', 'true');
 
-      // 2. Refusal fixture A: invalid envelope digest.
       bridge.setInject('invalid-digest');
       await page.getByTestId('load-fixture-card-btn').click();
       await expect(page.getByTestId('digest-error-badge')).toHaveText('EnvelopeDigestMismatch');
       await expect(page.getByTestId('seam-card-element')).toHaveCount(0);
 
-      // 3. Refusal fixture B: valid envelope digest carrying substituted card bytes.
       bridge.setInject('substituted-bytes');
       await page.getByTestId('load-fixture-card-btn').click();
       await expect(page.getByTestId('digest-error-badge')).toHaveText('CardHashMismatch');
       await expect(page.getByTestId('seam-card-element')).toHaveCount(0);
 
-      // 4. Defective-verifier control MUST trip Bombadil's card_hash_and_envelope_integrity property.
       bridge.setInject('invalid-digest');
       const defectTraceBin = path.join(workDir, 'defective-verifier.bin');
       const defectRun = await runCmd(process.execPath, [
@@ -311,13 +325,21 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
       expect(defectRun.code, 'Defective verifier control must trip Bombadil integrity property').not.toBe(0);
       expect(defectRun.output).toContain('card_hash_and_envelope_integrity');
 
-      // 5. Panel replacement drops stale callbacks and reopens stored evidence with zero exam.run calls.
+      // Start an in-flight rev-1 load, hot-replace to rev-2 before it completes, and verify stale callback drops.
       bridge.setInject(null);
       await page.goto(`${server.baseUrl}/dp-drag-surface/`);
+      bridge.setDelayMs(250);
+      await page.getByTestId('load-fixture-card-btn').click();
       await page.getByTestId('replace-panel-btn').click();
       await expect(page.getByTestId('composed-panel-rev')).toHaveText('rev-2');
+      await page.waitForTimeout(350);
+      await expect(page.getByTestId('seam-card-element')).toHaveCount(0);
+
+      bridge.setDelayMs(0);
       await page.getByTestId('load-fixture-card-btn').click();
       await expect(page.getByTestId('seam-card-element')).toHaveAttribute('card-hash', fixtureHash);
+      const mountedTag = await page.getByTestId('seam-card-element').evaluate((el) => el.tagName.toLowerCase());
+      expect(mountedTag).toContain('rrev2');
       const stats = bridge.getStats();
       expect(stats.callsByMethod['exam.run'] ?? 0).toBe(0);
     } finally {

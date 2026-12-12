@@ -46,35 +46,50 @@ function IslandView({ roleLabel, tagName, hash, label, state, validHash }) {
     ? 'Malformed or missing card hash'
     : (label || roleLabel);
 
-  return h('div', { className: 'pkc-island', 'data-pkc-role': tagName }, [
-    h('style', null, SHADOW_CSS),
-    h('div', { className: 'pkc-island__header' }, [
+  return h(
+    'div',
+    {
+      className: 'pkc-island pkc-island__focus',
+      role: 'region',
+      'aria-label': displayLabel,
+      tabIndex: 0,
+      'data-pkc-role': tagName,
+    },
+    [
+      h('style', null, SHADOW_CSS),
+      h('div', { className: 'pkc-island__header' }, [
+        h('span', { className: 'pkc-island__title', 'data-testid': 'pkc-island-label' }, displayLabel),
+        invalid
+          ? h(
+              'span',
+              {
+                key: 'invalid-badge',
+                className: 'pkc-island__badge',
+                role: 'alert',
+                'data-tone': 'danger',
+                'data-testid': 'pkc-error-badge',
+              },
+              displayState,
+            )
+          : h(
+              'span',
+              {
+                key: 'state-badge',
+                className: 'pkc-island__badge',
+                role: 'status',
+                'data-tone': toneForState(displayState, false),
+                'data-testid': 'pkc-state-badge',
+              },
+              displayState,
+            ),
+      ]),
       h(
-        'span',
-        {
-          className: 'pkc-island__title pkc-island__focus',
-          tabIndex: 0,
-          'data-testid': 'pkc-island-label',
-        },
-        displayLabel,
+        'code',
+        { className: 'pkc-island__hash', 'data-testid': 'pkc-island-hash' },
+        validHash ? hash : 'none',
       ),
-      h(
-        'span',
-        {
-          className: 'pkc-island__badge',
-          role: invalid ? 'alert' : 'status',
-          'data-tone': toneForState(displayState, invalid),
-          'data-testid': invalid ? 'pkc-error-badge' : 'pkc-state-badge',
-        },
-        displayState,
-      ),
-    ]),
-    h(
-      'code',
-      { className: 'pkc-island__hash', 'data-testid': 'pkc-island-hash' },
-      validHash ? hash : 'none',
-    ),
-  ]);
+    ],
+  );
 }
 
 function createIslandClass(baseClass, baseTag, roleLabel) {
@@ -88,6 +103,7 @@ function createIslandClass(baseClass, baseTag, roleLabel) {
       this._shadow = this.attachShadow({ mode: 'open', delegatesFocus: true });
       this._lastRequestedHash = null;
       this._connected = false;
+      this._suppressSync = false;
     }
 
     connectedCallback() {
@@ -105,10 +121,17 @@ function createIslandClass(baseClass, baseTag, roleLabel) {
       if (oldVal === newVal) return;
       if (name === 'card-hash') {
         this._lastRequestedHash = null;
-        if (this.hasAttribute('label')) this.removeAttribute('label');
-        if (this.hasAttribute('state')) this.removeAttribute('state');
+        if (oldVal !== null) {
+          this._suppressSync = true;
+          try {
+            if (this.hasAttribute('label')) this.removeAttribute('label');
+            if (this.hasAttribute('state')) this.removeAttribute('state');
+          } finally {
+            this._suppressSync = false;
+          }
+        }
       }
-      if (this._connected) {
+      if (this._connected && !this._suppressSync) {
         this._sync(name === 'card-hash');
       }
     }

@@ -8,15 +8,72 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797091345942177,
+      "timestamp": 1797095008100481,
       "action": null,
       "violations": []
     },
     {
       "step": 1,
-      "timestamp": 1797091345967959,
-      "action": null,
-      "violations": []
+      "timestamp": 1797095008139929,
+      "action": {
+        "Custom": {
+          "name": "previewTarget",
+          "arguments": [
+            "t-gamma"
+          ]
+        }
+      },
+      "violations": [
+        {
+          "name": "d1b_every_reachable_state_renders",
+          "detail": {
+            "Always": {
+              "violation": {
+                "False": {
+                  "time": 1797095008139929,
+                  "condition": "() => !dragState.current.mounted \n  || dragState.current.badgeText.length > 0 \n  && dragState.current.renderOk",
+                  "snapshots": [
+                    {
+                      "index": 2,
+                      "name": "dragState",
+                      "value": {
+                        "mounted": true,
+                        "dragging": true,
+                        "coincidentActive": false,
+                        "badgeText": "",
+                        "renderOk": false,
+                        "targetCount": 3,
+                        "uniqueTargetCount": 3,
+                        "alphaPreviewed": false,
+                        "betaPreviewed": false,
+                        "previewCount": 1,
+                        "allTabbable": true,
+                        "keyboardReachedCount": 0,
+                        "cardMounted": false,
+                        "cardHashValid": false,
+                        "cardBytesVerified": false,
+                        "cardEnvelopeVerified": false,
+                        "refused": false,
+                        "errorVisible": false
+                      },
+                      "time": 1797095008139929
+                    }
+                  ]
+                }
+              },
+              "subformula": {
+                "Thunk": {
+                  "function": "() => !dragState.current.mounted \n  || dragState.current.badgeText.length > 0 \n  && dragState.current.renderOk",
+                  "negated": false
+                }
+              },
+              "start": 1797095008100481,
+              "end": null,
+              "time": 1797095008139929
+            }
+          }
+        }
+      ]
     }
   ]
 }

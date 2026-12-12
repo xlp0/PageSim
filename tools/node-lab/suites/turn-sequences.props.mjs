@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import fc from 'fast-check';
 import { canonicalJson, sha256 } from '../lib/canonical-json.mjs';
 import { createVerified } from '../lib/identity.mjs';
 import { withNode } from '../lib/stdio-node.mjs';
 
 export const meta = { name: 'turn-sequences', requires: ['TKN_NODE_BIN'], min_tests: 200 };
-
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 function combineVerdict(a, b) {
   if (a === 'refuse' || b === 'refuse') return 'refuse';
@@ -255,42 +252,44 @@ export async function run({ paths, profile }) {
     const ba = await runDisjointOrder(['B', 'A'], 'disjoint-ba');
     assert.deepEqual(ab, ba, 'disjoint-slot pairs must commute to identical output hashes');
 
-    // Write verification evidence files
-    const evidenceDir = resolve(REPO_ROOT, 'docs/sprints/_active/tkn/evidence');
-    await mkdir(evidenceDir, { recursive: true });
-    await writeFile(
-      resolve(evidenceDir, 'tkn-11-turn-vectors.json'),
-      JSON.stringify(
-        {
-          schema: 'tkn.11.turn_vectors_evidence.v1',
-          generated_sequences: seqIndex,
-          disjoint_slot_commutativity: { ab, ba, identical: true },
-          sample_sequences: vectorRecords,
-        },
-        null,
-        2,
-      ) + '\n',
-      'utf8',
-    );
-    await writeFile(
-      resolve(evidenceDir, 'tkn-11-fold-report.json'),
-      JSON.stringify(
-        {
-          schema: 'tkn.11.fold_report.v1',
-          unit_ok_empty: okFold([]),
-          pair_checks: {
-            accept_unresolved: combineVerdict('accept', 'unresolved'),
-            unresolved_refuse: combineVerdict('unresolved', 'refuse'),
-            accept_accept: combineVerdict('accept', 'accept'),
+    // Write verification evidence files only when explicitly requested via TKN_EVIDENCE_DIR (`INV-TKN-10`).
+    const evidenceDir = process.env.TKN_EVIDENCE_DIR;
+    if (evidenceDir) {
+      await mkdir(evidenceDir, { recursive: true });
+      await writeFile(
+        resolve(evidenceDir, 'tkn-11-turn-vectors.json'),
+        JSON.stringify(
+          {
+            schema: 'tkn.11.turn_vectors_evidence.v1',
+            generated_sequences: seqIndex,
+            disjoint_slot_commutativity: { ab, ba, identical: true },
+            sample_sequences: vectorRecords,
           },
-          total_three_turn_sequences: seqIndex,
-          split_point_samples: foldRecords,
-        },
-        null,
-        2,
-      ) + '\n',
-      'utf8',
-    );
+          null,
+          2,
+        ) + '\n',
+        'utf8',
+      );
+      await writeFile(
+        resolve(evidenceDir, 'tkn-11-fold-report.json'),
+        JSON.stringify(
+          {
+            schema: 'tkn.11.fold_report.v1',
+            unit_ok_empty: okFold([]),
+            pair_checks: {
+              accept_unresolved: combineVerdict('accept', 'unresolved'),
+              unresolved_refuse: combineVerdict('unresolved', 'refuse'),
+              accept_accept: combineVerdict('accept', 'accept'),
+            },
+            total_three_turn_sequences: seqIndex,
+            split_point_samples: foldRecords,
+          },
+          null,
+          2,
+        ) + '\n',
+        'utf8',
+      );
+    }
   });
 
   return {

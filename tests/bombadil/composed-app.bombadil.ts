@@ -55,22 +55,27 @@ const witness_surface_mounted_seen = extract((state) => {
 
 const dragState = extract((state) => readDragDom(state.document));
 
-// Witness cells (read by runner via `bombadil trace --json`, `<witness>_seen`).
 const witness_d1b_render_seen = extract((state) => {
-  const d = readDragDom(state.document);
-  return d.mounted && d.badgeText.length > 0;
+  const handle = state.document.querySelector('[data-testid="zx-drag-handle"]');
+  const badge = state.document.querySelector('[data-testid="drag-state-badge"]');
+  return Boolean(handle && (badge?.textContent ?? '').trim().length > 0);
 });
 const witness_d5_coincident_drag_seen = extract((state) => {
-  const d = readDragDom(state.document);
-  return d.dragging && d.coincidentActive;
+  const handle = state.document.querySelector('[data-testid="zx-drag-handle"]');
+  return handle?.getAttribute('data-dragging') === 'true'
+    && handle?.getAttribute('data-coincident-active') === 'true';
 });
 const witness_d6_preview_observed_seen = extract((state) => {
-  const d = readDragDom(state.document);
-  return d.dragging && d.previewCount > 0 && d.targetCount === 3;
+  const handle = state.document.querySelector('[data-testid="zx-drag-handle"]');
+  const targets = Array.from(state.document.querySelectorAll('[data-target-id]'));
+  const previewCount = targets.filter((el) => el.getAttribute('data-previewed') === 'true').length;
+  return handle?.getAttribute('data-dragging') === 'true' && previewCount > 0 && targets.length === 3;
 });
 const witness_d7_keyboard_traversal_seen = extract((state) => {
-  const d = readDragDom(state.document);
-  return d.mounted && d.keyboardReachedCount >= 3;
+  const handle = state.document.querySelector('[data-testid="zx-drag-handle"]');
+  const reached = Array.from(state.document.querySelectorAll('[data-target-id]'))
+    .filter((el) => el.getAttribute('data-keyboard-reached') === 'true').length;
+  return Boolean(handle) && reached >= 3;
 });
 
 // --- Non-vacuity witnesses ---
@@ -86,7 +91,7 @@ export const d1b_every_reachable_state_renders = always(
 );
 
 export const d5_single_preview_at_coincident_targets = always(
-  () => !dragState.current.dragging || !(dragState.current.alphaPreviewed && dragState.current.betaPreviewed),
+  () => !dragState.current.dragging || dragState.current.previewCount <= 1,
 );
 
 export const d6_target_ids_unique_and_stable = always(
@@ -107,7 +112,7 @@ export const card_hash_and_envelope_integrity = always(
 );
 
 export const refused_call_leaves_error_badge = always(
-  () => !dragState.current.refused || dragState.current.errorVisible,
+  () => !dragState.current.refused || (dragState.current.errorVisible && !dragState.current.cardMounted),
 );
 
 // --- Custom actions exploring drag, keyboard traversal, and verified card seam ---
@@ -143,6 +148,11 @@ const actLoadCard = registerCustomAction('loadVerifiedCard', async (doc) => {
   btn?.click();
 });
 
+const actReplacePanel = registerCustomAction('replacePanel', async (doc) => {
+  const btn = doc.querySelector('[data-testid="replace-panel-btn"]') as HTMLElement | null;
+  btn?.click();
+});
+
 export const waitIsAlwaysPossible = makeActions(() => ['Wait']);
 
 export const composedSurfaceActions = weighted([
@@ -153,4 +163,5 @@ export const composedSurfaceActions = weighted([
   [3, makeActions(() => [actKeyboardTraverse()])],
   [2, makeActions(() => [actEscapeCancel()])],
   [2, makeActions(() => [actLoadCard()])],
+  [1, makeActions(() => [actReplacePanel()])],
 ]);

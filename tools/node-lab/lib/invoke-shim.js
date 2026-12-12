@@ -41,7 +41,10 @@
 
       const resp = await fetch('/__tkn_bridge__/invoke', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'x-tkn-bridge-token': String(window.__TKN_BRIDGE_TOKEN__ || ''),
+        },
         body: JSON.stringify({ command, args: bodyArgs }),
       });
       if (!resp.ok) {

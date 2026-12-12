@@ -19,18 +19,37 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+const MAX_PROXY_BODY_BYTES = 16 * 1024 * 1024;
+const STRICT_HASH_RE = /^(?:sha256|blake3|sha3-256):[0-9a-f]{64}$/;
+
 /**
  * Test-only static server for `app/frontend/dist/` (`TKN-15`, lane L4).
- * Confines every file read inside `distDir`, injects `<script src="/__tkn_bridge__/invoke-shim.js">`
- * into served HTML pages, and proxies `/__tkn_bridge__/*` to the loopback HTTP bridge.
+ * Confines every file read inside canonical `distDir` (rejecting `..` and symlink escapes),
+ * injects `<script src="/__tkn_bridge__/invoke-shim.js">` into served HTML pages,
+ * and proxies authenticated `/__tkn_bridge__/*` calls to the loopback HTTP bridge.
  */
-export async function startComposedStaticServer({ distDir, bridgeUrl, port = 0, fixtureHash = null }) {
-  const rootDir = path.resolve(distDir);
-  const shimSource = fs.readFileSync(SHIM_PATH, 'utf8');
+export async function startComposedStaticServer({
+  distDir,
+  bridgeUrl,
+  bridgeToken = '',
+  port = 0,
+  fixtureHash = null,
+}) {
+  const rootDir = fs.realpathSync(path.resolve(distDir));
+  const rawShimSource = fs.readFileSync(SHIM_PATH, 'utf8');
+  const shimSource = `window.__TKN_BRIDGE_TOKEN__ = ${JSON.stringify(bridgeToken)};\n${rawShimSource}`;
+  const safeFixtureHash = fixtureHash && STRICT_HASH_RE.test(fixtureHash) ? fixtureHash : null;
 
   const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
-    const pathname = decodeURIComponent(reqUrl.pathname);
+    let pathname;
+    try {
+      pathname = decodeURIComponent(reqUrl.pathname);
+    } catch {
+      res.writeHead(400, { 'content-type': 'text/plain' });
+      res.end('Bad Request');
+      return;
+    }
 
     if (pathname === '/__tkn_bridge__/invoke-shim.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
@@ -39,13 +58,30 @@ export async function startComposedStaticServer({ distDir, bridgeUrl, port = 0, 
     }
 
     if (pathname.startsWith('/__tkn_bridge__/')) {
+      if (bridgeToken && req.headers['x-tkn-bridge-token'] !== bridgeToken) {
+        res.writeHead(403, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Forbidden' }));
+        return;
+      }
       const target = new URL(reqUrl.pathname + reqUrl.search, bridgeUrl);
       const bodyChunks = [];
-      for await (const c of req) bodyChunks.push(c);
+      let bodyBytes = 0;
+      for await (const c of req) {
+        bodyBytes += c.length;
+        if (bodyBytes > MAX_PROXY_BODY_BYTES) {
+          res.writeHead(413, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Payload too large' }));
+          return;
+        }
+        bodyChunks.push(c);
+      }
       try {
         const upstream = await fetch(target, {
           method: req.method,
-          headers: { 'content-type': req.headers['content-type'] || 'application/json' },
+          headers: {
+            'content-type': req.headers['content-type'] || 'application/json',
+            ...(bridgeToken ? { 'x-tkn-bridge-token': bridgeToken } : {}),
+          },
           body: req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(bodyChunks),
         });
         const buf = Buffer.from(await upstream.arrayBuffer());
@@ -61,7 +97,6 @@ export async function startComposedStaticServer({ distDir, bridgeUrl, port = 0, 
       return;
     }
 
-    // Strict canonical confinement inside rootDir (rejects `..` and escapes).
     const rel = pathname.replace(/^\/+/, '');
     let candidate = path.resolve(rootDir, rel);
     if (!candidate.startsWith(rootDir + path.sep) && candidate !== rootDir) {
@@ -69,25 +104,42 @@ export async function startComposedStaticServer({ distDir, bridgeUrl, port = 0, 
       res.end('Forbidden');
       return;
     }
-    if (fs.existsSync(candidate) && fs.statSync(candidate).isDirectory()) {
+    const stat = fs.statSync(candidate, { throwIfNoEntry: false });
+    if (stat?.isDirectory()) {
       candidate = path.join(candidate, 'index.html');
     }
-    if (!fs.existsSync(candidate) || !fs.statSync(candidate).isFile()) {
+    let realCandidate;
+    try {
+      realCandidate = fs.realpathSync(candidate);
+    } catch {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      res.end('Not found');
+      return;
+    }
+    if (!realCandidate.startsWith(rootDir + path.sep) && realCandidate !== rootDir) {
+      res.writeHead(403, { 'content-type': 'text/plain' });
+      res.end('Forbidden');
+      return;
+    }
+    const realStat = fs.statSync(realCandidate, { throwIfNoEntry: false });
+    if (!realStat?.isFile()) {
       res.writeHead(404, { 'content-type': 'text/plain' });
       res.end('Not found');
       return;
     }
 
-    const ext = path.extname(candidate).toLowerCase();
+    const ext = path.extname(realCandidate).toLowerCase();
     const mime = MIME[ext] || 'application/octet-stream';
     if (ext === '.html') {
-      let html = fs.readFileSync(candidate, 'utf8');
+      let html = fs.readFileSync(realCandidate, 'utf8');
       const injectTag = '<script src="/__tkn_bridge__/invoke-shim.js"></script>';
-      html = html.includes('<head>') ? html.replace('<head>', `<head>${injectTag}`) : `${injectTag}${html}`;
-      if (fixtureHash && html.includes('id="dp-drag-surface-root"')) {
+      html = html.includes('<head>')
+        ? html.replace('<head>', () => `<head>${injectTag}`)
+        : `${injectTag}${html}`;
+      if (safeFixtureHash && html.includes('id="dp-drag-surface-root"')) {
         html = html.replace(
           'id="dp-drag-surface-root"',
-          `id="dp-drag-surface-root" data-fixture-hash="${fixtureHash}"`,
+          () => `id="dp-drag-surface-root" data-fixture-hash="${safeFixtureHash}"`,
         );
       }
       res.writeHead(200, { 'content-type': mime, 'cache-control': 'no-store' });
@@ -95,8 +147,8 @@ export async function startComposedStaticServer({ distDir, bridgeUrl, port = 0, 
       return;
     }
 
-    res.writeHead(200, { 'content-type': mime });
-    fs.createReadStream(candidate).pipe(res);
+    res.writeHead(200, { 'content-type': mime, 'content-length': realStat.size });
+    fs.createReadStream(realCandidate).pipe(res);
   });
 
   await new Promise((resolve) => server.listen(port, '127.0.0.1', resolve));

@@ -8,9 +8,59 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797091353614437,
+      "timestamp": 1797095018667444,
       "action": null,
-      "violations": []
+      "violations": [
+        {
+          "name": "d7_every_target_reachable_by_keyboard",
+          "detail": {
+            "Always": {
+              "violation": {
+                "False": {
+                  "time": 1797095018667444,
+                  "condition": "() => !dragState.current.mounted \n  || dragState.current.allTabbable",
+                  "snapshots": [
+                    {
+                      "index": 2,
+                      "name": "dragState",
+                      "value": {
+                        "mounted": true,
+                        "dragging": false,
+                        "coincidentActive": false,
+                        "badgeText": "idle",
+                        "renderOk": true,
+                        "targetCount": 3,
+                        "uniqueTargetCount": 3,
+                        "alphaPreviewed": false,
+                        "betaPreviewed": false,
+                        "previewCount": 0,
+                        "allTabbable": false,
+                        "keyboardReachedCount": 0,
+                        "cardMounted": false,
+                        "cardHashValid": false,
+                        "cardBytesVerified": false,
+                        "cardEnvelopeVerified": false,
+                        "refused": false,
+                        "errorVisible": false
+                      },
+                      "time": 1797095018667444
+                    }
+                  ]
+                }
+              },
+              "subformula": {
+                "Thunk": {
+                  "function": "() => !dragState.current.mounted \n  || dragState.current.allTabbable",
+                  "negated": false
+                }
+              },
+              "start": 1797095018667444,
+              "end": null,
+              "time": 1797095018667444
+            }
+          }
+        }
+      ]
     }
   ]
 }
