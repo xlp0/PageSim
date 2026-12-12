@@ -4,64 +4,198 @@
   "title": "CLM Universal Headless Gateway JSON-RPC 2.0 Schema",
   "description": "Formal schema for CLM Layer 4 Headless Gateway requests, responses, errors, and streaming notifications (INV-439).",
   "definitions": {
-    "JsonRpcId": {"type": ["string", "number", "null"]},
-    "JsonRpcVersion": {"type": "string", "const": "2.0"},
-    "AuthChallengeParams": {"type": "object", "properties": {}, "additionalProperties": false},
+    "JsonRpcId": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ]
+    },
+    "JsonRpcVersion": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "AuthChallengeParams": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
     "AuthChallengeResult": {
       "type": "object",
-      "required": ["nonce", "timestamp"],
-      "properties": {"nonce": {"type": "string"}, "timestamp": {"type": "number"}}
+      "required": [
+        "nonce",
+        "timestamp"
+      ],
+      "properties": {
+        "nonce": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      }
     },
     "AuthVerifyParams": {
       "type": "object",
-      "required": ["did", "nonce", "signature"],
-      "properties": {"did": {"type": "string"}, "nonce": {"type": "string"}, "signature": {"type": "string"}}
+      "required": [
+        "did",
+        "nonce",
+        "signature"
+      ],
+      "properties": {
+        "did": {
+          "type": "string"
+        },
+        "nonce": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        }
+      }
     },
     "AuthVerifyResult": {
       "type": "object",
-      "required": ["authenticated", "token", "expiresAt"],
+      "required": [
+        "authenticated",
+        "token",
+        "expiresAt"
+      ],
       "properties": {
-        "authenticated": {"type": "boolean"},
-        "token": {"type": "string"},
-        "expiresAt": {"type": "number"}
+        "authenticated": {
+          "type": "boolean"
+        },
+        "token": {
+          "type": "string"
+        },
+        "expiresAt": {
+          "type": "number"
+        }
       }
     },
-    "CasGetParams": {"type": "object", "required": ["hash"], "properties": {"hash": {"type": "string"}}},
+    "CasGetParams": {
+      "type": "object",
+      "required": [
+        "hash"
+      ],
+      "properties": {
+        "hash": {
+          "type": "string"
+        }
+      }
+    },
     "CasGetResult": {
       "type": "object",
-      "required": ["hash", "found"],
+      "required": [
+        "hash",
+        "found"
+      ],
       "properties": {
-        "hash": {"type": "string"},
-        "found": {"type": "boolean"},
-        "content": {"type": ["string", "null"]}
+        "hash": {
+          "type": "string"
+        },
+        "found": {
+          "type": "boolean"
+        },
+        "content": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
-    "CasPutParams": {"type": "object", "required": ["content"], "properties": {"content": {"type": "string"}}},
+    "CasPutParams": {
+      "type": "object",
+      "required": [
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "type": "string"
+        }
+      }
+    },
     "CasPutResult": {
       "type": "object",
-      "required": ["hash", "stored"],
-      "properties": {"hash": {"type": "string"}, "stored": {"type": "boolean"}}
+      "required": [
+        "hash",
+        "stored"
+      ],
+      "properties": {
+        "hash": {
+          "type": "string"
+        },
+        "stored": {
+          "type": "boolean"
+        }
+      }
     },
-    "StreamSubscribeParams": {"type": "object", "properties": {"channel": {"type": "string"}}},
+    "StreamSubscribeParams": {
+      "type": "object",
+      "properties": {
+        "channel": {
+          "type": "string"
+        }
+      }
+    },
     "StreamSubscribeResult": {
       "type": "object",
-      "required": ["subscribed", "streamId"],
-      "properties": {"subscribed": {"type": "boolean"}, "streamId": {"type": "string"}}
+      "required": [
+        "subscribed",
+        "streamId"
+      ],
+      "properties": {
+        "subscribed": {
+          "type": "boolean"
+        },
+        "streamId": {
+          "type": "string"
+        }
+      }
     },
     "ContinuationResumeParams": {
       "type": "object",
-      "required": ["continuationToken"],
-      "properties": {"continuationToken": {"type": "string"}, "resumedValue": {}}
+      "required": [
+        "continuationToken"
+      ],
+      "properties": {
+        "continuationToken": {
+          "type": "string"
+        },
+        "resumedValue": {}
+      }
     },
     "ContinuationResumeResult": {
       "type": "object",
-      "required": ["resumed", "state"],
-      "properties": {"resumed": {"type": "boolean"}, "state": {"type": "string"}}
+      "required": [
+        "resumed",
+        "state"
+      ],
+      "properties": {
+        "resumed": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "string"
+        }
+      }
     },
     "JsonRpcError": {
       "type": "object",
-      "required": ["code", "message"],
-      "properties": {"code": {"type": "integer"}, "message": {"type": "string"}, "data": {}}
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {}
+      }
     },
     "NodeCardHash": {
       "type": "string",
@@ -80,59 +214,184 @@
     "NodeMethodRow": {
       "type": "object",
       "properties": {
-        "name": {"type": "string", "minLength": 1},
-        "capability": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "sets": {
           "type": "array",
-          "items": {"enum": ["workbench", "console"]},
+          "items": {
+            "enum": [
+              "workbench",
+              "console"
+            ]
+          },
           "uniqueItems": true,
           "minItems": 1
         },
-        "streaming": {"type": "boolean"},
+        "streaming": {
+          "type": "boolean"
+        },
         "applies_to": {
           "type": "array",
-          "items": {"enum": ["any", "clm", "clm.formal", "sector.mcard", "sector.pcard", "sector.vcard"]},
+          "items": {
+            "enum": [
+              "any",
+              "clm",
+              "clm.formal",
+              "sector.mcard",
+              "sector.pcard",
+              "sector.vcard"
+            ]
+          },
           "uniqueItems": true
         }
       },
       "additionalProperties": false,
-      "required": ["name", "capability", "sets", "streaming", "applies_to"]
+      "required": [
+        "name",
+        "capability",
+        "sets",
+        "streaming",
+        "applies_to"
+      ]
     },
     "NodeCardDescription": {
       "type": "object",
       "properties": {
-        "hash": {"$ref": "#/definitions/NodeCardHash"},
-        "size": {"type": "integer", "minimum": 0},
-        "content_type": {"type": "string", "minLength": 1},
-        "handle": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]},
-        "clm": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "hash": {
+          "$ref": "#/definitions/NodeCardHash"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "handle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clm": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "tags": {
           "type": "array",
-          "items": {"enum": ["any", "clm", "clm.formal", "sector.mcard", "sector.pcard", "sector.vcard"]}
+          "items": {
+            "enum": [
+              "any",
+              "clm",
+              "clm.formal",
+              "sector.mcard",
+              "sector.pcard",
+              "sector.vcard"
+            ]
+          }
         },
-        "applicable": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        "applicable": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
       },
       "additionalProperties": false,
-      "required": ["hash", "size", "content_type", "handle", "clm", "tags", "applicable"]
+      "required": [
+        "hash",
+        "size",
+        "content_type",
+        "handle",
+        "clm",
+        "tags",
+        "applicable"
+      ]
     },
     "NodeModuleState": {
       "type": "object",
       "properties": {
-        "module": {"type": "string", "minLength": 1},
-        "status": {"enum": ["mounted", "unmounted", "failed"]},
-        "epoch": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]},
-        "coeffects": {"type": "array", "items": {"type": "string", "minLength": 1}},
-        "gateway_capability": {"type": "string", "minLength": 1}
+        "module": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "mounted",
+            "unmounted",
+            "failed"
+          ]
+        },
+        "epoch": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coeffects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "gateway_capability": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "additionalProperties": false,
-      "required": ["module", "status", "epoch", "coeffects", "gateway_capability"]
+      "required": [
+        "module",
+        "status",
+        "epoch",
+        "coeffects",
+        "gateway_capability"
+      ]
     },
-    "NodeRequestId": {"type": ["string", "integer"]},
+    "NodeRequestId": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
     "NodeRequest": {
       "type": "object",
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "id": {"$ref": "#/definitions/NodeRequestId"},
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "id": {
+          "$ref": "#/definitions/NodeRequestId"
+        },
         "method": {
           "enum": [
             "card.describe",
@@ -145,6 +404,10 @@
             "card.put_commit",
             "card.seed_bundled",
             "evidence.sign_receipt",
+            "exam.cancel",
+            "exam.probe",
+            "exam.run",
+            "exam.witnesses",
             "handle.bind",
             "handle.history",
             "handle.list",
@@ -180,236 +443,875 @@
             "vault.unpin"
           ]
         },
-        "params": {"type": "object"}
+        "params": {
+          "type": "object"
+        }
       },
       "additionalProperties": false,
-      "required": ["jsonrpc", "id", "method", "params"],
+      "required": [
+        "jsonrpc",
+        "id",
+        "method",
+        "params"
+      ],
       "allOf": [
         {
-          "if": {"properties": {"method": {"const": "card.describe"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.describe/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.get"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.get/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.get_stream"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.get_stream/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.list"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.list/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.put"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.put/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.put_begin"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.put_begin/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.put_chunk"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.put_chunk/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.put_commit"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.put_commit/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "card.seed_bundled"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/card.seed_bundled/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "evidence.sign_receipt"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/evidence.sign_receipt/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "handle.bind"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/handle.bind/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "handle.history"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/handle.history/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "handle.list"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/handle.list/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "handle.resolve"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/handle.resolve/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "identity.create"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/identity.create/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "identity.export_recovery"}}},
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.describe"
+              }
+            }
+          },
           "then": {
-            "properties": {"params": {"$ref": "#/x-node/contracts/identity.export_recovery/params"}}
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.describe/params"
+              }
+            }
           }
         },
         {
-          "if": {"properties": {"method": {"const": "identity.first_run_status"}}},
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.get"
+              }
+            }
+          },
           "then": {
-            "properties": {"params": {"$ref": "#/x-node/contracts/identity.first_run_status/params"}}
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.get/params"
+              }
+            }
           }
         },
         {
-          "if": {"properties": {"method": {"const": "identity.restore"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/identity.restore/params"}}}
-        },
-        {
-          "if": {"properties": {"method": {"const": "identity.verify_recovery"}}},
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.get_stream"
+              }
+            }
+          },
           "then": {
-            "properties": {"params": {"$ref": "#/x-node/contracts/identity.verify_recovery/params"}}
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.get_stream/params"
+              }
+            }
           }
         },
         {
-          "if": {"properties": {"method": {"const": "module.list"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/module.list/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.list/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "module.mount"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/module.mount/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.put"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.put/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "module.replace"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/module.replace/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.put_begin"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.put_begin/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "module.unload"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/module.unload/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.put_chunk"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.put_chunk/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "mount.list"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/mount.list/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.put_commit"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.put_commit/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "mount.read"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/mount.read/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "card.seed_bundled"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/card.seed_bundled/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "mount.register"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/mount.register/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "evidence.sign_receipt"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/evidence.sign_receipt/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "mount.register_path"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/mount.register_path/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "exam.cancel"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.cancel/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "mount.revoke"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/mount.revoke/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "exam.probe"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.probe/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "node.diagnose_stream"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/node.diagnose_stream/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "exam.run"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.run/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "node.methods"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/node.methods/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "exam.witnesses"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.witnesses/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "node.status"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/node.status/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "handle.bind"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.bind/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "session.close"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/session.close/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "handle.history"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.history/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "session.open"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/session.open/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "handle.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.list/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "stream.cancel"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/stream.cancel/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "handle.resolve"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.resolve/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.evict"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.evict/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.create"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.create/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.evict_preview"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.evict_preview/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.export_recovery"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.export_recovery/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.get"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.get/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.first_run_status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.first_run_status/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.pin"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.pin/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.restore"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.restore/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.put"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.put/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.verify_recovery"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.verify_recovery/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.set_budget"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.set_budget/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "module.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/module.list/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.set_root"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.set_root/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "module.mount"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/module.mount/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.status"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.status/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "module.replace"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/module.replace/params"
+              }
+            }
+          }
         },
         {
-          "if": {"properties": {"method": {"const": "vault.unpin"}}},
-          "then": {"properties": {"params": {"$ref": "#/x-node/contracts/vault.unpin/params"}}}
+          "if": {
+            "properties": {
+              "method": {
+                "const": "module.unload"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/module.unload/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "mount.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/mount.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "mount.read"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/mount.read/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "mount.register"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/mount.register/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "mount.register_path"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/mount.register_path/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "mount.revoke"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/mount.revoke/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "node.diagnose_stream"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/node.diagnose_stream/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "node.methods"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/node.methods/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "node.status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/node.status/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "session.close"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/session.close/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "session.open"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/session.open/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "stream.cancel"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/stream.cancel/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.evict"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.evict/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.evict_preview"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.evict_preview/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.get"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.get/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.pin"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.pin/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.put"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.put/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.set_budget"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.set_budget/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.set_root"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.set_root/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.status/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "vault.unpin"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/vault.unpin/params"
+              }
+            }
+          }
         }
       ]
     },
     "NodeStreamEvent": {
       "type": "object",
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "method": {"const": "stream.event"},
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "method": {
+          "const": "stream.event"
+        },
         "params": {
           "type": "object",
           "properties": {
-            "id": {"$ref": "#/definitions/NodeRequestId"},
-            "seq": {"type": "integer", "minimum": 0},
-            "kind": {"enum": ["progress", "data"]},
+            "id": {
+              "$ref": "#/definitions/NodeRequestId"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kind": {
+              "enum": [
+                "progress",
+                "data"
+              ]
+            },
             "payload": {}
           },
           "additionalProperties": false,
-          "required": ["id", "seq", "kind", "payload"]
+          "required": [
+            "id",
+            "seq",
+            "kind",
+            "payload"
+          ]
         }
       },
       "additionalProperties": false,
-      "required": ["jsonrpc", "method", "params"]
+      "required": [
+        "jsonrpc",
+        "method",
+        "params"
+      ]
     },
     "NodeSuccessResponse": {
       "type": "object",
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "id": {"$ref": "#/definitions/NodeRequestId"},
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "id": {
+          "$ref": "#/definitions/NodeRequestId"
+        },
         "result": {
           "type": "object",
-          "properties": {"value": {}, "digest": {"$ref": "#/definitions/NodeDigest"}},
+          "properties": {
+            "value": {},
+            "digest": {
+              "$ref": "#/definitions/NodeDigest"
+            }
+          },
           "additionalProperties": false,
-          "required": ["value", "digest"]
+          "required": [
+            "value",
+            "digest"
+          ]
         }
       },
       "additionalProperties": false,
-      "required": ["jsonrpc", "id", "result"]
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ]
     },
     "NodeErrorResponse": {
       "type": "object",
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "id": {"anyOf": [{"$ref": "#/definitions/NodeRequestId"}, {"type": "null"}]},
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NodeRequestId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "error": {
           "type": "object",
           "properties": {
-            "code": {"enum": [-32601, -32602, -32000]},
-            "message": {"type": "string"},
+            "code": {
+              "enum": [
+                -32601,
+                -32602,
+                -32000
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
             "data": {
               "type": "object",
               "properties": {
@@ -433,27 +1335,55 @@
                   ]
                 }
               },
-              "required": ["kind"]
+              "required": [
+                "kind"
+              ]
             }
           },
           "additionalProperties": false,
-          "required": ["code", "message", "data"],
+          "required": [
+            "code",
+            "message",
+            "data"
+          ],
           "oneOf": [
             {
               "properties": {
-                "code": {"const": -32601},
-                "data": {"properties": {"kind": {"enum": ["UnknownMethod"]}}}
+                "code": {
+                  "const": -32601
+                },
+                "data": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "UnknownMethod"
+                      ]
+                    }
+                  }
+                }
               }
             },
             {
               "properties": {
-                "code": {"const": -32602},
-                "data": {"properties": {"kind": {"enum": ["InvalidParams"]}}}
+                "code": {
+                  "const": -32602
+                },
+                "data": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "InvalidParams"
+                      ]
+                    }
+                  }
+                }
               }
             },
             {
               "properties": {
-                "code": {"const": -32000},
+                "code": {
+                  "const": -32000
+                },
                 "data": {
                   "properties": {
                     "kind": {
@@ -481,58 +1411,147 @@
         }
       },
       "additionalProperties": false,
-      "required": ["jsonrpc", "id", "error"]
+      "required": [
+        "jsonrpc",
+        "id",
+        "error"
+      ]
     },
     "NodeMessage": {
       "oneOf": [
-        {"$ref": "#/definitions/NodeRequest"},
-        {"$ref": "#/definitions/NodeSuccessResponse"},
-        {"$ref": "#/definitions/NodeErrorResponse"},
-        {"$ref": "#/definitions/NodeStreamEvent"}
+        {
+          "$ref": "#/definitions/NodeRequest"
+        },
+        {
+          "$ref": "#/definitions/NodeSuccessResponse"
+        },
+        {
+          "$ref": "#/definitions/NodeErrorResponse"
+        },
+        {
+          "$ref": "#/definitions/NodeStreamEvent"
+        }
       ]
     },
     "DeviceReceiptBody": {
       "type": "object",
       "properties": {
-        "schema": {"const": "tkn-device-receipt-v1"},
-        "row_id": {"type": "string", "minLength": 1},
-        "row_class": {"enum": ["hosted-ci", "self-hosted", "attested-manual"]},
-        "flavour": {"const": "test"},
-        "binary_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "schema": {
+          "const": "tkn-device-receipt-v1"
+        },
+        "row_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "row_class": {
+          "enum": [
+            "hosted-ci",
+            "self-hosted",
+            "attested-manual"
+          ]
+        },
+        "flavour": {
+          "const": "test"
+        },
+        "binary_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "commits": {
           "type": "object",
           "properties": {
-            "root": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-            "clm": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-            "mcard-studio": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
-            "LandingPage": {"type": "string", "pattern": "^[0-9a-f]{40}$"}
+            "root": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "clm": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "mcard-studio": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "LandingPage": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            }
           },
           "additionalProperties": false,
-          "required": ["root", "clm", "mcard-studio", "LandingPage"]
+          "required": [
+            "root",
+            "clm",
+            "mcard-studio",
+            "LandingPage"
+          ]
         },
-        "os": {"type": "string", "minLength": 1},
-        "arch": {"type": "string", "minLength": 1},
-        "os_version": {"type": "string", "minLength": 1},
-        "webview": {"type": "string", "minLength": 1},
-        "driver_route": {"type": "string", "minLength": 1},
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "os_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "webview": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driver_route": {
+          "type": "string",
+          "minLength": 1
+        },
         "suites": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "properties": {
-              "name": {"type": "string", "minLength": 1},
-              "tests": {"type": "integer", "minimum": 1},
-              "log_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "tests": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "log_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
             },
             "additionalProperties": false,
-            "required": ["name", "tests", "log_sha256"]
+            "required": [
+              "name",
+              "tests",
+              "log_sha256"
+            ]
           }
         },
-        "issued_at": {"type": "string", "format": "date-time", "pattern": "(?:Z|[+]00:00)$"},
-        "expires_at": {"type": "string", "format": "date-time", "pattern": "(?:Z|[+]00:00)$"},
-        "signer": {"type": "string", "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"},
-        "participant": {"enum": ["macos", "windows"]}
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(?:Z|[+]00:00)$"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(?:Z|[+]00:00)$"
+        },
+        "signer": {
+          "type": "string",
+          "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"
+        },
+        "participant": {
+          "enum": [
+            "macos",
+            "windows"
+          ]
+        }
       },
       "additionalProperties": false,
       "required": [
@@ -554,9 +1573,25 @@
       ],
       "allOf": [
         {
-          "if": {"properties": {"row_class": {"const": "attested-manual"}}},
-          "then": {"required": ["participant"]},
-          "else": {"not": {"required": ["participant"]}}
+          "if": {
+            "properties": {
+              "row_class": {
+                "const": "attested-manual"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "participant"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "participant"
+              ]
+            }
+          }
         }
       ]
     }
@@ -565,10 +1600,18 @@
     {
       "title": "JSON-RPC Request",
       "type": "object",
-      "required": ["jsonrpc", "id", "method"],
+      "required": [
+        "jsonrpc",
+        "id",
+        "method"
+      ],
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "id": {"$ref": "#/definitions/JsonRpcId"},
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "id": {
+          "$ref": "#/definitions/JsonRpcId"
+        },
         "method": {
           "type": "string",
           "enum": [
@@ -625,7 +1668,11 @@
             "vault.set_budget",
             "vault.set_root",
             "vault.status",
-            "vault.unpin"
+            "vault.unpin",
+            "exam.cancel",
+            "exam.probe",
+            "exam.run",
+            "exam.witnesses"
           ]
         },
         "params": {}
@@ -642,6 +1689,10 @@
               "card.put_commit",
               "card.seed_bundled",
               "evidence.sign_receipt",
+              "exam.cancel",
+              "exam.probe",
+              "exam.run",
+              "exam.witnesses",
               "handle.bind",
               "handle.history",
               "handle.list",
@@ -679,43 +1730,86 @@
           }
         }
       },
-      "then": {"$ref": "#/definitions/NodeRequest"}
+      "then": {
+        "$ref": "#/definitions/NodeRequest"
+      }
     },
     {
       "title": "JSON-RPC Success Response",
       "type": "object",
-      "required": ["jsonrpc", "id", "result"],
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ],
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "id": {"$ref": "#/definitions/JsonRpcId"},
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "id": {
+          "$ref": "#/definitions/JsonRpcId"
+        },
         "result": {}
       }
     },
     {
       "title": "JSON-RPC Error Response",
       "type": "object",
-      "required": ["jsonrpc", "id", "error"],
+      "required": [
+        "jsonrpc",
+        "id",
+        "error"
+      ],
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "id": {"$ref": "#/definitions/JsonRpcId"},
-        "error": {"$ref": "#/definitions/JsonRpcError"}
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "id": {
+          "$ref": "#/definitions/JsonRpcId"
+        },
+        "error": {
+          "$ref": "#/definitions/JsonRpcError"
+        }
       }
     },
     {
       "title": "JSON-RPC Streaming Notification",
       "type": "object",
-      "required": ["jsonrpc", "method", "params"],
+      "required": [
+        "jsonrpc",
+        "method",
+        "params"
+      ],
       "properties": {
-        "jsonrpc": {"$ref": "#/definitions/JsonRpcVersion"},
-        "method": {"type": "string", "enum": ["gateway/stream", "mcard/updated", "fiber/state_change"]},
+        "jsonrpc": {
+          "$ref": "#/definitions/JsonRpcVersion"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "gateway/stream",
+            "mcard/updated",
+            "fiber/state_change"
+          ]
+        },
         "params": {
           "type": "object",
-          "required": ["channel", "payload"],
-          "properties": {"channel": {"type": "string"}, "payload": {}}
+          "required": [
+            "channel",
+            "payload"
+          ],
+          "properties": {
+            "channel": {
+              "type": "string"
+            },
+            "payload": {}
+          }
         }
       }
     },
-    {"$ref": "#/definitions/NodeStreamEvent"}
+    {
+      "$ref": "#/definitions/NodeStreamEvent"
+    }
   ],
   "x-node": {
     "methods": [
@@ -723,182 +1817,288 @@
         "name": "card.describe",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.get",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.get_stream",
         "capability": "card.read",
         "streaming": true,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.list",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.put",
         "capability": "card.write",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.put_begin",
         "capability": "card.write",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.put_chunk",
         "capability": "card.write",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.put_commit",
         "capability": "card.write",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "card.seed_bundled",
         "capability": "card.write",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "evidence.sign_receipt",
         "capability": "identity.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "exam.cancel",
+        "capability": "exam.run",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "exam.probe",
+        "capability": "exam.run",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "exam.run",
+        "capability": "exam.run",
+        "streaming": true,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "exam.witnesses",
+        "capability": "exam.run",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "handle.bind",
         "capability": "card.write",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "handle.history",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "handle.list",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "handle.resolve",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "identity.create",
         "capability": "identity.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "identity.export_recovery",
         "capability": "identity.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "identity.first_run_status",
         "capability": null,
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "identity.restore",
         "capability": "identity.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "identity.verify_recovery",
         "capability": "identity.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "module.list",
         "capability": "module.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "module.mount",
         "capability": "module.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "module.replace",
         "capability": "module.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "module.unload",
         "capability": "module.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "mount.list",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "mount.read",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "mount.register",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
@@ -912,105 +2112,143 @@
         "name": "mount.revoke",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "node.diagnose_stream",
         "capability": "card.read",
         "streaming": true,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "node.methods",
         "capability": null,
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "node.status",
         "capability": null,
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "session.close",
         "capability": null,
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "session.open",
         "capability": null,
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.evict",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.evict_preview",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.get",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.pin",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.put",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.set_budget",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.set_root",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.status",
         "capability": "card.read",
         "streaming": false,
-        "sets": ["workbench", "console"],
+        "sets": [
+          "workbench",
+          "console"
+        ],
         "applies_to": []
       },
       {
         "name": "vault.unpin",
         "capability": "vault.manage",
         "streaming": false,
-        "sets": ["console"],
+        "sets": [
+          "console"
+        ],
         "applies_to": []
       }
     ],
@@ -1018,218 +2256,706 @@
       "card.describe": {
         "params": {
           "type": "object",
-          "properties": {"ref": {"type": "string", "minLength": 1}},
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["ref"]
+          "required": [
+            "ref"
+          ]
         },
-        "value": {"$ref": "#/definitions/NodeCardDescription"}
+        "value": {
+          "$ref": "#/definitions/NodeCardDescription"
+        }
       },
       "card.get": {
         "params": {
           "type": "object",
-          "properties": {"hash": {"$ref": "#/definitions/NodeCardHash"}},
+          "properties": {
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            }
+          },
           "additionalProperties": false,
-          "required": ["hash"]
+          "required": [
+            "hash"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"$ref": "#/definitions/NodeCardHash"},
-            "content": {"$ref": "#/definitions/NodeBase64", "maxLength": 699052}
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "content": {
+              "$ref": "#/definitions/NodeBase64",
+              "maxLength": 699052
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "content"]
+          "required": [
+            "hash",
+            "content"
+          ]
         }
       },
       "card.get_stream": {
         "params": {
           "type": "object",
-          "properties": {"hash": {"$ref": "#/definitions/NodeCardHash"}},
+          "properties": {
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            }
+          },
           "additionalProperties": false,
-          "required": ["hash"]
+          "required": [
+            "hash"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"$ref": "#/definitions/NodeCardHash"},
-            "size": {"type": "integer", "minimum": 0}
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "size"]
+          "required": [
+            "hash",
+            "size"
+          ]
         }
       },
       "card.list": {
         "params": {
           "type": "object",
           "properties": {
-            "prefix": {"type": "string"},
-            "cursor": {"type": "string", "minLength": 1},
-            "limit": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100}
+            "prefix": {
+              "type": "string"
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
           },
           "additionalProperties": false
         },
         "value": {
           "type": "object",
           "properties": {
-            "items": {"type": "array", "items": {"$ref": "#/definitions/NodeCardHash"}},
-            "next_cursor": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NodeCardHash"
+              }
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["items", "next_cursor"]
+          "required": [
+            "items",
+            "next_cursor"
+          ]
         }
       },
       "card.put": {
         "params": {
           "type": "object",
           "properties": {
-            "content": {"$ref": "#/definitions/NodeBase64", "maxLength": 699052},
-            "declared_hash": {"$ref": "#/definitions/NodeCardHash"},
-            "handle": {"type": "string", "minLength": 1}
+            "content": {
+              "$ref": "#/definitions/NodeBase64",
+              "maxLength": 699052
+            },
+            "declared_hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "additionalProperties": false,
-          "required": ["content"]
+          "required": [
+            "content"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"$ref": "#/definitions/NodeCardHash"},
-            "handle": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "handle": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "handle"]
+          "required": [
+            "hash",
+            "handle"
+          ]
         }
       },
       "card.put_begin": {
         "params": {
           "type": "object",
           "properties": {
-            "size": {"type": "integer", "minimum": 0},
-            "declared_hash": {"$ref": "#/definitions/NodeCardHash"},
-            "handle": {"type": "string", "minLength": 1}
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "declared_hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "additionalProperties": false,
-          "required": ["size", "declared_hash"]
+          "required": [
+            "size",
+            "declared_hash"
+          ]
         },
         "value": {
           "type": "object",
-          "properties": {"upload": {"type": "string", "minLength": 1}},
+          "properties": {
+            "upload": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["upload"]
+          "required": [
+            "upload"
+          ]
         }
       },
       "card.put_chunk": {
         "params": {
           "type": "object",
           "properties": {
-            "upload": {"type": "string", "minLength": 1},
-            "seq": {"type": "integer", "minimum": 0},
-            "data": {"$ref": "#/definitions/NodeBase64", "maxLength": 349528}
+            "upload": {
+              "type": "string",
+              "minLength": 1
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "data": {
+              "$ref": "#/definitions/NodeBase64",
+              "maxLength": 349528
+            }
           },
           "additionalProperties": false,
-          "required": ["upload", "seq", "data"]
+          "required": [
+            "upload",
+            "seq",
+            "data"
+          ]
         },
         "value": {
           "type": "object",
-          "properties": {"upload": {"type": "string", "minLength": 1}, "seq": {"type": "integer", "minimum": 0}},
+          "properties": {
+            "upload": {
+              "type": "string",
+              "minLength": 1
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
           "additionalProperties": false,
-          "required": ["upload", "seq"]
+          "required": [
+            "upload",
+            "seq"
+          ]
         }
       },
       "card.put_commit": {
         "params": {
           "type": "object",
-          "properties": {"upload": {"type": "string", "minLength": 1}},
+          "properties": {
+            "upload": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["upload"]
+          "required": [
+            "upload"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"$ref": "#/definitions/NodeCardHash"},
-            "handle": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "handle": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "handle"]
+          "required": [
+            "hash",
+            "handle"
+          ]
         }
       },
       "card.seed_bundled": {
-        "params": {"type": "object", "properties": {}, "additionalProperties": false},
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "value": {
           "type": "object",
           "properties": {
-            "admitted": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "duplicates": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}
+            "admitted": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "duplicates": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
           },
           "additionalProperties": false,
-          "required": ["admitted", "duplicates"]
+          "required": [
+            "admitted",
+            "duplicates"
+          ]
         }
       },
       "evidence.sign_receipt": {
         "params": {
           "type": "object",
-          "properties": {"body": {"$ref": "#/definitions/DeviceReceiptBody"}},
+          "properties": {
+            "body": {
+              "$ref": "#/definitions/DeviceReceiptBody"
+            }
+          },
           "additionalProperties": false,
-          "required": ["body"]
+          "required": [
+            "body"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "signature": {"type": "string", "pattern": "^[0-9a-f]{128}$"},
-            "signer_did": {"type": "string", "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"}
+            "signature": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{128}$"
+            },
+            "signer_did": {
+              "type": "string",
+              "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"
+            }
           },
           "additionalProperties": false,
-          "required": ["signature", "signer_did"]
+          "required": [
+            "signature",
+            "signer_did"
+          ]
         }
       },
-      "handle.bind": {
+      "exam.cancel": {
         "params": {
           "type": "object",
           "properties": {
-            "handle": {"type": "string", "minLength": 1},
-            "hash": {"$ref": "#/definitions/NodeCardHash"}
+            "id": {
+              "$ref": "#/definitions/NodeRequestId"
+            }
           },
           "additionalProperties": false,
-          "required": ["handle", "hash"]
+          "required": [
+            "id"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "handle": {"type": "string", "minLength": 1},
-            "hash": {"$ref": "#/definitions/NodeCardHash"},
-            "previous": {"anyOf": [{"$ref": "#/definitions/NodeCardHash"}, {"type": "null"}]}
+            "cancelled": {
+              "type": "boolean"
+            }
           },
           "additionalProperties": false,
-          "required": ["handle", "hash", "previous"]
+          "required": [
+            "cancelled"
+          ]
         }
       },
-      "handle.history": {
+      "exam.probe": {
         "params": {
           "type": "object",
           "properties": {
-            "handle": {"type": "string", "minLength": 1},
-            "cursor": {"type": "string", "minLength": 1},
-            "limit": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100}
+            "runtime": {
+              "enum": [
+                "lean",
+                "tlaplus",
+                "julia",
+                "python",
+                "javascript",
+                "node"
+              ]
+            },
+            "profile": {
+              "type": "string",
+              "minLength": 1
+            },
+            "strict": {
+              "type": "boolean"
+            }
           },
-          "additionalProperties": false,
-          "required": ["handle"]
+          "additionalProperties": false
         },
         "value": {
           "type": "object",
           "properties": {
-            "items": {"type": "array", "items": {"$ref": "#/definitions/NodeCardHash"}},
-            "next_cursor": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+            "probes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "profile": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "available": {
+                    "type": "boolean"
+                  },
+                  "timed_out": {
+                    "type": "boolean"
+                  },
+                  "status": {
+                    "enum": [
+                      "available",
+                      "timeout",
+                      "SkippedUnavailable"
+                    ]
+                  },
+                  "version": {
+                    "type": "string"
+                  },
+                  "executable": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "install_guide": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "runtime",
+                  "profile",
+                  "available",
+                  "timed_out",
+                  "status",
+                  "version",
+                  "executable",
+                  "install_guide"
+                ]
+              }
+            }
           },
           "additionalProperties": false,
-          "required": ["items", "next_cursor"]
+          "required": [
+            "probes"
+          ]
         }
       },
-      "handle.list": {
+      "exam.run": {
         "params": {
           "type": "object",
           "properties": {
-            "prefix": {"type": "string"},
-            "cursor": {"type": "string", "minLength": 1},
-            "limit": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100}
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "mount_handle": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{43}$"
+                    },
+                    "relative_path": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "mount_handle",
+                    "relative_path"
+                  ]
+                }
+              ]
+            },
+            "runtime": {
+              "enum": [
+                "lean",
+                "tlaplus",
+                "julia",
+                "python",
+                "javascript",
+                "node"
+              ]
+            },
+            "profile": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3600000
+            },
+            "strict": {
+              "type": "boolean"
+            },
+            "config_ref": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "mount_handle": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{43}$"
+                    },
+                    "relative_path": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "mount_handle",
+                    "relative_path"
+                  ]
+                }
+              ]
+            },
+            "expected_quantities": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reference": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "tolerance": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "reference",
+                  "tolerance"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "ref"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "completed",
+                "skipped_unavailable"
+              ]
+            },
+            "runtime": {
+              "type": "string",
+              "minLength": 1
+            },
+            "input_card_hash": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeCardHash"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source_digest": {
+              "type": "string",
+              "pattern": "^blake3:[0-9a-f]{64}$"
+            },
+            "witness_card_hash": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeCardHash"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "judgment_card_hash": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeCardHash"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "judgment_handle": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "judgment_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "witness": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "judgment": {
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "install_guide": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "events_emitted": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "runtime",
+            "input_card_hash",
+            "source_digest",
+            "witness_card_hash",
+            "judgment_card_hash",
+            "judgment_handle",
+            "judgment_digest",
+            "witness",
+            "judgment",
+            "install_guide",
+            "events_emitted"
+          ]
+        }
+      },
+      "exam.witnesses": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
           },
           "additionalProperties": false
         },
@@ -1241,169 +2967,552 @@
               "items": {
                 "type": "object",
                 "properties": {
-                  "handle": {"type": "string", "minLength": 1},
-                  "hash": {"$ref": "#/definitions/NodeCardHash"}
+                  "handle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "judgment_card_hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  },
+                  "judgment": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
                 },
                 "additionalProperties": false,
-                "required": ["handle", "hash"]
+                "required": [
+                  "handle",
+                  "judgment_card_hash",
+                  "judgment"
+                ]
               }
             },
-            "next_cursor": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["items", "next_cursor"]
+          "required": [
+            "items",
+            "next_cursor"
+          ]
+        }
+      },
+      "handle.bind": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "handle",
+            "hash"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "previous": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/NodeCardHash"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "handle",
+            "hash",
+            "previous"
+          ]
+        }
+      },
+      "handle.history": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "handle"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NodeCardHash"
+              }
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "next_cursor"
+          ]
+        }
+      },
+      "handle.list": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "prefix": {
+              "type": "string"
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 100
+            }
+          },
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "handle": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "$ref": "#/definitions/NodeCardHash"
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "handle",
+                  "hash"
+                ]
+              }
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "next_cursor"
+          ]
         }
       },
       "handle.resolve": {
         "params": {
           "type": "object",
-          "properties": {"handle": {"type": "string", "minLength": 1}},
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["handle"]
+          "required": [
+            "handle"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "handle": {"type": "string", "minLength": 1},
-            "hash": {"$ref": "#/definitions/NodeCardHash"}
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            }
           },
           "additionalProperties": false,
-          "required": ["handle", "hash"]
+          "required": [
+            "handle",
+            "hash"
+          ]
         }
       },
       "identity.create": {
         "params": {
           "type": "object",
-          "properties": {"node_name": {"type": "string", "minLength": 1, "maxLength": 64}},
+          "properties": {
+            "node_name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
           "additionalProperties": false,
-          "required": ["node_name"]
+          "required": [
+            "node_name"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "did": {"type": "string", "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"},
-            "step": {"enum": ["none", "created", "exported", "verified", "initialized"]}
+            "did": {
+              "type": "string",
+              "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"
+            },
+            "step": {
+              "enum": [
+                "none",
+                "created",
+                "exported",
+                "verified",
+                "initialized"
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["did", "step"]
+          "required": [
+            "did",
+            "step"
+          ]
         }
       },
       "identity.export_recovery": {
         "params": {
           "type": "object",
-          "properties": {"passphrase": {"type": "string", "minLength": 1}},
+          "properties": {
+            "passphrase": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["passphrase"]
+          "required": [
+            "passphrase"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "bundle": {"$ref": "#/definitions/NodeBase64", "minLength": 4},
-            "bundle_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            "bundle": {
+              "$ref": "#/definitions/NodeBase64",
+              "minLength": 4
+            },
+            "bundle_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
           },
           "additionalProperties": false,
-          "required": ["bundle", "bundle_sha256"]
+          "required": [
+            "bundle",
+            "bundle_sha256"
+          ]
         }
       },
       "identity.first_run_status": {
-        "params": {"type": "object", "properties": {}, "additionalProperties": false},
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "value": {
           "type": "object",
           "properties": {
-            "step": {"enum": ["none", "created", "exported", "verified", "initialized"]},
-            "unavailable_reason": {"type": ["string", "null"]}
+            "step": {
+              "enum": [
+                "none",
+                "created",
+                "exported",
+                "verified",
+                "initialized"
+              ]
+            },
+            "unavailable_reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["step", "unavailable_reason"]
+          "required": [
+            "step",
+            "unavailable_reason"
+          ]
         }
       },
       "identity.restore": {
         "params": {
           "type": "object",
           "properties": {
-            "bundle": {"$ref": "#/definitions/NodeBase64", "minLength": 4},
-            "passphrase": {"type": "string", "minLength": 1},
-            "highest_known_epoch": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}
+            "bundle": {
+              "$ref": "#/definitions/NodeBase64",
+              "minLength": 4
+            },
+            "passphrase": {
+              "type": "string",
+              "minLength": 1
+            },
+            "highest_known_epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
           },
           "additionalProperties": false,
-          "required": ["bundle", "passphrase", "highest_known_epoch"]
+          "required": [
+            "bundle",
+            "passphrase",
+            "highest_known_epoch"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "did": {"type": "string", "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"},
-            "epoch": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "step": {"enum": ["none", "created", "exported", "verified", "initialized"]}
+            "did": {
+              "type": "string",
+              "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$"
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "step": {
+              "enum": [
+                "none",
+                "created",
+                "exported",
+                "verified",
+                "initialized"
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["did", "epoch", "step"]
+          "required": [
+            "did",
+            "epoch",
+            "step"
+          ]
         }
       },
       "identity.verify_recovery": {
         "params": {
           "type": "object",
           "properties": {
-            "bundle": {"$ref": "#/definitions/NodeBase64", "minLength": 4},
-            "passphrase": {"type": "string", "minLength": 1}
+            "bundle": {
+              "$ref": "#/definitions/NodeBase64",
+              "minLength": 4
+            },
+            "passphrase": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "additionalProperties": false,
-          "required": ["bundle", "passphrase"]
+          "required": [
+            "bundle",
+            "passphrase"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "verified": {"type": "boolean"},
-            "step": {"enum": ["none", "created", "exported", "verified", "initialized"]}
+            "verified": {
+              "type": "boolean"
+            },
+            "step": {
+              "enum": [
+                "none",
+                "created",
+                "exported",
+                "verified",
+                "initialized"
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["verified", "step"]
+          "required": [
+            "verified",
+            "step"
+          ]
         }
       },
       "module.list": {
-        "params": {"type": "object", "properties": {}, "additionalProperties": false},
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "value": {
           "type": "object",
-          "properties": {"modules": {"type": "array", "items": {"$ref": "#/definitions/NodeModuleState"}}},
+          "properties": {
+            "modules": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/NodeModuleState"
+              }
+            }
+          },
           "additionalProperties": false,
-          "required": ["modules"]
+          "required": [
+            "modules"
+          ]
         }
       },
       "module.mount": {
         "params": {
           "type": "object",
-          "properties": {"module": {"type": "string", "minLength": 1}},
+          "properties": {
+            "module": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["module"]
+          "required": [
+            "module"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "module": {"type": "string", "minLength": 1},
-            "status": {"const": "mounted"},
-            "epoch": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}
+            "module": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "const": "mounted"
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["module", "status", "epoch"]
+          "required": [
+            "module",
+            "status",
+            "epoch"
+          ]
         }
       },
       "module.replace": {
         "params": {
           "type": "object",
-          "properties": {"module": {"type": "string", "minLength": 1}},
+          "properties": {
+            "module": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["module"]
+          "required": [
+            "module"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "handle": {"type": "string", "minLength": 1},
-            "previous_epoch": {"type": "integer", "minimum": 0},
-            "new_epoch": {"type": "integer", "minimum": 0},
-            "migration_latency_ms": {"type": "integer", "minimum": 0},
-            "session_preserved": {"type": "boolean"},
-            "success": {"const": true},
-            "rollback_occurred": {"const": false},
-            "failure_reason": {"type": "null"}
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "previous_epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "new_epoch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "migration_latency_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "session_preserved": {
+              "type": "boolean"
+            },
+            "success": {
+              "const": true
+            },
+            "rollback_occurred": {
+              "const": false
+            },
+            "failure_reason": {
+              "type": "null"
+            }
           },
           "additionalProperties": false,
           "required": [
@@ -1421,35 +3530,80 @@
       "module.unload": {
         "params": {
           "type": "object",
-          "properties": {"module": {"type": "string", "minLength": 1}},
+          "properties": {
+            "module": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["module"]
+          "required": [
+            "module"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "module": {"type": "string", "minLength": 1},
-            "status": {"const": "unmounted"},
-            "epoch": {"anyOf": [{"type": "integer", "minimum": 0}, {"type": "null"}]}
+            "module": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "const": "unmounted"
+            },
+            "epoch": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["module", "status", "epoch"]
+          "required": [
+            "module",
+            "status",
+            "epoch"
+          ]
         }
       },
       "mount.list": {
         "params": {
           "oneOf": [
-            {"type": "object", "properties": {}, "additionalProperties": false},
+            {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false
+            },
             {
               "type": "object",
               "properties": {
-                "mount_handle": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"},
-                "relative_dir": {"type": "string"},
-                "cursor": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"},
-                "limit": {"type": "integer", "minimum": 1, "maximum": 500}
+                "mount_handle": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$"
+                },
+                "relative_dir": {
+                  "type": "string"
+                },
+                "cursor": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$"
+                },
+                "limit": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
               },
               "additionalProperties": false,
-              "required": ["mount_handle", "relative_dir"]
+              "required": [
+                "mount_handle",
+                "relative_dir"
+              ]
             }
           ]
         },
@@ -1463,273 +3617,588 @@
                   {
                     "type": "object",
                     "properties": {
-                      "mount_handle": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"},
-                      "name": {"type": "string", "minLength": 1}
+                      "mount_handle": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      }
                     },
                     "additionalProperties": false,
-                    "required": ["mount_handle", "name"]
+                    "required": [
+                      "mount_handle",
+                      "name"
+                    ]
                   },
                   {
                     "type": "object",
                     "properties": {
-                      "name": {"type": "string", "minLength": 1},
-                      "kind": {"enum": ["file", "directory"]}
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "kind": {
+                        "enum": [
+                          "file",
+                          "directory"
+                        ]
+                      }
                     },
                     "additionalProperties": false,
-                    "required": ["name", "kind"]
+                    "required": [
+                      "name",
+                      "kind"
+                    ]
                   }
                 ]
               }
             },
-            "next_cursor": {"anyOf": [{"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"}, {"type": "null"}]}
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{43}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
           },
           "additionalProperties": false,
-          "required": ["items", "next_cursor"]
+          "required": [
+            "items",
+            "next_cursor"
+          ]
         }
       },
       "mount.read": {
         "params": {
           "type": "object",
           "properties": {
-            "mount_handle": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"},
-            "relative_path": {"type": "string", "minLength": 1}
+            "mount_handle": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            },
+            "relative_path": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "additionalProperties": false,
-          "required": ["mount_handle", "relative_path"]
+          "required": [
+            "mount_handle",
+            "relative_path"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-            "content": {"$ref": "#/definitions/NodeBase64", "maxLength": 699052},
-            "size": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "content": {
+              "$ref": "#/definitions/NodeBase64",
+              "maxLength": 699052
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "content", "size"]
+          "required": [
+            "hash",
+            "content",
+            "size"
+          ]
         }
       },
       "mount.register": {
         "params": {
           "type": "object",
-          "properties": {"pick_token": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"}},
+          "properties": {
+            "pick_token": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["pick_token"]
+          "required": [
+            "pick_token"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "mount_handle": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"},
-            "name": {"type": "string", "minLength": 1}
+            "mount_handle": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "additionalProperties": false,
-          "required": ["mount_handle", "name"]
+          "required": [
+            "mount_handle",
+            "name"
+          ]
         }
       },
       "mount.register_path": {
         "params": {
           "type": "object",
-          "properties": {"path": {"type": "string", "minLength": 1}},
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
           "additionalProperties": false,
-          "required": ["path"]
+          "required": [
+            "path"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "mount_handle": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"},
-            "name": {"type": "string", "minLength": 1}
+            "mount_handle": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
           },
           "additionalProperties": false,
-          "required": ["mount_handle", "name"]
+          "required": [
+            "mount_handle",
+            "name"
+          ]
         }
       },
       "mount.revoke": {
         "params": {
           "type": "object",
-          "properties": {"mount_handle": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"}},
+          "properties": {
+            "mount_handle": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["mount_handle"]
+          "required": [
+            "mount_handle"
+          ]
         },
         "value": {
           "type": "object",
-          "properties": {"revoked": {"const": true}},
+          "properties": {
+            "revoked": {
+              "const": true
+            }
+          },
           "additionalProperties": false,
-          "required": ["revoked"]
+          "required": [
+            "revoked"
+          ]
         }
       },
       "node.diagnose_stream": {
         "params": {
           "type": "object",
           "properties": {
-            "count": {"type": "integer", "minimum": 0},
-            "interval_ms": {"type": "integer", "minimum": 0}
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "interval_ms": {
+              "type": "integer",
+              "minimum": 0
+            }
           },
           "additionalProperties": false,
-          "required": ["count", "interval_ms"]
+          "required": [
+            "count",
+            "interval_ms"
+          ]
         },
         "value": {
           "type": "object",
-          "properties": {"count": {"type": "integer", "minimum": 0}},
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
           "additionalProperties": false,
-          "required": ["count"]
+          "required": [
+            "count"
+          ]
         }
       },
       "node.methods": {
-        "params": {"type": "object", "properties": {}, "additionalProperties": false},
-        "value": {"type": "array", "items": {"$ref": "#/definitions/NodeMethodRow"}}
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NodeMethodRow"
+          }
+        }
       },
       "node.status": {
-        "params": {"type": "object", "properties": {}, "additionalProperties": false},
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "value": {
           "type": "object",
-          "properties": {"max_inline_card_bytes": {"const": 524288}},
+          "properties": {
+            "max_inline_card_bytes": {
+              "const": 524288
+            }
+          },
           "additionalProperties": false,
-          "required": ["max_inline_card_bytes"]
+          "required": [
+            "max_inline_card_bytes"
+          ]
         }
       },
       "session.close": {
-        "params": {"type": "object", "properties": {}, "additionalProperties": false},
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "value": {
           "type": "object",
-          "properties": {"closed": {"const": true}},
+          "properties": {
+            "closed": {
+              "const": true
+            }
+          },
           "additionalProperties": false,
-          "required": ["closed"]
+          "required": [
+            "closed"
+          ]
         }
       },
       "session.open": {
         "params": {
           "type": "object",
-          "properties": {"window": {"enum": ["workbench", "console"]}},
+          "properties": {
+            "window": {
+              "enum": [
+                "workbench",
+                "console"
+              ]
+            }
+          },
           "additionalProperties": false,
-          "required": ["window"]
+          "required": [
+            "window"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "session": {"type": "string", "minLength": 1},
-            "window": {"enum": ["workbench", "console"]},
-            "capabilities": {"type": "array", "items": {"type": "string", "minLength": 1}},
-            "subject": {"type": "string", "pattern": "^did:pkc:"},
-            "method_table_digest": {"$ref": "#/definitions/NodeDigest"}
+            "session": {
+              "type": "string",
+              "minLength": 1
+            },
+            "window": {
+              "enum": [
+                "workbench",
+                "console"
+              ]
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "subject": {
+              "type": "string",
+              "pattern": "^did:pkc:"
+            },
+            "method_table_digest": {
+              "$ref": "#/definitions/NodeDigest"
+            }
           },
           "additionalProperties": false,
-          "required": ["session", "window", "capabilities", "subject", "method_table_digest"]
+          "required": [
+            "session",
+            "window",
+            "capabilities",
+            "subject",
+            "method_table_digest"
+          ]
         }
       },
       "stream.cancel": {
         "params": {
           "type": "object",
-          "properties": {"id": {"$ref": "#/definitions/NodeRequestId"}},
+          "properties": {
+            "id": {
+              "$ref": "#/definitions/NodeRequestId"
+            }
+          },
           "additionalProperties": false,
-          "required": ["id"]
+          "required": [
+            "id"
+          ]
         },
         "value": {
           "type": "object",
-          "properties": {"cancelled": {"type": "boolean"}},
+          "properties": {
+            "cancelled": {
+              "type": "boolean"
+            }
+          },
           "additionalProperties": false,
-          "required": ["cancelled"]
+          "required": [
+            "cancelled"
+          ]
         }
       },
       "vault.evict": {
         "params": {
           "type": "object",
-          "properties": {"preview_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+          "properties": {
+            "preview_digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["preview_digest"]
+          "required": [
+            "preview_digest"
+          ]
         },
         "value": {
           "type": "object",
-          "properties": {"evicted": {"const": true}},
+          "properties": {
+            "evicted": {
+              "const": true
+            }
+          },
           "additionalProperties": false,
-          "required": ["evicted"]
+          "required": [
+            "evicted"
+          ]
         }
       },
       "vault.evict_preview": {
         "params": {
           "type": "object",
-          "properties": {"bytes_to_free": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}},
+          "properties": {
+            "bytes_to_free": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
+          },
           "additionalProperties": false,
-          "required": ["bytes_to_free"]
+          "required": [
+            "bytes_to_free"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "bytes_to_free": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "candidates": {"type": "array", "items": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
-            "preview_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+            "bytes_to_free": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "preview_digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
           },
           "additionalProperties": false,
-          "required": ["bytes_to_free", "candidates", "preview_digest"]
+          "required": [
+            "bytes_to_free",
+            "candidates",
+            "preview_digest"
+          ]
         }
       },
       "vault.get": {
         "params": {
           "type": "object",
-          "properties": {"hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+          "properties": {
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["hash"]
+          "required": [
+            "hash"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-            "content": {"$ref": "#/definitions/NodeBase64", "maxLength": 699052}
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "content": {
+              "$ref": "#/definitions/NodeBase64",
+              "maxLength": 699052
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "content"]
+          "required": [
+            "hash",
+            "content"
+          ]
         }
       },
       "vault.pin": {
         "params": {
           "type": "object",
-          "properties": {"hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+          "properties": {
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["hash"]
+          "required": [
+            "hash"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-            "pinned": {"type": "boolean"}
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "pinned": {
+              "type": "boolean"
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "pinned"]
+          "required": [
+            "hash",
+            "pinned"
+          ]
         }
       },
       "vault.put": {
         "params": {
           "type": "object",
           "properties": {
-            "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-            "content": {"$ref": "#/definitions/NodeBase64", "maxLength": 699052}
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "content": {
+              "$ref": "#/definitions/NodeBase64",
+              "maxLength": 699052
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "content"]
+          "required": [
+            "hash",
+            "content"
+          ]
         },
         "value": {
           "type": "object",
-          "properties": {"hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+          "properties": {
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["hash"]
+          "required": [
+            "hash"
+          ]
         }
       },
       "vault.set_budget": {
         "params": {
           "type": "object",
-          "properties": {"budget_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}},
+          "properties": {
+            "budget_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
+          },
           "additionalProperties": false,
-          "required": ["budget_bytes"]
+          "required": [
+            "budget_bytes"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "budget_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "pinned_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "evictable_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "free_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "total_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "reserve_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "reserve_blocked": {"type": "boolean"},
-            "repairs": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}
+            "budget_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "pinned_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "evictable_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "free_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "total_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "reserve_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "reserve_blocked": {
+              "type": "boolean"
+            },
+            "repairs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
           },
           "additionalProperties": false,
           "required": [
@@ -1747,21 +4216,58 @@
       "vault.set_root": {
         "params": {
           "type": "object",
-          "properties": {"pick_token": {"type": "string", "pattern": "^[A-Za-z0-9_-]{43}$"}},
+          "properties": {
+            "pick_token": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{43}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["pick_token"]
+          "required": [
+            "pick_token"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "budget_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "pinned_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "evictable_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "free_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "total_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "reserve_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "reserve_blocked": {"type": "boolean"},
-            "repairs": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}
+            "budget_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "pinned_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "evictable_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "free_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "total_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "reserve_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "reserve_blocked": {
+              "type": "boolean"
+            },
+            "repairs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
           },
           "additionalProperties": false,
           "required": [
@@ -1777,18 +4283,52 @@
         }
       },
       "vault.status": {
-        "params": {"type": "object", "properties": {}, "additionalProperties": false},
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
         "value": {
           "type": "object",
           "properties": {
-            "budget_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "pinned_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "evictable_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "free_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "total_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "reserve_bytes": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
-            "reserve_blocked": {"type": "boolean"},
-            "repairs": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}
+            "budget_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "pinned_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "evictable_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "free_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "total_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "reserve_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            "reserve_blocked": {
+              "type": "boolean"
+            },
+            "repairs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            }
           },
           "additionalProperties": false,
           "required": [
@@ -1806,18 +4346,33 @@
       "vault.unpin": {
         "params": {
           "type": "object",
-          "properties": {"hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}},
+          "properties": {
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
           "additionalProperties": false,
-          "required": ["hash"]
+          "required": [
+            "hash"
+          ]
         },
         "value": {
           "type": "object",
           "properties": {
-            "hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
-            "pinned": {"type": "boolean"}
+            "hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "pinned": {
+              "type": "boolean"
+            }
           },
           "additionalProperties": false,
-          "required": ["hash", "pinned"]
+          "required": [
+            "hash",
+            "pinned"
+          ]
         }
       }
     },
@@ -1838,7 +4393,14 @@
       "PreviewStale",
       "VaultIntegrityError"
     ],
-    "applicability_tags": ["any", "clm", "clm.formal", "sector.mcard", "sector.pcard", "sector.vcard"],
+    "applicability_tags": [
+      "any",
+      "clm",
+      "clm.formal",
+      "sector.mcard",
+      "sector.pcard",
+      "sector.vcard"
+    ],
     "limits": {
       "max_frame_bytes": 1048576,
       "max_inline_card_bytes": 524288,

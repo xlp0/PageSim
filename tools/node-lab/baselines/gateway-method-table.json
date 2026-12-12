@@ -99,6 +99,45 @@
       "applies_to": []
     },
     {
+      "name": "exam.cancel",
+      "capability": "exam.run",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "exam.probe",
+      "capability": "exam.run",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "exam.run",
+      "capability": "exam.run",
+      "streaming": true,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "exam.witnesses",
+      "capability": "exam.run",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "handle.bind",
       "capability": "card.write",
       "streaming": false,
@@ -400,6 +439,6 @@
       "applies_to": []
     }
   ],
-  "rows_sha256": "f14b52f3bb16a51f1817e3e512c5017f3dae7ee42c90ad17fc1d11fa244cdd62",
-  "schema_sha256": "2675e54890066004fb37bd7ec624ad93e73624275d9526496573a841fb3a4091"
+  "rows_sha256": "1212ce1245600eeca448d82a3a055ef526e88aad832f862fd90dcb2b0958c6bf",
+  "schema_sha256": "8c9d050890438e1e31b97539422a2bf91882d8a12a2336e65219f109a8161a9f"
 }
