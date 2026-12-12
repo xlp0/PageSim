@@ -1,4 +1,6 @@
 {
+  "schema_sha256": "c040e44b33cade7d754f6fba91b99f2766742d14bece967e4d804790d35b219e",
+  "rows_sha256": "8284f495f2c05089b433e0edb03d4991ccc75fe5e700066feb1b1579599a073b",
   "rows": [
     {
       "name": "card.describe",
@@ -204,6 +206,24 @@
       "applies_to": []
     },
     {
+      "name": "grant.issue",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "grant.revoke",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "handle.bind",
       "capability": "card.write",
       "streaming": false,
@@ -234,6 +254,16 @@
       "applies_to": []
     },
     {
+      "name": "handle.relocate",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "handle.resolve",
       "capability": "card.read",
       "streaming": false,
@@ -244,7 +274,25 @@
       "applies_to": []
     },
     {
+      "name": "identity.chain",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "identity.create",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "identity.delegate_agent",
       "capability": "identity.manage",
       "streaming": false,
       "sets": [
@@ -273,6 +321,24 @@
     },
     {
       "name": "identity.restore",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "identity.revoke",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "identity.rotate_node",
       "capability": "identity.manage",
       "streaming": false,
       "sets": [
@@ -471,6 +537,24 @@
       "applies_to": []
     },
     {
+      "name": "petname.list",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "petname.set",
+      "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "session.close",
       "capability": null,
       "streaming": false,
@@ -606,7 +690,5 @@
       ],
       "applies_to": []
     }
-  ],
-  "rows_sha256": "6591d212d3aa7f55d3200ece3d4ca01715e1801c2c369f0e5a735682cbf35ce8",
-  "schema_sha256": "96619a0b2039b300936cce598a2748364cbc365afef610bca3197622898dd93a"
+  ]
 }

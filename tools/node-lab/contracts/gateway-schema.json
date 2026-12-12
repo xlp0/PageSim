@@ -414,14 +414,21 @@
             "exam.probe",
             "exam.run",
             "exam.witnesses",
+            "grant.issue",
+            "grant.revoke",
             "handle.bind",
             "handle.history",
             "handle.list",
+            "handle.relocate",
             "handle.resolve",
+            "identity.chain",
             "identity.create",
+            "identity.delegate_agent",
             "identity.export_recovery",
             "identity.first_run_status",
             "identity.restore",
+            "identity.revoke",
+            "identity.rotate_node",
             "identity.verify_recovery",
             "module.list",
             "module.mount",
@@ -442,6 +449,8 @@
             "pbt.property.put",
             "pbt.run.put",
             "pbt.suite.promote",
+            "petname.list",
+            "petname.set",
             "session.close",
             "session.open",
             "stream.cancel",
@@ -1478,6 +1487,150 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "grant.issue"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/grant.issue/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "grant.revoke"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/grant.revoke/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "handle.relocate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.relocate/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.chain"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.chain/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.delegate_agent"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.delegate_agent/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.revoke"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.revoke/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "identity.rotate_node"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/identity.rotate_node/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "petname.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/petname.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "petname.set"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/petname.set/params"
+              }
+            }
+          }
         }
       ]
     },
@@ -1918,14 +2071,21 @@
             "exam.run",
             "exam.witnesses",
             "fiber.invoke",
+            "grant.issue",
+            "grant.revoke",
             "handle.bind",
             "handle.history",
             "handle.list",
+            "handle.relocate",
             "handle.resolve",
+            "identity.chain",
             "identity.create",
+            "identity.delegate_agent",
             "identity.export_recovery",
             "identity.first_run_status",
             "identity.restore",
+            "identity.revoke",
+            "identity.rotate_node",
             "identity.verify_recovery",
             "membrane.action",
             "module.list",
@@ -1947,6 +2107,8 @@
             "pbt.property.put",
             "pbt.run.put",
             "pbt.suite.promote",
+            "petname.list",
+            "petname.set",
             "ptr.execute",
             "session.close",
             "session.open",
@@ -1986,14 +2148,21 @@
               "exam.probe",
               "exam.run",
               "exam.witnesses",
+              "grant.issue",
+              "grant.revoke",
               "handle.bind",
               "handle.history",
               "handle.list",
+              "handle.relocate",
               "handle.resolve",
+              "identity.chain",
               "identity.create",
+              "identity.delegate_agent",
               "identity.export_recovery",
               "identity.first_run_status",
               "identity.restore",
+              "identity.revoke",
+              "identity.rotate_node",
               "identity.verify_recovery",
               "module.list",
               "module.mount",
@@ -2007,6 +2176,8 @@
               "node.diagnose_stream",
               "node.methods",
               "node.status",
+              "petname.list",
+              "petname.set",
               "session.close",
               "session.open",
               "stream.cancel",
@@ -2310,6 +2481,24 @@
         "applies_to": []
       },
       {
+        "name": "grant.issue",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "grant.revoke",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
         "name": "handle.bind",
         "capability": "card.write",
         "streaming": false,
@@ -2340,6 +2529,16 @@
         "applies_to": []
       },
       {
+        "name": "handle.relocate",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
         "name": "handle.resolve",
         "capability": "card.read",
         "streaming": false,
@@ -2350,7 +2549,25 @@
         "applies_to": []
       },
       {
+        "name": "identity.chain",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
         "name": "identity.create",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "identity.delegate_agent",
         "capability": "identity.manage",
         "streaming": false,
         "sets": [
@@ -2379,6 +2596,24 @@
       },
       {
         "name": "identity.restore",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "identity.revoke",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "identity.rotate_node",
         "capability": "identity.manage",
         "streaming": false,
         "sets": [
@@ -2572,6 +2807,24 @@
         "streaming": false,
         "sets": [
           "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "petname.list",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "petname.set",
+        "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
           "console"
         ],
         "applies_to": []
@@ -5823,6 +6076,230 @@
               "type": "boolean"
             }
           }
+        }
+      },
+      "grant.issue": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer",
+            "actions"
+          ],
+          "properties": {
+            "peer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "actions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "ttl_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "grant.revoke": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "peer"
+          ],
+          "properties": {
+            "peer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "handle.relocate": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "hash",
+            "transition_hash"
+          ],
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "hash": {
+              "type": "string"
+            },
+            "transition_hash": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "identity.chain": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "identity.delegate_agent": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "capabilities"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capabilities": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            },
+            "ttl_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "identity.revoke": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subject",
+            "reason"
+          ],
+          "properties": {
+            "subject": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cause": {
+              "type": "string",
+              "enum": [
+                "rotated",
+                "compromised"
+              ]
+            },
+            "last_safe": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "identity.rotate_node": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ttl_days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3650
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "petname.list": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "petname.set": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "subject"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1
+            },
+            "previous_subject": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object"
         }
       }
     },
