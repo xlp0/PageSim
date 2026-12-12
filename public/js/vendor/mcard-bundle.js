@@ -720,7 +720,7 @@ var IndexedDBBackend = class _IndexedDBBackend {
   }
 };
 
-// ../clm/kernel/clm_js_core/node_modules/cosmokit/lib/index.mjs
+// node_modules/cosmokit/lib/index.mjs
 function isNullable(value) {
   return value === null || value === void 0;
 }
@@ -904,37 +904,120 @@ var Time;
   Time2.template = template;
 })(Time || (Time = {}));
 
-// ../clm/kernel/clm_js_core/node_modules/cordis/lib/index.js
+// node_modules/cordis/lib/index.js
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+var kValidationError = /* @__PURE__ */ Symbol.for("ValidationError");
+function formatPath(path) {
+  return ValidationError.normalizePath(path).map(String).join(".");
+}
+__name(formatPath, "formatPath");
+var ValidationError = class extends TypeError {
+  constructor(issues, message = "invalid config") {
+    super(`${message}:
+` + issues.map((issue) => {
+      if (issue.path?.length) {
+        return `  - ${issue.message} (at ${formatPath(issue.path)})`;
+      } else {
+        return `  - ${issue.message}`;
+      }
+    }).join("\n"));
+    this.issues = issues;
+  }
+  issues;
+  static {
+    __name(this, "ValidationError");
+  }
+  name = "ValidationError";
+  /** Test whether `error` is a `ValidationError`, including across separate copies of `cordis`. */
+  static is(error) {
+    return !!error?.[kValidationError];
+  }
+  /**
+   * Extract plain property keys from a Standard Schema issue path.
+   * @experimental
+   */
+  static normalizePath(path = []) {
+    return path.map((segment) => typeof segment === "object" ? segment.key : segment);
+  }
+};
+Object.defineProperty(ValidationError.prototype, kValidationError, {
+  value: true
+});
+function resolveConfig(runtime, config) {
+  if (!runtime.Config) return config;
+  const result = runtime.Config["~standard"].validate(config);
+  if ("then" in result) {
+    throw new TypeError("Async config validation is not supported");
+  }
+  if (result.issues) {
+    throw new ValidationError(result.issues);
+  } else {
+    return result.value;
+  }
+}
+__name(resolveConfig, "resolveConfig");
 var DisposableList = class {
   static {
     __name(this, "DisposableList");
   }
   sn = 0;
-  map = /* @__PURE__ */ new Map();
+  head = /* @__PURE__ */ new Map();
+  tail = /* @__PURE__ */ new Map();
   weak = /* @__PURE__ */ new WeakMap();
+  /**
+   * Number of entries currently in the list.
+   * @experimental
+   */
   get length() {
-    return this.map.size;
+    return this.head.size + this.tail.size;
   }
+  /**
+   * Append `value` to the end of the list and return a disposer that removes this insertion.
+   * @experimental
+   */
   push(value) {
     const sn = ++this.sn;
-    this.map.set(sn, value);
+    this.tail.set(sn, value);
     this.weak.set(value, sn);
-    return () => this.map.delete(sn);
+    return () => {
+      this.tail.delete(sn);
+    };
   }
+  /**
+   * Prepend `value` to the start of the list and return a disposer that removes this insertion.
+   * @experimental
+   */
+  unshift(value) {
+    const sn = -++this.sn;
+    this.head.set(sn, value);
+    this.weak.set(value, sn);
+    return () => {
+      this.head.delete(sn);
+    };
+  }
+  /**
+   * Remove the most recent insertion of `value` from the list.
+   * @experimental
+   */
   delete(value) {
     const sn = this.weak.get(value);
-    if (!sn) return false;
-    return this.map.delete(sn);
+    if (!sn) return;
+    (sn < 0 ? this.head : this.tail).delete(sn);
   }
-  clear() {
-    const values = [...this.map.values()];
-    this.map.clear();
-    return values.reverse();
+  /**
+   * Remove all entries and return them in iteration order.
+   * @experimental
+   */
+  drain() {
+    const values = [...this];
+    this.head.clear();
+    this.tail.clear();
+    return values;
   }
   [Symbol.iterator]() {
-    return this.map.values();
+    if (!this.head.size) return this.tail.values();
+    return [...this.head.values()].reverse().concat([...this.tail.values()]).values();
   }
   [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")]() {
     return [...this];
@@ -951,6 +1034,7 @@ var symbols = {
   checkProto: /* @__PURE__ */ Symbol.for("cordis.checkProto"),
   // context symbols
   root: /* @__PURE__ */ Symbol.for("cordis.root"),
+  /** @deprecated No longer used. */
   effect: /* @__PURE__ */ Symbol.for("cordis.effect"),
   filter: /* @__PURE__ */ Symbol.for("cordis.filter"),
   isolate: /* @__PURE__ */ Symbol.for("cordis.isolate"),
@@ -1057,8 +1141,8 @@ function createTraceable(ctx, value, tracker) {
       if (typeof prop === "symbol") {
         return Reflect.get(target, prop, receiver);
       }
-      if (tracker.associate && useSite.reflect.props[`${tracker.associate}.${prop}`]) {
-        return Reflect.get(ctx, `${tracker.associate}.${prop}`, withProp(ctx, symbols.receiver, receiver));
+      if (tracker.associate && useSite.reflect["props"][`${tracker.associate}:${prop}`]) {
+        return Reflect.get(ctx, `${tracker.associate}:${prop}`, withProp(ctx, symbols.receiver, receiver));
       }
       let shadow, innerValue;
       const desc = getPropertyDescriptor(target, prop);
@@ -1085,8 +1169,8 @@ function createTraceable(ctx, value, tracker) {
       if (typeof prop === "symbol") {
         return Reflect.set(target, prop, value2, receiver);
       }
-      if (tracker.associate && useSite.reflect.props[`${tracker.associate}.${prop}`]) {
-        return Reflect.set(ctx, `${tracker.associate}.${prop}`, value2, withProp(ctx, symbols.receiver, receiver));
+      if (tracker.associate && useSite.reflect["props"][`${tracker.associate}:${prop}`]) {
+        return Reflect.set(ctx, `${tracker.associate}:${prop}`, value2, withProp(ctx, symbols.receiver, receiver));
       }
       const shadow = createShadow(useSite, target, tracker.property, receiver);
       return Reflect.set(target, prop, value2, shadow);
@@ -1113,15 +1197,9 @@ function createCallable(name, proto, tracker) {
   return Object.setPrototypeOf(self, proto);
 }
 __name(createCallable, "createCallable");
-function handleError(info, reason, getOuterStack) {
+function handleError(info, reason, getStack) {
+  if (typeof reason?.stack !== "string") throw reason;
   const innerLines = info.error.stack.split("\n");
-  if (typeof reason?.stack !== "string") {
-    const outerError = new Error(reason);
-    const lines2 = outerError.stack.split("\n");
-    lines2.splice(1, Infinity, ...getOuterStack());
-    outerError.stack = lines2.join("\n");
-    throw outerError;
-  }
   const lines = reason.stack.split("\n");
   let index = lines.indexOf(innerLines[2]);
   if (index === -1) throw reason;
@@ -1130,454 +1208,71 @@ function handleError(info, reason, getOuterStack) {
     if (!lines[index - 1].endsWith(" (<anonymous>)")) break;
     index -= 1;
   }
-  lines.splice(index, Infinity, ...getOuterStack());
+  lines.splice(index, Infinity, ...getStack());
   reason.stack = lines.join("\n");
   throw reason;
 }
 __name(handleError, "handleError");
-function composeError(callback, getOuterStack = buildOuterStack()) {
+function composeError(callback, getStack = buildStack()) {
   const info = { offset: 1, error: new Error() };
   try {
     const result = callback(info);
     if (isObject(result) && "then" in result) {
-      return result.then(void 0, (reason) => handleError(info, reason, getOuterStack));
+      return result.then(void 0, (reason) => handleError(info, reason, getStack));
     } else {
       return result;
     }
   } catch (reason) {
-    handleError(info, reason, getOuterStack);
+    handleError(info, reason, getStack);
   }
 }
 __name(composeError, "composeError");
-function buildOuterStack(offset = 0) {
+function formatError(reason, getStack) {
+  if (typeof reason?.stack === "string") return reason;
+  const error = new Error(typeof reason === "symbol" ? reason.toString() : reason);
+  const lines = error.stack.split("\n");
+  lines.splice(1, Infinity, ...getStack());
+  error.stack = lines.join("\n");
+  return error;
+}
+__name(formatError, "formatError");
+function createSuppressedError() {
+  const data = /* @__PURE__ */ __name((value) => ({
+    value,
+    writable: true,
+    configurable: true,
+    enumerable: false
+  }), "data");
+  function SuppressedError3(error, suppressed, message) {
+    const result = Reflect.construct(Error, [message], new.target ?? SuppressedError3);
+    return Object.defineProperties(result, {
+      error: data(error),
+      suppressed: data(suppressed)
+    });
+  }
+  __name(SuppressedError3, "SuppressedError");
+  Object.setPrototypeOf(SuppressedError3, Error);
+  Object.setPrototypeOf(SuppressedError3.prototype, Error.prototype);
+  Object.defineProperties(SuppressedError3.prototype, {
+    name: data("SuppressedError"),
+    message: data("")
+  });
+  Object.defineProperty(SuppressedError3, "prototype", { writable: false });
+  return SuppressedError3;
+}
+__name(createSuppressedError, "createSuppressedError");
+var SuppressedError2 = globalThis.SuppressedError ?? createSuppressedError();
+function buildStack(offset = 0) {
   const outerError = new Error();
   return () => outerError.stack.split("\n").slice(3 + offset);
 }
-__name(buildOuterStack, "buildOuterStack");
-var kValidationError = /* @__PURE__ */ Symbol.for("ValidationError");
-var ValidationError = class _ValidationError extends TypeError {
-  constructor(issues) {
-    super(`invalid config:
-` + issues.map((issue) => {
-      if (issue.path?.length) {
-        return `  - ${issue.message} (at ${_ValidationError.formatPath(issue.path)})`;
-      } else {
-        return `  - ${issue.message}`;
-      }
-    }).join("\n"));
-    this.issues = issues;
-  }
-  issues;
-  static {
-    __name(this, "ValidationError");
-  }
-  name = "ValidationError";
-  static is(error) {
-    return !!error?.[kValidationError];
-  }
-  static normalizePath(path = []) {
-    return path.map((segment) => typeof segment === "object" ? segment.key : segment);
-  }
-  static formatPath(path) {
-    return _ValidationError.normalizePath(path).map(String).join(".");
-  }
-};
-Object.defineProperty(ValidationError.prototype, kValidationError, {
-  value: true
-});
-function resolveConfig(runtime, config) {
-  if (!runtime.Config) return config;
-  const result = runtime.Config["~standard"].validate(config);
-  if ("then" in result) {
-    throw new TypeError("Async config validation is not supported");
-  }
-  if (result.issues) {
-    throw new ValidationError(result.issues);
-  } else {
-    return result.value;
-  }
+__name(buildStack, "buildStack");
+function aggregate(name, errors) {
+  if (!errors.length) return;
+  const label = typeof name === "symbol" ? String(name) : `"${name}"`;
+  throw new AggregateError(errors, `one or more listeners of event ${label} failed`);
 }
-__name(resolveConfig, "resolveConfig");
-var CordisError = class _CordisError extends Error {
-  constructor(code, message) {
-    super(message ?? _CordisError.Code[code]);
-    this.code = code;
-  }
-  code;
-  static {
-    __name(this, "CordisError");
-  }
-};
-((CordisError2) => {
-  CordisError2.Code = {
-    INACTIVE_EFFECT: "cannot create effect on inactive context"
-  };
-})(CordisError || (CordisError = {}));
-var INACTIVE = "__INACTIVE__";
-var Fiber = class {
-  constructor(parent, config, inject, runtime, getOuterStack) {
-    this.parent = parent;
-    this.config = config;
-    this.inject = inject;
-    this.runtime = runtime;
-    const collect = /* @__PURE__ */ __name((dispose) => {
-      this._disposables.push(dispose);
-    }, "collect");
-    if (runtime) {
-      this.uid = parent.registry.counter;
-      this.ctx = this.context = parent.extend({ fiber: this });
-      this._runner = {
-        epoch: INACTIVE,
-        getOuterStack,
-        execute: /* @__PURE__ */ __name(function() {
-          const config2 = this._resolve(this.config);
-          if (isConstructor(runtime.callback)) {
-            const instance = new runtime.callback(this.ctx, config2);
-            for (const hook of instance?.[symbols.initHooks] ?? []) {
-              hook();
-            }
-            return instance?.[symbols.init]?.();
-          } else {
-            return runtime.callback(this.ctx, config2);
-          }
-        }, "execute"),
-        collect
-      };
-      this.context.emit("internal/plugin", this);
-      for (const name of Object.keys(this.inject)) {
-        this._checkImpl(name);
-      }
-      this.dispose = parent.fiber.effect(() => {
-        const remove = runtime.fibers.push(this);
-        try {
-          this._refresh();
-        } catch (error) {
-          this.ctx.logger.error(error);
-          this._error = error;
-        }
-        return async () => {
-          this.uid = null;
-          this.context.emit("internal/plugin", this);
-          if (this.ctx.registry.has(runtime.callback)) {
-            remove();
-            if (!runtime.fibers.length) {
-              this.ctx.registry.delete(runtime.callback);
-            }
-          }
-          this._setEpoch(INACTIVE);
-          while (this.inertia) {
-            await this.inertia;
-          }
-          this._updateState(() => {
-          });
-        };
-      }, "ctx.plugin()");
-    } else {
-      this.uid = 0;
-      this.ctx = this.context = parent;
-      this.state = 2;
-      this.committed = /* @__PURE__ */ Object.create(null);
-      this._runner = {
-        epoch: "0",
-        getOuterStack,
-        execute: /* @__PURE__ */ __name(() => {
-        }, "execute"),
-        collect
-      };
-      this.dispose = () => this.restart();
-    }
-  }
-  parent;
-  config;
-  inject;
-  runtime;
-  static {
-    __name(this, "Fiber");
-  }
-  uid;
-  ctx;
-  state = 0;
-  dispose;
-  committed;
-  provisions = /* @__PURE__ */ new Set();
-  inertia;
-  _hooks = /* @__PURE__ */ Object.create(null);
-  _disposables = new DisposableList();
-  // Same as `this.ctx`, but with a more specific type.
-  context;
-  _error;
-  _revision = 0;
-  _runner;
-  _store = /* @__PURE__ */ Object.create(null);
-  _release;
-  get name() {
-    let fiber = this;
-    do {
-      if (fiber.runtime?.name) return fiber.runtime.name;
-      fiber = fiber.parent.fiber;
-    } while (fiber !== fiber.parent.fiber);
-    return "root";
-  }
-  assertActive() {
-    if (this.uid !== null) return;
-    throw new CordisError("INACTIVE_EFFECT");
-  }
-  _resolve(config) {
-    return this.context.waterfall("internal/config", this, () => config);
-  }
-  _execute(runner) {
-    const oldEpoch = runner.epoch;
-    return composeError((info) => {
-      const safeCollect = /* @__PURE__ */ __name((dispose) => {
-        if (typeof dispose === "function") {
-          runner.collect(dispose);
-        } else if (!isNullable(dispose)) {
-          throw new TypeError("Invalid effect");
-        }
-      }, "safeCollect");
-      const effect = runner.execute.call(this);
-      if (typeof effect === "function") {
-        return runner.collect(effect);
-      } else if (isNullable(effect)) {
-      } else if (!isObject(effect)) {
-        throw new TypeError("Invalid effect");
-      } else if ("then" in effect) {
-        return effect.then(safeCollect);
-      } else if (Symbol.iterator in effect) {
-        info.error = new Error();
-        const iter = effect[Symbol.iterator]();
-        while (true) {
-          const result = iter.next();
-          safeCollect(result.value);
-          if (result.done) return;
-        }
-      } else if (Symbol.asyncIterator in effect) {
-        const iter = effect[Symbol.asyncIterator]();
-        return (async () => {
-          await Promise.resolve();
-          info.error = new Error();
-          while (true) {
-            if (runner.epoch !== oldEpoch) return;
-            const result = await iter.next();
-            safeCollect(result.value);
-            if (result.done) return;
-          }
-        })();
-      } else {
-        throw new TypeError("Invalid effect");
-      }
-    }, runner.getOuterStack);
-  }
-  effect(execute, label = "anonymous") {
-    this.assertActive();
-    const disposables = [];
-    const dispose = /* @__PURE__ */ __name(() => {
-      let task2;
-      for (const dispose2 of disposables.splice(0).reverse()) {
-        if (task2) {
-          task2 = task2.then(dispose2);
-        } else {
-          const result = dispose2();
-          if (isObject(result) && "then" in result) {
-            task2 = result;
-          }
-        }
-      }
-      return task2;
-    }, "dispose");
-    const meta = { label, children: [] };
-    const runner = {
-      execute,
-      epoch: true,
-      collect: /* @__PURE__ */ __name((dispose2) => {
-        disposables.push(dispose2);
-        this._disposables.delete(dispose2);
-        if (dispose2[symbols.effect]) {
-          meta.children.push(dispose2[symbols.effect]);
-        }
-      }, "collect"),
-      getOuterStack: buildOuterStack()
-    };
-    let task;
-    try {
-      task = this._execute(runner);
-    } catch (reason) {
-      dispose();
-      throw reason;
-    }
-    task?.catch(dispose).catch((error) => this.ctx.logger.error(error));
-    const wrapper = defineProperty(() => {
-      if (!runner.epoch) return;
-      runner.epoch = false;
-      return task ? task.then(dispose) : dispose();
-    }, symbols.effect, meta);
-    const disposeAsync = /* @__PURE__ */ __name(() => {
-      if (!runner.epoch) return;
-      runner.epoch = false;
-      return dispose();
-    }, "disposeAsync");
-    wrapper.then = async (onFulfilled, onRejected) => {
-      return Promise.resolve(task).then(() => disposeAsync).then(onFulfilled, onRejected);
-    };
-    disposables.push(this._disposables.push(wrapper));
-    return wrapper;
-  }
-  getEffects() {
-    return [...this._disposables].map((dispose) => dispose[symbols.effect]).filter(Boolean);
-  }
-  _getState() {
-    if (this.uid === null) return 4;
-    if (this._error) return 3;
-    if (this._runner.epoch !== INACTIVE) return 2;
-    return 0;
-  }
-  _updateState(callback) {
-    const oldState = this.state;
-    this.state = callback() ?? this._getState();
-    if (oldState === this.state) return;
-    this.context.emit("internal/status", this, oldState);
-    if (oldState !== 2 && this.state !== 2) return;
-    for (const key of Reflect.ownKeys(this.ctx.reflect.store)) {
-      const impl = this.ctx.reflect.store[key];
-      if (impl.ctx.fiber !== this) continue;
-      this.ctx.isolate(impl.name, impl.isolate).reflect.notify([impl.name]);
-    }
-  }
-  _checkImpl(name) {
-    const impl = this.ctx.reflect._getImpl(name, true);
-    if (!impl) return delete this._store[name];
-    try {
-      if (impl.check && !impl.check.call(getTraceable(this.ctx, impl.value))) {
-        return delete this._store[name];
-      }
-    } catch (error) {
-      impl.ctx.logger.error(error);
-      return delete this._store[name];
-    }
-    this._store[name] = impl;
-  }
-  _refresh() {
-    let epoch = `${this._revision}`;
-    for (const name of Object.keys(this.inject)) {
-      const impl = this._store[name];
-      if (!impl) {
-        epoch = INACTIVE;
-        break;
-      }
-      epoch += ":" + impl.uid;
-    }
-    this._setEpoch(epoch);
-  }
-  _setEpoch(epoch) {
-    const oldEpoch = this._runner.epoch;
-    if (epoch === oldEpoch) return;
-    if (this._error) return;
-    this._runner.epoch = epoch;
-    if (this.inertia) return;
-    this._updateState(() => {
-      if (epoch !== INACTIVE && oldEpoch === INACTIVE) {
-        this.inertia = this._reload();
-        return 1;
-      } else {
-        this.inertia = this._unload();
-        return 5;
-      }
-    });
-  }
-  async _reload() {
-    this.committed = { ...this._store };
-    for (const impl of Object.values(this.committed)) {
-      if (impl.ctx.fiber === this) continue;
-      impl.dependents.add(this);
-    }
-    const oldEpoch = this._runner.epoch;
-    try {
-      await Promise.resolve();
-      if (this._runner.epoch === oldEpoch) {
-        await this._execute(this._runner);
-      }
-    } catch (reason) {
-      this.ctx.logger.error(reason);
-      if (this._runner.epoch === oldEpoch) {
-        this._error = reason;
-        this._runner.epoch = INACTIVE;
-      }
-    }
-    this._updateState(() => {
-      if (this._runner.epoch === oldEpoch) {
-        this.inertia = void 0;
-      } else {
-        this.inertia = this._unload();
-        return 5;
-      }
-    });
-  }
-  async _unload() {
-    while ([...this.provisions].some((impl) => impl.dependents.size)) {
-      await new Promise((resolve) => this._release = resolve);
-    }
-    this._release = void 0;
-    await Promise.all(this._disposables.clear().map(async (dispose) => {
-      try {
-        await composeError(async (info) => {
-          await Promise.resolve();
-          info.error = new Error();
-          await dispose();
-        }, this._runner.getOuterStack);
-      } catch (reason) {
-        this.ctx.logger.error(reason);
-      }
-    }));
-    for (const impl of Object.values(this.committed ?? {})) {
-      if (!impl.dependents.delete(this) || impl.dependents.size) continue;
-      impl.release?.();
-      impl.ctx.fiber._release?.();
-    }
-    this.committed = void 0;
-    this._updateState(() => {
-      if (this._runner.epoch === INACTIVE) {
-        this.inertia = void 0;
-      } else {
-        this.inertia = this._reload();
-        return 1;
-      }
-    });
-  }
-  async await() {
-    while (this.inertia) {
-      await this.inertia;
-    }
-    if (this._error) throw this._error;
-    return this;
-  }
-  async restart() {
-    const fiber = this.ctx.fiber;
-    fiber.assertActive();
-    fiber._revision++;
-    fiber._refresh();
-    await fiber.await();
-  }
-  update(config, noSave = false) {
-    const fiber = this.ctx.fiber;
-    fiber.assertActive();
-    const loaded = fiber._runner.epoch !== INACTIVE;
-    const resolved = loaded ? fiber._resolve(config) : void 0;
-    if (!noSave) fiber.context.emit("internal/commit", fiber, config);
-    fiber.config = config;
-    fiber._error = void 0;
-    const restart = /* @__PURE__ */ __name(() => fiber.restart(), "restart");
-    const result = loaded ? fiber.context.waterfall(fiber, "internal/update", resolved, restart) : restart();
-    if (result === void 0) return;
-    const task = Promise.resolve(result);
-    task.catch(() => {
-    });
-    return task;
-  }
-};
-function isBailed(value) {
-  return value !== null && value !== false && value !== void 0;
-}
-__name(isBailed, "isBailed");
+__name(aggregate, "aggregate");
 var EventsService = class {
   constructor(ctx) {
     this.ctx = ctx;
@@ -1587,13 +1282,22 @@ var EventsService = class {
     });
     this.on("internal/listener", function(name, listener, options) {
       if (name === "internal/update" && !options.global) {
-        const hooks = this.fiber._hooks["internal/update"] ??= new DisposableList();
+        const hooks = this.fiber["_hooks"]["internal/update"] ??= new DisposableList();
         const method = options.prepend ? "unshift" : "push";
-        return this.fiber.effect(() => hooks[method](listener), 'ctx.on("internal/update")');
+        return this.fiber.effect(() => {
+          let removed = false;
+          const dispose = hooks[method](function(config, next) {
+            return removed ? next() : listener.call(this, config, next);
+          });
+          return () => {
+            removed = true;
+            return dispose();
+          };
+        }, 'ctx.on("internal/update")');
       }
     });
     this.on("internal/update", function(config, next) {
-      const cbs = [...this._hooks["internal/update"] || []];
+      const cbs = [...this["_hooks"]["internal/update"] || []];
       const _next = /* @__PURE__ */ __name(() => {
         const cb = cbs.shift() ?? next;
         return cb.call(this, config, _next);
@@ -1616,53 +1320,83 @@ var EventsService = class {
       this.emit("internal/dispatch", type, name, args, thisArg);
     }
     const filter = thisArg?.[Context.filter];
-    const callbacks = (this._hooks[name] || []).filter((hook) => hook.global || !filter || filter.call(thisArg, hook.ctx)).map((hook) => hook.callback);
-    return [thisArg, callbacks, name];
+    const hooks = (this._hooks[name] || []).filter((hook) => hook.global || !filter || filter.call(thisArg, hook.ctx));
+    return [thisArg, hooks, name];
   }
-  /** @deprecated */
+  /**
+   * Resolve bound listener callbacks for an event dispatch.
+   * @deprecated
+   */
   dispatch(type, args) {
-    const [thisArg, callbacks] = this._resolve(type, args);
-    return callbacks.map((callback) => callback.bind(thisArg));
+    const [thisArg, hooks] = this._resolve(type, args);
+    return hooks.map((hook) => (...args2) => {
+      if (hook.removed) {
+        if (type === "waterfall") return args2.at(-1)();
+        return;
+      }
+      return Reflect.apply(hook.callback, thisArg, args2);
+    });
   }
+  /** @see Context.parallel */
   async parallel(...args) {
-    const [thisArg, callbacks, name] = this._resolve("parallel", args);
-    const results = await Promise.allSettled(callbacks.map(async (callback) => Reflect.apply(callback, thisArg, args)));
+    const [thisArg, hooks, name] = this._resolve("parallel", args);
+    const results = await Promise.allSettled(hooks.map(async (hook) => {
+      if (!hook.removed) return Reflect.apply(hook.callback, thisArg, args);
+    }));
     const errors = results.filter((result) => result.status === "rejected");
-    if (!errors.length) return;
-    const label = typeof name === "symbol" ? String(name) : `"${name}"`;
-    throw new AggregateError(errors.map((error) => error.reason), `one or more listeners of event ${label} failed`);
+    aggregate(name, errors.map((error) => error.reason));
   }
+  /** @see Context.emit */
   emit(...args) {
-    const [thisArg, callbacks] = this._resolve("emit", args);
-    for (const callback of callbacks) Reflect.apply(callback, thisArg, args);
+    const [thisArg, hooks, name] = this._resolve("emit", args);
+    const errors = [];
+    for (const hook of hooks) {
+      if (hook.removed) continue;
+      try {
+        const result = Reflect.apply(hook.callback, thisArg, args);
+        if (isObject(result)) {
+          Promise.resolve(result).catch((error) => hook.ctx.logger.error(error));
+        }
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    aggregate(name, errors);
   }
+  /** @see Context.serial */
   async serial(...args) {
-    const [thisArg, callbacks] = this._resolve("serial", args);
-    for (const callback of callbacks) {
-      const result = await Reflect.apply(callback, thisArg, args);
-      if (isBailed(result)) return result;
+    const [thisArg, hooks] = this._resolve("serial", args);
+    for (const hook of hooks) {
+      if (hook.removed) continue;
+      const result = await Reflect.apply(hook.callback, thisArg, args);
+      if (!isNullable(result)) return result;
     }
   }
+  /** @see Context.bail */
   bail(...args) {
-    const [thisArg, callbacks] = this._resolve("bail", args);
-    for (const callback of callbacks) {
-      const result = Reflect.apply(callback, thisArg, args);
-      if (isBailed(result)) return result;
+    const [thisArg, hooks] = this._resolve("bail", args);
+    for (const hook of hooks) {
+      if (hook.removed) continue;
+      const result = Reflect.apply(hook.callback, thisArg, args);
+      if (!isNullable(result)) return result;
     }
   }
+  /** @see Context.waterfall */
   waterfall(...args) {
-    const [thisArg, callbacks] = this._resolve("waterfall", args);
+    const [thisArg, hooks] = this._resolve("waterfall", args);
     const inner = args.pop();
+    let index = 0;
     const dispatch = /* @__PURE__ */ __name(() => {
-      const callback = callbacks.shift();
-      if (!callback) return inner();
+      while (hooks[index]?.removed) index++;
+      const hook = hooks[index++];
+      if (!hook) return inner();
       let called = false;
       const next = /* @__PURE__ */ __name(() => {
         if (called) throw new Error("next() called multiple times");
         called = true;
         return dispatch();
       }, "next");
-      return Reflect.apply(callback, thisArg, [...args, next]);
+      return Reflect.apply(hook.callback, thisArg, [...args, next]);
     }, "dispatch");
     return dispatch();
   }
@@ -1670,31 +1404,35 @@ var EventsService = class {
     const method = options.prepend ? "unshift" : "push";
     return this.ctx.fiber.effect(() => {
       const hooks = this._hooks[name] ??= [];
-      hooks[method]({ ctx: this.ctx, callback, ...options });
-      return () => this.unregister(name, callback);
+      const hook = { ctx: this.ctx, callback, ...options };
+      hooks[method](hook);
+      return () => this.unregister(name, hook);
     }, label);
   }
-  unregister(name, callback) {
+  unregister(name, hook) {
+    hook.removed = true;
     const hooks = this._hooks[name];
     if (!hooks) return;
-    const index = hooks.findIndex((hook) => hook.callback === callback);
+    const index = hooks.indexOf(hook);
     if (index >= 0) {
       hooks.splice(index, 1);
       if (!hooks.length) delete this._hooks[name];
       return true;
     }
   }
+  /** @see Context.on */
   on(name, listener, options) {
     if (typeof options !== "object") {
       options = { prepend: options };
     }
-    this.ctx.fiber.assertActive();
-    listener = this.ctx.reflect.bind(listener);
+    this.ctx.fiber.assertRunning();
+    listener = this.ctx.reflect["bind"](listener);
     const result = this.bail(this.ctx, "internal/listener", name, listener, options);
     if (result) return result;
     const label = `ctx.on(${typeof name === "string" ? JSON.stringify(name) : name.toString()})`;
     return this.register(label, name, listener, options);
   }
+  /** @see Context.once */
   once(name, listener, options) {
     const dispose = this.on(name, function(...args) {
       dispose();
@@ -1703,25 +1441,56 @@ var EventsService = class {
     return dispose;
   }
 };
-function enhanceError(error) {
+function enhanceAccessError(placeholder) {
+  const error = new Error(placeholder.message);
   const lines = error.stack.split("\n");
-  lines.splice(0, 2, `Error: ${error.message}`);
+  lines.splice(0, 3, `Error: ${error.message}`);
   error.stack = lines.join("\n");
   return error;
 }
-__name(enhanceError, "enhanceError");
+__name(enhanceAccessError, "enhanceAccessError");
+function createAccessError(message) {
+  const error = Object.create(Error.prototype);
+  error.message = message;
+  return error;
+}
+__name(createAccessError, "createAccessError");
 var RESERVED_WORDS = ["prototype", "then"];
 function isSpecialProperty(prop) {
   return typeof prop === "symbol" || RESERVED_WORDS.includes(prop) || parseInt(prop).toString() === prop || prop.startsWith("_");
 }
 __name(isSpecialProperty, "isSpecialProperty");
+var NamespaceHandler = class {
+  constructor(ctx, prefix) {
+    this.ctx = ctx;
+    this.prefix = prefix;
+  }
+  ctx;
+  prefix;
+  static {
+    __name(this, "NamespaceHandler");
+  }
+  get(target, prop) {
+    if (prop === symbols.original) return target;
+    if (isSpecialProperty(prop)) return Reflect.get(target, prop);
+    return Reflect.get(this.ctx, this.prefix + prop);
+  }
+  set(target, prop, value) {
+    if (isSpecialProperty(prop)) return false;
+    return Reflect.set(this.ctx, this.prefix + prop, value);
+  }
+  has(target, prop) {
+    if (isSpecialProperty(prop)) return Reflect.has(target, prop);
+    return Reflect.has(this.ctx, this.prefix + prop);
+  }
+};
 function locate(ctx, name) {
   const key = ctx[symbols.isolate][name];
   let table = ctx[symbols.isolate];
   let fiber = ctx.fiber;
   while (true) {
     let impl;
-    for (const provision of fiber.provisions) {
+    for (const provision of fiber["provisions"]) {
       if (provision.name === name && provision.ctx[symbols.isolate][name] === key) impl = provision;
     }
     if (impl) return { impl };
@@ -1729,7 +1498,7 @@ function locate(ctx, name) {
       if (!table || Object.hasOwn(table, name)) return;
       table = Object.getPrototypeOf(table);
     }
-    impl = fiber.committed?.[name];
+    impl = fiber["committed"]?.[name];
     if (impl || name in fiber.inject) return { fiber, impl };
     if (!fiber.runtime) return;
     fiber = fiber.parent.fiber;
@@ -1743,15 +1512,16 @@ var ReflectService = class {
       property: "ctx",
       noShadow: true
     });
-    this.mixin("reflect", ["get", "set", "provide", "accessor", "mixin"]);
+    this.mixin("reflect", ["get", "set", "provide"]);
     this.mixin("fiber", ["runtime", "effect"]);
-    this.mixin("registry", ["inject", "plugin"]);
+    this.mixin("registry", ["inject", "use", "plugin"]);
     this.mixin("events", ["on", "once", "parallel", "emit", "serial", "bail", "waterfall"]);
   }
   ctx;
   static {
     __name(this, "ReflectService");
   }
+  /** Proxy traps implementing property resolution on `Context`. */
   static handler = {
     get: /* @__PURE__ */ __name((target, prop, ctx) => {
       if (isSpecialProperty(prop)) {
@@ -1760,7 +1530,7 @@ var ReflectService = class {
       if (Reflect.has(target, prop)) {
         return getTraceable(ctx, Reflect.get(target, prop, ctx));
       }
-      const error = new Error(`cannot get property "${prop}" without inject`);
+      const error = createAccessError(`cannot get property "${prop}" without inject`);
       try {
         const def = target.reflect.props[prop];
         if (def?.type === "accessor") {
@@ -1776,18 +1546,18 @@ var ReflectService = class {
           throw error;
         });
       } catch (e) {
-        throw e === error ? enhanceError(e) : e;
+        throw e === error ? enhanceAccessError(e) : e;
       }
     }, "get"),
     set: /* @__PURE__ */ __name((target, prop, value, ctx) => {
       if (isSpecialProperty(prop)) {
         return Reflect.set(target, prop, value, ctx);
       }
-      const error = new Error(`cannot set property "${prop}" without provide`);
+      const error = createAccessError(`cannot set property "${prop}" without provide`);
       const def = target.reflect.props[prop];
       if (!def) {
         if (!ctx.fiber.runtime) return Reflect.set(target, prop, value, ctx);
-        throw enhanceError(error);
+        throw enhanceAccessError(error);
       }
       try {
         if (def.type === "accessor") {
@@ -1795,10 +1565,10 @@ var ReflectService = class {
           return def.set.call(ctx, value, ctx[symbols.receiver], error);
         }
         return ctx.events.waterfall("internal/set", ctx, prop, value, error, () => {
-          return ctx.reflect.set(prop, value, error);
+          return ctx.reflect.set(prop, value);
         });
       } catch (e) {
-        throw e === error ? enhanceError(e) : e;
+        throw e === error ? enhanceAccessError(e) : e;
       }
     }, "set"),
     has: /* @__PURE__ */ __name((target, prop) => {
@@ -1809,20 +1579,25 @@ var ReflectService = class {
       return !!target.reflect.props[prop];
     }, "has")
   };
+  /**
+   * Map from isolation realm symbols to active service implementation records.
+   * @experimental
+   */
   store = /* @__PURE__ */ Object.create(null);
   props = /* @__PURE__ */ Object.create(null);
   _implCounter = 0;
   get(name, strict = true) {
     return getTraceable(this.ctx, this._getImpl(name, strict)?.value);
   }
+  /** Look up the `Impl` record for `name` in the current isolation realm. */
   _getImpl(name, strict = true) {
     const key = this.ctx[symbols.isolate][name];
     const impl = key && this.store[key];
     if (!impl) return;
-    if (strict && impl.ctx.fiber.state !== 2) return;
+    if (strict && !impl.ctx.fiber.isReady) return;
     return impl;
   }
-  set(name, value, error) {
+  set(name, value) {
     const key = this.ctx[symbols.isolate][name];
     const impl = this.store[key];
     if (!impl) {
@@ -1849,8 +1624,8 @@ var ReflectService = class {
         throw new Error(`service "${name}" has been registered at <${this.store[key].ctx.fiber.name}>`);
       }
       this.store[key] = impl;
-      this.ctx.fiber.provisions.add(impl);
-      if (this.ctx.fiber.state === 2) {
+      this.ctx.fiber["provisions"].add(impl);
+      if (this.ctx.fiber.isReady) {
         this.notify([name]);
       }
       return async () => {
@@ -1861,30 +1636,43 @@ var ReflectService = class {
           if (!impl.dependents.size) resolve();
         });
         impl.release = void 0;
-        this.ctx.fiber.provisions.delete(impl);
+        this.ctx.fiber["provisions"].delete(impl);
       };
     }, `ctx.provide(${JSON.stringify(name)})`);
   }
+  /**
+   * Re-evaluate fibers depending on `names` within isolation realms matching `filter`.
+   * @experimental
+   */
   notify(names, filter = (ctx, name) => ctx[symbols.isolate][name] === this.ctx[symbols.isolate][name]) {
     for (const runtime of this.ctx.registry.values()) {
-      for (const fiber of runtime.fibers) {
+      for (const fiber of [...runtime.fibers]) {
         let hasUpdate = false;
         for (const name of names) {
           if (!(name in fiber.inject)) continue;
           if (!filter(fiber.ctx, name)) continue;
           hasUpdate = true;
-          fiber._checkImpl(name);
+          fiber["_checkImpl"](name);
         }
         if (!hasUpdate) continue;
-        fiber._refresh();
+        fiber["_refresh"]();
       }
     }
     for (const name of names) {
       const self = Object.create(this.ctx);
       self[symbols.filter] = (target) => filter(target, name);
-      this.ctx.events.emit(self, "internal/service", name, this._getImpl(name, false)?.value);
+      try {
+        this.ctx.events.emit(self, "internal/service", name, this._getImpl(name, false)?.value);
+      } catch (error) {
+        this.ctx.logger.error(error);
+      }
     }
   }
+  /**
+   * Define a computed context property backed by `get` and optional `set` hooks.
+   * Throws if `name` is already declared.
+   * @experimental
+   */
   accessor(name, options) {
     return this.ctx.fiber.effect(() => {
       if (name in this.props) {
@@ -1893,6 +1681,19 @@ var ReflectService = class {
       this.props[name] = { type: "accessor", ...options };
       return () => delete this.props[name];
     }, `ctx.accessor(${JSON.stringify(name)})`);
+  }
+  /**
+   * Expose `name:key` as `ctx[name][key]` in the accessing context.
+   * @experimental
+   */
+  namespace(name) {
+    const target = Object.freeze(/* @__PURE__ */ Object.create(null));
+    const prefix = name + ":";
+    return this.accessor(name, {
+      get() {
+        return new Proxy(target, new NamespaceHandler(this, prefix));
+      }
+    });
   }
   mixin(source, mixins) {
     const self = this;
@@ -1935,9 +1736,9 @@ var ReflectService = class {
   }
 };
 var Service = class _Service {
+  /** Register this instance as service `name` on `ctx`. */
   constructor(ctx, name) {
     this.ctx = ctx;
-    name ??= this.constructor["provide"];
     let self = this;
     const tracker = {
       associate: name,
@@ -1956,18 +1757,56 @@ var Service = class _Service {
   static {
     __name(this, "Service");
   }
+  /** Symbol key for an optional instance method run after class construction; its return value is collected as an effect. */
   static init = symbols.init;
+  /**
+   * Symbol key for an optional availability predicate evaluated in a dependent's context before admitting it.
+   * @experimental
+   */
   static check = symbols.check;
+  /**
+   * Symbol key for the call body of a callable service.
+   * @experimental
+   */
   static invoke = symbols.invoke;
+  /**
+   * Symbol key carrying the phantom intercept-metadata type parameter `T`.
+   * @experimental
+   */
   static metadata = symbols.metadata;
+  /**
+   * Symbol key for the protected helper that derives an extended service instance.
+   * @experimental
+   */
   static extend = symbols.extend;
+  /**
+   * Symbol key for context-tracing metadata attached to tracked objects.
+   * @experimental
+   */
   static tracker = symbols.tracker;
+  /**
+   * Symbol key for the hook that merges intercept metadata values.
+   * @experimental
+   */
   static mergeIntercept = symbols.mergeIntercept;
+  /**
+   * Symbol key for the helper that resolves effective intercept metadata for the current caller.
+   * @experimental
+   */
   static resolveIntercept = symbols.resolveIntercept;
+  /** The service name under which this instance is registered. */
   name;
+  /**
+   * Default event filter matching contexts in the same isolation realm for this service.
+   * @experimental
+   */
   [symbols.filter](ctx) {
     return ctx[symbols.isolate][this.name] === this.ctx[symbols.isolate][this.name];
   }
+  /**
+   * Derive an instance inheriting from this service with `props` assigned, preserving callability when `[Service.invoke]` is defined.
+   * @experimental
+   */
   [symbols.extend](props) {
     let self;
     if (this[_Service.invoke]) {
@@ -1977,9 +1816,20 @@ var Service = class _Service {
     }
     return Object.assign(self, props);
   }
+  /**
+   * Merge intercept metadata values ordered from lowest to highest precedence.
+   * Defaults to a shallow `Object.assign`.
+   * @experimental
+   */
   [symbols.mergeIntercept](...values) {
     return Object.assign({}, ...values);
   }
+  /**
+   * Resolve the effective intercept metadata for the current caller by combining
+   * the admitting fiber's `inject` metadata and ancestor `ctx.intercept()`
+   * entries through `[Service.mergeIntercept]`.
+   * @experimental
+   */
   [symbols.resolveIntercept]() {
     const values = [];
     let intercept = this.ctx[Context.intercept];
@@ -2005,22 +1855,84 @@ var Service = class _Service {
     return false;
   }
 };
+function stringify(value) {
+  const ancestors = [];
+  return JSON.stringify(value, function(key, value2) {
+    if (typeof value2 === "bigint") return `${value2}n`;
+    if (typeof value2 !== "object" || value2 === null) return value2;
+    while (ancestors.length && ancestors.at(-1) !== this) ancestors.pop();
+    if (ancestors.includes(value2)) return "[Circular]";
+    ancestors.push(value2);
+    return value2;
+  });
+}
+__name(stringify, "stringify");
+function safeFormat(value, format, reveal) {
+  try {
+    return String(format());
+  } catch {
+  }
+  if (reveal) {
+    try {
+      return String(value);
+    } catch {
+    }
+  }
+  return "[unformattable]";
+}
+__name(safeFormat, "safeFormat");
 var defaultFormatters = {
   s: /* @__PURE__ */ __name((value) => String(value), "s"),
   d: /* @__PURE__ */ __name((value) => Math.trunc(Number(value)), "d"),
   i: /* @__PURE__ */ __name((value) => Math.trunc(Number(value)), "i"),
   f: /* @__PURE__ */ __name((value) => Number(value), "f"),
-  o: /* @__PURE__ */ __name((value) => JSON.stringify(value), "o"),
-  O: /* @__PURE__ */ __name((value) => JSON.stringify(value), "O"),
+  o: /* @__PURE__ */ __name((value) => stringify(value), "o"),
+  O: /* @__PURE__ */ __name((value) => stringify(value), "O"),
   c: /* @__PURE__ */ __name(() => "", "c"),
   C: /* @__PURE__ */ __name((value, exporter, message) => {
     return Logger.color(exporter, Logger.code(message.name, exporter.colors), value);
   }, "C")
 };
-function isAggregateError(error) {
-  return error instanceof Error && Array.isArray(error["errors"]);
+function* expandError(value, visited = /* @__PURE__ */ new Set()) {
+  try {
+    if (!(value instanceof Error)) {
+      yield value;
+      return;
+    }
+    if (visited.has(value)) return;
+    visited.add(value);
+    const { cause } = value;
+    if (cause) {
+      yield* expandError(cause, visited);
+      yield value;
+      return;
+    }
+    for (let proto = Object.getPrototypeOf(value); proto; proto = Object.getPrototypeOf(proto)) {
+      const name = Object.getOwnPropertyDescriptor(proto, "name")?.value;
+      if (name === "AggregateError") {
+        const members = value["errors"];
+        if (Array.isArray(members)) {
+          for (const error of members) {
+            yield* expandError(error, visited);
+          }
+          return;
+        }
+        break;
+      } else if (name === "SuppressedError") {
+        if ("error" in value && "suppressed" in value) {
+          const { suppressed, error } = value;
+          yield* expandError(suppressed, visited);
+          yield* expandError(error, visited);
+          return;
+        }
+        break;
+      }
+    }
+  } catch {
+  }
+  yield value;
 }
-__name(isAggregateError, "isAggregateError");
+__name(expandError, "expandError");
 var Logger = class {
   constructor(options, service) {
     this.service = service;
@@ -2050,10 +1962,18 @@ var Logger = class {
   static {
     __name(this, "Logger");
   }
+  /**
+   * Wrap `value` in ANSI color escape sequences according to `exporter.colors`, or stringify it when color output is disabled.
+   * @experimental
+   */
   static color(exporter, code, value, decoration = "") {
     if (!exporter.colors) return "" + value;
     return `\x1B[3${code < 8 ? code : "8;5;" + code}${exporter.colors >= 2 ? decoration : ""}m${value}\x1B[0m`;
   }
+  /**
+   * Compute a deterministic ANSI palette index for `name` based on color depth `level`.
+   * @experimental
+   */
   static code(name, level) {
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
@@ -2063,6 +1983,12 @@ var Logger = class {
     const colors = !level ? [] : level >= 2 ? c256 : c16;
     return colors[Math.abs(hash) % colors.length];
   }
+  /**
+   * Format `message` into text using `exporter.formatters` (falling back to
+   * built-in formatters) and truncating each line to `exporter.maxLength`
+   * (default `10240`).
+   * @experimental
+   */
   static format(exporter, message) {
     const args = message.args.slice();
     if (args[0] instanceof Error) {
@@ -2074,19 +2000,22 @@ var Logger = class {
     let format = args.shift();
     format = format.replace(/%([a-zA-Z%])/g, (match, char) => {
       if (match === "%%") return "%";
-      const formatter = exporter.formatters?.[char] ?? defaultFormatters[char];
+      const custom = exporter.formatters?.[char];
+      const formatter = custom ?? defaultFormatters[char];
       if (typeof formatter === "function") {
         const value = args.shift();
-        return formatter(value, exporter, message);
+        return safeFormat(value, () => formatter(value, exporter, message), !custom);
       }
       return match;
     });
-    const oFormatter = exporter.formatters?.o ?? defaultFormatters.o;
-    for (let arg of args) {
+    const customO = exporter.formatters?.o;
+    const oFormatter = customO ?? defaultFormatters.o;
+    for (const arg of args) {
       if (typeof arg === "object" && arg) {
-        arg = oFormatter(arg, exporter, message);
+        format += " " + safeFormat(arg, () => oFormatter(arg, exporter, message), !customO);
+      } else {
+        format += " " + safeFormat(arg, () => arg, true);
       }
-      format += " " + arg;
     }
     const { maxLength = 10240 } = exporter;
     return format.split(/\r?\n/g).map((line) => {
@@ -2095,23 +2024,65 @@ var Logger = class {
   }
   _method(type, level) {
     return (...args) => {
-      if (args.length === 1 && args[0] instanceof Error) {
-        if (args[0].cause) {
-          this[type](args[0].cause);
-        } else if (isAggregateError(args[0]) && args[0].errors.length) {
-          args[0].errors.forEach((error) => this[type](error));
-          return;
+      if (args.length === 1 && isObject(args[0])) {
+        for (const value of expandError(args[0])) {
+          this._dispatch(type, level, [value], false);
         }
+      } else {
+        this._dispatch(type, level, args, false);
       }
-      const sn = ++this.service._snMessage;
-      const ts = Date.now();
-      for (const exporter of this.service.exporters.values()) {
+    };
+  }
+  // Deliver a message to every exporter. A failure of one exporter does not affect the others,
+  // and is reported after the message has been delivered to all exporters. A failed report is dropped.
+  _dispatch(type, level, args, report) {
+    const service = this.service;
+    const states = service["_states"];
+    const sn = ++service["_snMessage"];
+    const ts = Date.now();
+    const getState = /* @__PURE__ */ __name((exporter) => {
+      let state = states.get(exporter);
+      if (!state) states.set(exporter, state = { success: 0 });
+      return state;
+    }, "getState");
+    const resolve = /* @__PURE__ */ __name((exporter) => {
+      if (report) return;
+      const state = getState(exporter);
+      state.success = Math.max(state.success, sn);
+    }, "resolve");
+    const reject = /* @__PURE__ */ __name((exporter) => {
+      if (report) return false;
+      const state = getState(exporter);
+      const { success, reported } = state;
+      if (reported !== void 0 && !(reported < success && success < sn)) return false;
+      state.reported = sn;
+      return true;
+    }, "reject");
+    const errors = [];
+    for (const exporter of service["exporters"].values()) {
+      try {
         const targetLevel = exporter.levels?.[this.name] ?? exporter.levels?.default ?? this.level ?? 2;
         if (targetLevel < level) continue;
         const message = { sn, ts, type, level, name: this.name, ...this.meta, args };
-        exporter.export(message);
+        const result = exporter.export(message);
+        if (isObject(result)) {
+          Promise.resolve(result).then(() => resolve(exporter), (error) => {
+            if (reject(exporter)) this._report(error);
+          });
+        } else {
+          resolve(exporter);
+        }
+      } catch (error) {
+        if (reject(exporter)) errors.push(error);
       }
-    };
+    }
+    for (const error of errors) this._report(error);
+  }
+  _report(error) {
+    const logger = this.service("logger");
+    for (const value of expandError(error)) {
+      logger._dispatch("error", 0, [value], true);
+    }
   }
 };
 var c16 = [6, 2, 3, 4, 5, 1];
@@ -2201,6 +2172,8 @@ var LoggerService = class _LoggerService {
   ctx;
   _snMessage = 0;
   _snExporter = 0;
+  // for each exporter, the serial numbers of the latest ordinary message it delivered and of the latest failure reported
+  _states = /* @__PURE__ */ new WeakMap();
   exporters = /* @__PURE__ */ new Map();
   constructor(ctx) {
     const tracker = {
@@ -2225,6 +2198,10 @@ var LoggerService = class _LoggerService {
     });
     return self;
   }
+  /**
+   * Register a log exporter that is removed on unload.
+   * @returns a disposer that removes the exporter.
+   */
   exporter(exporter) {
     return this.ctx.effect(() => {
       const id = ++this._snExporter;
@@ -2251,6 +2228,698 @@ var LoggerService = class _LoggerService {
         return this()[type](...args);
       };
     }
+  }
+};
+function createUpdate(config, commit) {
+  const update = { ...Promise.withResolvers(), config, commit };
+  update.promise.catch(() => {
+  });
+  return update;
+}
+__name(createUpdate, "createUpdate");
+var FiberError = class _FiberError extends Error {
+  /** @param message - optional message overriding `FiberError.Code[code]`. */
+  constructor(code, message) {
+    super(message ?? _FiberError.Code[code]);
+    this.code = code;
+  }
+  code;
+  static {
+    __name(this, "FiberError");
+  }
+};
+((FiberError2) => {
+  FiberError2.Code = {
+    NOT_RUNNING: "cannot create effect on a fiber that is not running",
+    DISPOSED: "fiber has been disposed",
+    UPDATE_SUPERSEDED: "update superseded before it was applied"
+  };
+})(FiberError || (FiberError = {}));
+var INACTIVE = "__INACTIVE__";
+function drain(disposables) {
+  let hasError = false;
+  let error;
+  const record = /* @__PURE__ */ __name((reason) => {
+    if (hasError) {
+      error = new SuppressedError2(reason, error, "An error was suppressed during disposal");
+    } else {
+      hasError = true;
+      error = reason;
+    }
+  }, "record");
+  const items = disposables.drain().reverse();
+  const drainAsync = /* @__PURE__ */ __name(async (first, start) => {
+    try {
+      await first;
+    } catch (reason) {
+      record(reason);
+    }
+    for (let i = start; i < items.length; i++) {
+      const dispose = items[i];
+      try {
+        await dispose();
+      } catch (reason) {
+        record(reason);
+      }
+    }
+    if (hasError) throw error;
+  }, "drainAsync");
+  for (let i = 0; i < items.length; i++) {
+    const dispose = items[i];
+    try {
+      const result = dispose();
+      if (isObject(result) && "then" in result) {
+        return drainAsync(result, i + 1);
+      }
+    } catch (reason) {
+      record(reason);
+    }
+  }
+  if (hasError) throw error;
+}
+__name(drain, "drain");
+var Fiber = class {
+  /** @experimental */
+  constructor(parent, config, inject, runtime, options = {}) {
+    this.parent = parent;
+    this.config = config;
+    this.inject = inject;
+    this.runtime = runtime;
+    this.options = options;
+    const getStack = options.getStack ?? (() => []);
+    if (runtime) {
+      this.uid = parent.registry["counter"];
+      this.ctx = parent.extend({ fiber: this });
+      this._runner = {
+        epoch: INACTIVE,
+        getStack,
+        execute: /* @__PURE__ */ __name(function() {
+          const { callback } = this.runtime;
+          const resolved = this._resolveUpdate();
+          const config2 = resolved ? resolved.config : this._resolve(this.config);
+          this._instance = void 0;
+          if (isConstructor(callback)) {
+            const instance = this._instance = new callback(this.ctx, config2);
+            for (const hook of instance?.[symbols.initHooks] ?? []) {
+              hook();
+            }
+            return instance?.[symbols.init]?.();
+          } else {
+            return callback(this.ctx, config2);
+          }
+        }, "execute")
+      };
+      for (const name of Object.keys(this.inject)) {
+        this._checkImpl(name);
+      }
+      this.dispose = parent.fiber.effect(() => {
+        this._remove = runtime.fibers.push(this);
+        this._callback(() => this.ctx.emit("internal/fiber", this));
+        this._refresh();
+        return async () => {
+          this.uid = null;
+          this._failure = void 0;
+          for (const update of this._pendingUpdates.splice(0)) {
+            update.reject(new FiberError("UPDATE_SUPERSEDED"));
+          }
+          const runtime2 = this.runtime;
+          this._remove();
+          if (!runtime2.fibers.length) {
+            this.ctx.registry["_unregister"](runtime2);
+          }
+          this._callback(() => this.ctx.emit("internal/fiber", this));
+          this._setEpoch(INACTIVE);
+          this._callback(this.options.dispose);
+          while (this._inertia) {
+            await this._inertia;
+          }
+          this._updateState(() => {
+          });
+        };
+      }, "ctx.use()");
+    } else {
+      this.uid = 0;
+      this.ctx = parent;
+      this._state = 2;
+      this.committed = /* @__PURE__ */ Object.create(null);
+      this._runner = {
+        epoch: "0",
+        getStack,
+        execute: /* @__PURE__ */ __name(() => {
+        }, "execute")
+      };
+      this.dispose = async () => {
+        this.restart();
+        await this;
+      };
+    }
+  }
+  parent;
+  config;
+  inject;
+  runtime;
+  options;
+  static {
+    __name(this, "Fiber");
+  }
+  /**
+   * Unique identifier within the registry; `0` for the root fiber and `null` once disposed.
+   * @experimental
+   */
+  uid;
+  /** Context created for this fiber's component. */
+  ctx;
+  /** Dispose this fiber (or restart the root fiber) and resolve once teardown completes. */
+  dispose;
+  _state = 0;
+  _inertia;
+  committed;
+  provisions = /* @__PURE__ */ new Set();
+  _hooks = /* @__PURE__ */ Object.create(null);
+  _disposables = new DisposableList();
+  _effects = /* @__PURE__ */ new WeakMap();
+  _failure;
+  _instance;
+  _revision = 0;
+  _runner;
+  _store = /* @__PURE__ */ Object.create(null);
+  _release;
+  _remove;
+  _pendingUpdates = [];
+  /** Current lifecycle state of this fiber. */
+  get state() {
+    return this._state;
+  }
+  /** Whether this fiber is in a running lifecycle state (`LOADING`, `ACTIVE` or `UPDATING`) and has not been disposed. */
+  get isRunning() {
+    return this.uid !== null && (this._state === 1 || this._state === 2 || this._state === 6);
+  }
+  /** Whether this fiber is in a lifecycle state that provides services (`ACTIVE` or `UPDATING`). */
+  get isReady() {
+    return this._state === 2 || this._state === 6;
+  }
+  /**
+   * Promise for the in-flight lifecycle phase (`LOADING`, `UPDATING` or `UNLOADING`), or `undefined` when settled.
+   * @experimental
+   */
+  get inertia() {
+    return this._inertia;
+  }
+  /**
+   * Detach an effect disposer created by `effect()` from this fiber so that
+   * the caller becomes responsible for calling it.
+   * @experimental
+   */
+  leak(dispose) {
+    this._effects.get(dispose)?.remove();
+  }
+  /** Display name inherited from the nearest named ancestor fiber, or `'root'`. */
+  get name() {
+    let fiber = this;
+    do {
+      if (fiber.runtime?.name) return fiber.runtime.name;
+      fiber = fiber.parent.fiber;
+    } while (fiber !== fiber.parent.fiber);
+    return "root";
+  }
+  /**
+   * Throw a `FiberError` if this fiber is not running.
+   * @experimental
+   */
+  assertRunning() {
+    if (this.isRunning) return;
+    throw new FiberError("NOT_RUNNING");
+  }
+  _resolve(config) {
+    const resolve = /* @__PURE__ */ __name((config2) => this.ctx.waterfall("internal/config", this, () => config2), "resolve");
+    return this.options.config ? this.options.config.call(this, config, resolve) : resolve(config);
+  }
+  /**
+   * Resolve the pending updates from the latest one. The first update that
+   * resolves is applied and supersedes the earlier ones; an update that fails
+   * to resolve is rejected. The result is that of applying the pending updates
+   * one by one in the order they were submitted.
+   * @returns the resolved config of the applied update, if any
+   */
+  _resolveUpdate() {
+    let update;
+    while (update = this._pendingUpdates.pop()) {
+      let config;
+      try {
+        config = this._resolve(update.config);
+      } catch (error) {
+        update.reject(error);
+        continue;
+      }
+      this._applyUpdate(update);
+      for (const earlier of this._pendingUpdates.splice(0)) {
+        earlier.reject(new FiberError("UPDATE_SUPERSEDED"));
+      }
+      return { config };
+    }
+  }
+  /**
+   * Apply a resolved update: store its config, commit it and fulfill it. A
+   * failed commit is only logged, since this runs inside a state transition.
+   */
+  _applyUpdate(update) {
+    this.config = update.config;
+    this._callback(update.commit, update.config);
+    update.resolve();
+  }
+  /** Call a callback whose failure is only logged. */
+  _callback(callback, ...args) {
+    try {
+      const result = callback?.apply(this, args);
+      if (isObject(result)) Promise.resolve(result).catch((error) => this.ctx.logger.error(error));
+    } catch (error) {
+      this.ctx.logger.error(error);
+    }
+  }
+  _execute(runner, collect) {
+    const oldEpoch = runner.epoch;
+    return composeError((info) => {
+      const safeCollect = /* @__PURE__ */ __name((dispose) => {
+        if (typeof dispose === "function") {
+          collect(dispose);
+        } else if (!isNullable(dispose)) {
+          throw new TypeError("Invalid effect");
+        }
+      }, "safeCollect");
+      const effect = runner.execute.call(this);
+      if (typeof effect === "function") {
+        return collect(effect);
+      } else if (isNullable(effect)) {
+      } else if (!isObject(effect)) {
+        throw new TypeError("Invalid effect");
+      } else if ("then" in effect) {
+        return effect.then(safeCollect);
+      } else if (Symbol.iterator in effect) {
+        info.error = new Error();
+        const iter = effect[Symbol.iterator]();
+        while (true) {
+          const result = iter.next();
+          safeCollect(result.value);
+          if (result.done) return;
+        }
+      } else if (Symbol.asyncIterator in effect) {
+        const iter = effect[Symbol.asyncIterator]();
+        return (async () => {
+          await Promise.resolve();
+          info.error = new Error();
+          let done = false;
+          try {
+            while (runner.epoch === oldEpoch) {
+              const result = await iter.next();
+              done = !!result.done;
+              safeCollect(result.value);
+              if (done) return;
+            }
+          } finally {
+            if (!done) await iter.return?.();
+          }
+        })();
+      } else {
+        throw new TypeError("Invalid effect");
+      }
+    }, runner.getStack);
+  }
+  _registerEffect(dispose, children, label) {
+    const node = { label, children, remove: this._disposables.push(dispose) };
+    this._effects.set(dispose, node);
+    return node;
+  }
+  _collect(disposables, dispose) {
+    const node = this._effects.get(dispose);
+    if (node) {
+      if (node.settled) return;
+      node.remove();
+      node.remove = disposables.push(dispose);
+    } else {
+      disposables.push(dispose);
+    }
+  }
+  effect(execute, label) {
+    this.assertRunning();
+    const disposables = new DisposableList();
+    const dispose = /* @__PURE__ */ __name(() => drain(disposables), "dispose");
+    const runner = {
+      execute,
+      epoch: true,
+      getStack: buildStack()
+    };
+    let task;
+    try {
+      task = this._execute(runner, (dispose2) => this._collect(disposables, dispose2));
+    } catch (reason) {
+      if (disposables.length) {
+        const rollback = Promise.withResolvers();
+        const remove = this._disposables.push(() => rollback.promise);
+        (async () => {
+          try {
+            const result = dispose();
+            if (result) await result;
+          } catch (error) {
+            this.ctx.logger.error(error);
+          } finally {
+            remove();
+            rollback.resolve();
+          }
+        })();
+      }
+      throw reason;
+    }
+    let teardown;
+    const finalize = /* @__PURE__ */ __name(() => {
+      node.settled = true;
+      node.remove();
+    }, "finalize");
+    const run = /* @__PURE__ */ __name(() => {
+      try {
+        const result = dispose();
+        if (result) return Promise.resolve(result).finally(finalize);
+        finalize();
+      } catch (reason) {
+        finalize();
+        throw reason;
+      }
+    }, "run");
+    const settle = /* @__PURE__ */ __name(() => {
+      if (!runner.epoch) return teardown;
+      runner.epoch = false;
+      return teardown = task ? task.then(run, run) : run();
+    }, "settle");
+    task?.catch(() => {
+      if (runner.epoch) return settle();
+    }).catch((error) => this.ctx.logger.error(error));
+    const wrapper = /* @__PURE__ */ __name((() => settle()), "wrapper");
+    wrapper.then = (onFulfilled, onRejected) => {
+      return Promise.resolve(task).then(() => settle).then(onFulfilled, onRejected);
+    };
+    const node = this._registerEffect(wrapper, disposables, label);
+    this._effects.set(settle, node);
+    return wrapper;
+  }
+  /**
+   * Return the diagnostic `EffectMetadata` trees of all effects currently registered on this fiber.
+   * @experimental
+   */
+  getEffects() {
+    const collect = /* @__PURE__ */ __name((disposables) => {
+      const result = [];
+      for (const dispose of disposables) {
+        const node = this._effects.get(dispose);
+        if (!node) continue;
+        result.push({
+          label: node.label,
+          children: collect(node.children)
+        });
+      }
+      return result;
+    }, "collect");
+    return collect(this._disposables);
+  }
+  _getState() {
+    if (this.uid === null) return 4;
+    if (this._failure) return 3;
+    if (this._runner.epoch !== INACTIVE) return 2;
+    return 0;
+  }
+  _updateState(callback) {
+    const oldState = this._state;
+    const wasReady = this.isReady;
+    this._state = callback() ?? this._getState();
+    if (oldState === this._state) return;
+    this._callback(() => this.ctx.emit("internal/status", this, oldState));
+    if (wasReady === this.isReady) return;
+    for (const impl of this.provisions) {
+      if (this.ctx.reflect.store[impl.isolate] !== impl) continue;
+      this.ctx.isolate(impl.name, impl.isolate).reflect.notify([impl.name]);
+    }
+  }
+  _checkImpl(name) {
+    const impl = this.ctx.reflect["_getImpl"](name, true);
+    if (!impl) return delete this._store[name];
+    try {
+      if (impl.check && !impl.check.call(getTraceable(this.ctx, impl.value))) {
+        return delete this._store[name];
+      }
+    } catch (error) {
+      impl.ctx.logger.error(error);
+      return delete this._store[name];
+    }
+    this._store[name] = impl;
+  }
+  _replace(runtime, inject) {
+    if (runtime !== this.runtime) {
+      this._remove();
+      this._remove = runtime.fibers.push(this);
+      this.runtime = runtime;
+    }
+    this.inject = inject;
+    this._callback(() => this.ctx.emit("internal/replace", this));
+    this._store = /* @__PURE__ */ Object.create(null);
+    for (const name of Object.keys(this.inject)) {
+      this._checkImpl(name);
+    }
+    this._failure = void 0;
+    this._revision++;
+    this._refresh();
+    if (!this._inertia) this._updateState(() => {
+    });
+  }
+  _refresh() {
+    if (this.uid === null) return;
+    let epoch = `${this._revision}`;
+    for (const name of Object.keys(this.inject)) {
+      const impl = this._store[name];
+      if (!impl) {
+        epoch = INACTIVE;
+        break;
+      }
+      epoch += ":" + impl.uid;
+    }
+    this._setEpoch(epoch);
+  }
+  _setEpoch(epoch) {
+    const oldEpoch = this._runner.epoch;
+    if (epoch === oldEpoch) return;
+    if (this._failure) return;
+    this._runner.epoch = epoch;
+    if (this._inertia) return;
+    this._updateState(() => {
+      if (epoch !== INACTIVE && oldEpoch === INACTIVE) {
+        this._inertia = this._reload();
+        return 1;
+      } else {
+        this._inertia = this._unload();
+        return 5;
+      }
+    });
+  }
+  async _reload() {
+    this.committed = { ...this._store };
+    for (const impl of Object.values(this.committed)) {
+      if (impl.ctx.fiber === this) continue;
+      impl.dependents.add(this);
+    }
+    const oldEpoch = this._runner.epoch;
+    try {
+      await Promise.resolve();
+      if (this._runner.epoch === oldEpoch) {
+        let node;
+        await this._execute(this._runner, (dispose) => {
+          if (!node) {
+            const children = new DisposableList();
+            node = this._registerEffect(() => drain(children), children, "apply");
+          }
+          this._collect(node.children, dispose);
+        });
+      }
+    } catch (reason) {
+      this.ctx.logger.error(formatError(reason, this._runner.getStack));
+      if (this._runner.epoch === oldEpoch) {
+        this._failure = { error: reason };
+        this._runner.epoch = INACTIVE;
+      }
+    }
+    this._continue(oldEpoch);
+  }
+  /**
+   * Called when a load or an update of the execution of `epoch` ends. The
+   * execution is unloaded if it is no longer the target, and otherwise takes
+   * the pending updates, if any.
+   */
+  _continue(epoch) {
+    if (this._runner.epoch !== epoch) {
+      this._updateState(() => {
+        this._inertia = this._unload();
+        return 5;
+      });
+      return;
+    }
+    if (this._pendingUpdates.length) {
+      this._updateActive();
+    } else {
+      this._updateState(() => {
+        this._inertia = void 0;
+      });
+    }
+  }
+  /**
+   * Update the loaded execution with the pending updates. An update is
+   * resolved before the fiber enters UPDATING; if none resolves, the state is
+   * left as is.
+   */
+  _updateActive() {
+    const epoch = this._runner.epoch;
+    const phase = Promise.withResolvers();
+    this._inertia = phase.promise;
+    const resolved = this._resolveUpdate();
+    if (!resolved) {
+      this._continue(epoch);
+      phase.resolve();
+      return;
+    }
+    const { config } = resolved;
+    this._updateState(
+      () => 6
+      /* UPDATING */
+    );
+    let task;
+    try {
+      task = Promise.resolve(this.ctx.waterfall(this, "internal/update", config, () => this._bump()));
+    } catch (error) {
+      task = Promise.reject(error);
+    }
+    task.then(() => {
+      this._continue(epoch);
+    }, (reason) => {
+      this.ctx.logger.error(formatError(reason, this._runner.getStack));
+      if (this._runner.epoch === epoch) {
+        this._failure = { error: reason };
+        this._runner.epoch = INACTIVE;
+      }
+      this._continue(epoch);
+    }).catch((error) => {
+      this.ctx.logger.error(error);
+    }).finally(phase.resolve);
+  }
+  async _unload() {
+    this._instance = void 0;
+    await Promise.resolve();
+    while ([...this.provisions].some((impl) => impl.dependents.size)) {
+      await new Promise((resolve) => this._release = resolve);
+    }
+    this._release = void 0;
+    await Promise.all(this._disposables.drain().reverse().map(async (dispose) => {
+      try {
+        await composeError(async (info) => {
+          await Promise.resolve();
+          info.error = new Error();
+          await dispose();
+        }, this._runner.getStack);
+      } catch (reason) {
+        this.ctx.logger.error(formatError(reason, this._runner.getStack));
+      }
+    }));
+    for (const impl of Object.values(this.committed ?? {})) {
+      if (!impl.dependents.delete(this) || impl.dependents.size) continue;
+      impl.release?.();
+      impl.ctx.fiber._release?.();
+    }
+    this.committed = void 0;
+    if (this._runner.epoch !== INACTIVE) {
+      this._updateState(() => {
+        this._inertia = this._reload();
+        return 1;
+      });
+      return;
+    }
+    this._updateState(() => {
+      this._inertia = void 0;
+    });
+    if (this._pendingUpdates.length) this._updateInactive();
+  }
+  /** @deprecated Use `await fiber` or `fiber.then()` instead. */
+  async await() {
+    while (this._inertia) {
+      await this._inertia;
+    }
+    if (this._failure) throw this._failure.error;
+    if (this._state === 2) return this._instance;
+  }
+  /**
+   * Wait until the fiber is in a *settled* state, i.e. `ACTIVE`, `PENDING`, `FAILED` or `DISPOSED`. The promise is
+   * - rejected with the failure, if the fiber is `FAILED`;
+   * - resolved with the instance of the current execution, if the fiber is `ACTIVE` and its component is a class;
+   * - resolved with `undefined` otherwise.
+   */
+  then(onFulfilled, onRejected) {
+    return this.await().then(onFulfilled, onRejected);
+  }
+  _bump() {
+    this._revision++;
+    this._refresh();
+  }
+  /**
+   * Schedule a reload of this fiber with its current configuration.
+   * Throws a `FiberError` if disposed.
+   * @experimental
+   */
+  restart() {
+    const fiber = this.ctx.fiber;
+    if (fiber.uid === null) {
+      throw new FiberError("DISPOSED");
+    }
+    fiber._failure = void 0;
+    fiber._bump();
+    if (!fiber._inertia) fiber._updateState(() => {
+    });
+  }
+  /**
+   * Update an execution that is not loaded and has no work in flight with the
+   * pending updates. A fiber that failed is loaded again once an update is
+   * applied.
+   */
+  _updateInactive() {
+    this._inertia = Promise.resolve();
+    if (this._resolveUpdate() && this._failure) {
+      this._failure = void 0;
+      this._bump();
+    }
+    const target = this._runner.epoch !== INACTIVE;
+    this._updateState(() => {
+      this._inertia = target ? this._reload() : void 0;
+      if (target) return 1;
+    });
+    if (target) return;
+    if (this._pendingUpdates.length) this._updateInactive();
+  }
+  /**
+   * Queue a configuration update for this fiber and return a promise that
+   * settles when the update is applied or rejected.
+   *
+   * - Updates queued during an in-flight phase are resolved from latest to earliest when the phase ends; superseded updates reject with a `FiberError`.
+   * - Rejects with a `FiberError` if the fiber is disposed, or with any configuration resolution error.
+   * - Applying an update invokes `options.commit` unless `noCommit` is `true`, then runs `internal/update` on an active fiber or reloads a failed fiber.
+   * @experimental
+   */
+  update(config, noCommit = false) {
+    const fiber = this.ctx.fiber;
+    const update = createUpdate(config, noCommit ? void 0 : fiber.options.commit);
+    if (fiber.uid === null) {
+      update.reject(new FiberError("DISPOSED"));
+      return update.promise;
+    }
+    fiber._pendingUpdates.push(update);
+    if (fiber._inertia) return update.promise;
+    if (fiber._state === 2) {
+      fiber._updateActive();
+    } else {
+      fiber._updateInactive();
+    }
+    return update.promise;
   }
 };
 function isApplicable(object) {
@@ -2304,6 +2973,10 @@ __name(Inject, "Inject");
   Inject2.resolve = resolve;
   __name(resolve, "resolve");
 })(Inject || (Inject = {}));
+function defineComponent(component) {
+  return component;
+}
+__name(defineComponent, "defineComponent");
 var RegistryService = class {
   constructor(ctx) {
     this.ctx = ctx;
@@ -2318,80 +2991,153 @@ var RegistryService = class {
   }
   _counter = 0;
   _internal = /* @__PURE__ */ new Map();
+  _aliases = /* @__PURE__ */ new WeakMap();
   get counter() {
     return ++this._counter;
   }
-  get size() {
-    return this._internal.size;
-  }
-  resolve(plugin) {
+  /**
+   * Extract the identifying executable function from `component`.
+   * @returns the executable function, or `undefined` if `component` is invalid.
+   * @experimental
+   */
+  resolve(component) {
     try {
-      if (typeof plugin === "function") return plugin;
-      if (isApplicable(plugin)) return plugin.apply;
+      if (typeof component === "function") return component;
+      if (isApplicable(component)) return component.apply;
     } catch {
     }
   }
-  get(plugin) {
-    const key = this.resolve(plugin);
-    return key && this._internal.get(key);
-  }
-  has(plugin) {
-    const key = this.resolve(plugin);
-    return !!key && this._internal.has(key);
-  }
-  delete(plugin) {
-    const key = this.resolve(plugin);
-    const runtime = key && this._internal.get(key);
-    if (!runtime) return;
-    this._internal.delete(key);
-    for (const fiber of runtime.fibers) {
-      fiber.dispose();
+  _forward(component) {
+    let key = this.resolve(component);
+    while (key) {
+      const next = this._aliases.get(key);
+      if (!next) return [key, component];
+      component = next;
+      key = this.resolve(next);
     }
+  }
+  _create(callback, component) {
+    let name = component.name;
+    if (name === "apply") name = void 0;
+    const runtime = { name, callback, fibers: new DisposableList(), Config: component.Config };
+    this._internal.set(callback, runtime);
     return runtime;
   }
+  /**
+   * Return the runtime record for `component` (following replacement aliases), or `undefined` if not registered.
+   * @experimental
+   */
+  get(component) {
+    const key = this._forward(component)?.[0];
+    return key && this._internal.get(key);
+  }
+  /**
+   * Return whether `component` (or its replacement alias) has a registered runtime.
+   * @experimental
+   */
+  has(component) {
+    const key = this._forward(component)?.[0];
+    return !!key && this._internal.has(key);
+  }
+  _unregister(runtime) {
+    this._internal.delete(runtime.callback);
+  }
+  /**
+   * Replace `oldComponent` with `newComponent`, forwarding future references
+   * and restarting all live fibers of `oldComponent` under `newComponent`.
+   * @returns the live fibers that were reassigned.
+   * @experimental
+   */
+  replace(oldComponent, newComponent) {
+    const source = this._forward(oldComponent);
+    if (!source) throw new Error('invalid component, expect function or object with an "apply" method, received ' + typeof oldComponent);
+    const key = this.resolve(newComponent);
+    if (!key) throw new Error('invalid component, expect function or object with an "apply" method, received ' + typeof newComponent);
+    this._aliases.delete(key);
+    const [oldKey] = source;
+    const runtime = this._internal.get(oldKey);
+    let target = this._internal.get(key);
+    if (oldKey !== key) {
+      this._internal.delete(oldKey);
+      this._aliases.set(oldKey, newComponent);
+    }
+    const fibers = runtime ? [...runtime.fibers] : [];
+    if (!fibers.length) return fibers;
+    target ??= this._create(key, newComponent);
+    for (const fiber of fibers) {
+      fiber["_replace"](target, Inject.resolve(newComponent.inject));
+    }
+    return fibers;
+  }
+  /**
+   * Iterate the identifying callback functions of registered runtimes.
+   * @experimental
+   */
   keys() {
     return this._internal.keys();
   }
+  /**
+   * Iterate the registered `Component.Runtime` records.
+   * @experimental
+   */
   values() {
     return this._internal.values();
   }
+  /**
+   * Iterate `[callback, runtime]` pairs of registered runtimes.
+   * @experimental
+   */
   entries() {
     return this._internal.entries();
   }
+  /**
+   * Invoke `callback` for each registered runtime and its identifying callback.
+   * @experimental
+   */
   forEach(callback) {
     return this._internal.forEach(callback);
   }
+  /** @see Context.inject */
   inject(inject, callback) {
-    return this.plugin({ inject, apply: callback, name: callback.name });
+    return this.use({ inject, apply: callback, name: callback.name });
   }
-  plugin(plugin, config, getOuterStack = buildOuterStack()) {
-    const callback = this.resolve(plugin);
-    if (!callback) throw new Error('invalid plugin, expect function or object with an "apply" method, received ' + typeof plugin);
-    this.ctx.fiber.assertActive();
-    let runtime = this._internal.get(callback);
-    if (!runtime) {
-      let name = plugin.name;
-      if (name === "apply") name = void 0;
-      runtime = { name, callback, fibers: new DisposableList(), Config: plugin.Config };
-      this._internal.set(callback, runtime);
-    }
-    const fiber = new Fiber(this.ctx, config, Inject.resolve(plugin.inject), runtime, getOuterStack);
-    const wrapped = Object.create(fiber);
-    wrapped.then = (onFulfilled, onRejected) => {
-      return fiber.await().then(onFulfilled, onRejected);
-    };
-    return wrapped;
+  /** @deprecated Use `registry.use()` instead. */
+  plugin(component, config, options = {}) {
+    const getStack = options.getStack ?? buildStack();
+    return this.use(component, config, { ...options, getStack });
+  }
+  /**
+   * @param options - lifecycle hooks and stack-capture options for the fiber.
+   * @see Context.use
+   */
+  use(component, config, options = {}) {
+    const getStack = options.getStack ?? buildStack();
+    const forwarded = this._forward(component);
+    if (!forwarded) throw new Error('invalid component, expect function or object with an "apply" method, received ' + typeof component);
+    this.ctx.fiber.assertRunning();
+    const [callback, target] = forwarded;
+    const runtime = this._internal.get(callback) ?? this._create(callback, target);
+    return new Fiber(this.ctx, config, Inject.resolve(target.inject), runtime, { ...options, getStack });
   }
 };
 var Context = class _Context {
   static {
     __name(this, "Context");
   }
+  /** Symbol key for the root context (`ctx[Context.root]`). */
   static root = symbols.root;
+  /** @deprecated No longer used. */
   static effect = symbols.effect;
+  /**
+   * Symbol key for a context's listener filter predicate consulted during event dispatch.
+   * @experimental
+   */
   static filter = symbols.filter;
+  /** Symbol key for the service isolation map (`ctx[Context.isolate]`). */
   static isolate = symbols.isolate;
+  /** Symbol key for the service interception map (`ctx[Context.intercept]`). */
   static intercept = symbols.intercept;
+  /** Test whether `value` is a Cordis context, including across realms and separate copies of `cordis`. */
   static is(value) {
     return !!value?.[_Context.is];
   }
@@ -2399,23 +3145,28 @@ var Context = class _Context {
     _Context.is[Symbol.toPrimitive] = () => /* @__PURE__ */ Symbol.for("cordis.is");
     _Context.prototype[_Context.is] = true;
   }
+  /** Create a root context with the built-in services installed. */
   constructor() {
     this[symbols.isolate] = /* @__PURE__ */ Object.create(null);
     this[symbols.intercept] = /* @__PURE__ */ Object.create(null);
-    const self = new Proxy(this, ReflectService.handler);
+    const self = new Proxy(this, ReflectService["handler"]);
     this[symbols.root] = self;
-    this.baseUrl = void 0;
-    this.fiber = new Fiber(self, {}, /* @__PURE__ */ Object.create(null), null, () => []);
+    this.fiber = new Fiber(self, {}, /* @__PURE__ */ Object.create(null), null);
     this.reflect = new ReflectService(self);
     this.registry = new RegistryService(self);
     this.events = new EventsService(self);
     this.logger = new LoggerService(self);
-    this.fiber._disposables.clear();
+    this.reflect.namespace("std");
+    this.fiber["_disposables"].drain();
     return self;
   }
   [/* @__PURE__ */ Symbol.for("nodejs.util.inspect.custom")]() {
     return `Context <${this.fiber.name}>`;
   }
+  /**
+   * Create a child context inheriting from this context with own properties of
+   * `meta` shadowing inherited ones, without mutating the parent.
+   */
   extend(meta = {}) {
     const shadow = Reflect.getOwnPropertyDescriptor(this, symbols.shadow)?.value;
     const self = Object.create(getTraceable(this, this));
@@ -2425,6 +3176,12 @@ var Context = class _Context {
     if (!shadow) return self;
     return Object.assign(Object.create(self), { [symbols.shadow]: shadow });
   }
+  /**
+   * Create a child context with an isolated realm for service `name`.
+   *
+   * - Reads, writes and provisions of `name` beneath the returned context resolve against `label` (a fresh unique symbol when omitted).
+   * - Passing the same `label` to separate `isolate()` calls joins their realms.
+   */
   isolate(name, label) {
     const shadow = Object.create(this[symbols.isolate]);
     shadow[name] = label ?? Symbol(name);
