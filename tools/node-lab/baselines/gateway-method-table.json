@@ -157,6 +157,24 @@
       "applies_to": []
     },
     {
+      "name": "exam.consent.approve",
+      "capability": "exam.run",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "exam.consent.request",
+      "capability": "exam.run",
+      "streaming": false,
+      "sets": [
+        "workbench"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "exam.probe",
       "capability": "exam.run",
       "streaming": false,
@@ -589,6 +607,6 @@
       "applies_to": []
     }
   ],
-  "rows_sha256": "38979def84ede5f14177468d104a4680a746280f2bc05842d1cc589c176aee75",
-  "schema_sha256": "7a2bb02962958a1981ccd05bb76e30d40720b8d68e4509a8836731c363d9ef01"
+  "rows_sha256": "6591d212d3aa7f55d3200ece3d4ca01715e1801c2c369f0e5a735682cbf35ce8",
+  "schema_sha256": "96619a0b2039b300936cce598a2748364cbc365afef610bca3197622898dd93a"
 }

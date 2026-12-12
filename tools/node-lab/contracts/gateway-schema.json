@@ -409,6 +409,8 @@
             "clm.substitute",
             "evidence.sign_receipt",
             "exam.cancel",
+            "exam.consent.approve",
+            "exam.consent.request",
             "exam.probe",
             "exam.run",
             "exam.witnesses",
@@ -1444,6 +1446,38 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "exam.consent.approve"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.consent.approve/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "exam.consent.request"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/exam.consent.request/params"
+              }
+            }
+          }
         }
       ]
     },
@@ -1571,7 +1605,8 @@
                     "PreviewStale",
                     "VaultIntegrityError",
                     "TurnShapeUndeclared",
-                    "SlotDigestMismatch"
+                    "SlotDigestMismatch",
+                    "PolicyDisabledByOperator"
                   ]
                 }
               },
@@ -1868,11 +1903,17 @@
             "card.seed_bundled",
             "cas.get",
             "cas.put",
+            "clm.augment",
+            "clm.merge",
+            "clm.split",
+            "clm.substitute",
             "collection.query",
             "continuation.resume",
             "cpn.subscribe",
             "evidence.sign_receipt",
             "exam.cancel",
+            "exam.consent.approve",
+            "exam.consent.request",
             "exam.probe",
             "exam.run",
             "exam.witnesses",
@@ -1911,6 +1952,9 @@
             "session.open",
             "stream.cancel",
             "stream.subscribe",
+            "turn.fire",
+            "turn.list",
+            "turn.shapes",
             "vault.evict",
             "vault.evict_preview",
             "vault.get",
@@ -1919,14 +1963,7 @@
             "vault.set_budget",
             "vault.set_root",
             "vault.status",
-            "vault.unpin",
-            "clm.augment",
-            "clm.merge",
-            "clm.split",
-            "clm.substitute",
-            "turn.fire",
-            "turn.list",
-            "turn.shapes"
+            "vault.unpin"
           ]
         },
         "params": {}
@@ -1944,6 +1981,8 @@
               "card.seed_bundled",
               "evidence.sign_receipt",
               "exam.cancel",
+              "exam.consent.approve",
+              "exam.consent.request",
               "exam.probe",
               "exam.run",
               "exam.witnesses",
@@ -2220,6 +2259,24 @@
         "sets": [
           "workbench",
           "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "exam.consent.approve",
+        "capability": "exam.run",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "exam.consent.request",
+        "capability": "exam.run",
+        "streaming": false,
+        "sets": [
+          "workbench"
         ],
         "applies_to": []
       },
@@ -3240,6 +3297,26 @@
                   "tolerance"
                 ]
               }
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "consent_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "binary_policy": {
+              "type": "string",
+              "enum": [
+                "enabled",
+                "disabled"
+              ]
             }
           },
           "additionalProperties": false,
@@ -5582,6 +5659,171 @@
           ],
           "additionalProperties": false
         }
+      },
+      "exam.consent.request": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ref",
+            "args",
+            "cwd",
+            "digest"
+          ],
+          "properties": {
+            "ref": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "id",
+            "digest",
+            "args",
+            "cwd",
+            "approved",
+            "consumed"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "operator": {
+              "type": "string"
+            },
+            "session_id": {
+              "type": "string"
+            },
+            "module_epoch": {
+              "type": "integer"
+            },
+            "created_at_ms": {
+              "type": "integer"
+            },
+            "expires_at_ms": {
+              "type": "integer"
+            },
+            "target_ref": {},
+            "path": {
+              "type": "string"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string"
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "consumed": {
+              "type": "boolean"
+            },
+            "revoked": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "exam.consent.approve": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "id",
+            "approved",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "operator": {
+              "type": "string"
+            },
+            "session_id": {
+              "type": "string"
+            },
+            "module_epoch": {
+              "type": "integer"
+            },
+            "created_at_ms": {
+              "type": "integer"
+            },
+            "expires_at_ms": {
+              "type": "integer"
+            },
+            "target_ref": {},
+            "path": {
+              "type": "string"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cwd": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string"
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "consumed": {
+              "type": "boolean"
+            },
+            "revoked": {
+              "type": "boolean"
+            }
+          }
+        }
       }
     },
     "error_kinds": [
@@ -5601,7 +5843,8 @@
       "PreviewStale",
       "VaultIntegrityError",
       "TurnShapeUndeclared",
-      "SlotDigestMismatch"
+      "SlotDigestMismatch",
+      "PolicyDisabledByOperator"
     ],
     "applicability_tags": [
       "any",
