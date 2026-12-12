@@ -19,7 +19,7 @@ export class StdioNode {
   #stderr = '';
   #exit;
 
-  constructor(bin, profile, role = 'console', vaultRoot) {
+  constructor(bin, profile, role = 'console', vaultRoot, extraArgs = []) {
     this.role = role;
     this.child = spawn(
       bin,
@@ -33,6 +33,7 @@ export class StdioNode {
         '--keystore',
         'file',
         ...(vaultRoot ? ['--vault-root', vaultRoot] : []),
+        ...extraArgs,
       ],
       {
         stdio: ['pipe', 'pipe', 'pipe'],
@@ -125,6 +126,10 @@ export class StdioNode {
   call(method, params) {
     return this.start(method, params).reply;
   }
+  get stderr() {
+    return this.#stderr;
+  }
+
   open() {
     return this.call('session.open', { window: this.role });
   }
@@ -142,8 +147,8 @@ export class StdioNode {
   }
 }
 
-export async function withNode(bin, profile, role, operation, vaultRoot) {
-  const node = new StdioNode(bin, profile, role, vaultRoot);
+export async function withNode(bin, profile, role, operation, vaultRoot, extraArgs = []) {
+  const node = new StdioNode(bin, profile, role, vaultRoot, extraArgs);
   try {
     return await operation(node);
   } finally {

@@ -430,6 +430,14 @@
             "identity.revoke",
             "identity.rotate_node",
             "identity.verify_recovery",
+            "llm.chat",
+            "llm.consent.grant",
+            "llm.consent.revoke",
+            "llm.models",
+            "llm.providers.discover_local",
+            "llm.providers.list",
+            "llm.providers.upsert",
+            "llm.secret.set",
             "module.list",
             "module.mount",
             "module.replace",
@@ -1631,6 +1639,134 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.chat"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.chat/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.consent.grant"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.consent.grant/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.consent.revoke"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.consent.revoke/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.models"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.models/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.providers.discover_local"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.providers.discover_local/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.providers.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.providers.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.providers.upsert"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.providers.upsert/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "llm.secret.set"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/llm.secret.set/params"
+              }
+            }
+          }
         }
       ]
     },
@@ -1759,7 +1895,8 @@
                     "VaultIntegrityError",
                     "TurnShapeUndeclared",
                     "SlotDigestMismatch",
-                    "PolicyDisabledByOperator"
+                    "PolicyDisabledByOperator",
+                    "ProvenanceExcluded"
                   ]
                 }
               },
@@ -1828,7 +1965,8 @@
                         "VaultRootUnavailable",
                         "ScopeEscapeDenied",
                         "PreviewStale",
-                        "VaultIntegrityError"
+                        "VaultIntegrityError",
+                        "ProvenanceExcluded"
                       ]
                     }
                   }
@@ -2087,6 +2225,14 @@
             "identity.revoke",
             "identity.rotate_node",
             "identity.verify_recovery",
+            "llm.chat",
+            "llm.consent.grant",
+            "llm.consent.revoke",
+            "llm.models",
+            "llm.providers.discover_local",
+            "llm.providers.list",
+            "llm.providers.upsert",
+            "llm.secret.set",
             "membrane.action",
             "module.list",
             "module.mount",
@@ -2164,6 +2310,14 @@
               "identity.revoke",
               "identity.rotate_node",
               "identity.verify_recovery",
+              "llm.chat",
+              "llm.consent.grant",
+              "llm.consent.revoke",
+              "llm.models",
+              "llm.providers.discover_local",
+              "llm.providers.list",
+              "llm.providers.upsert",
+              "llm.secret.set",
               "module.list",
               "module.mount",
               "module.replace",
@@ -2624,6 +2778,80 @@
       {
         "name": "identity.verify_recovery",
         "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.chat",
+        "capability": "llm.use",
+        "streaming": true,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.consent.grant",
+        "capability": "llm.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.consent.revoke",
+        "capability": "llm.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.models",
+        "capability": "llm.use",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.providers.discover_local",
+        "capability": "llm.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.providers.list",
+        "capability": "llm.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.providers.upsert",
+        "capability": "llm.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "llm.secret.set",
+        "capability": "llm.manage",
         "streaming": false,
         "sets": [
           "console"
@@ -6301,6 +6529,177 @@
         "result": {
           "type": "object"
         }
+      },
+      "llm.providers.list": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.providers.discover_local": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.providers.upsert": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "class",
+            "base_url",
+            "model"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "class": {
+              "type": "string",
+              "enum": [
+                "local",
+                "provisioned"
+              ]
+            },
+            "base_url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chat_completions_url": {
+              "type": "string"
+            },
+            "model": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secret_ref": {
+              "type": "string"
+            },
+            "no_training": {
+              "type": "boolean"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.secret.set": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "secret_ref",
+            "secret"
+          ],
+          "properties": {
+            "secret_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secret": {
+              "type": "string"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.consent.grant": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "probe": {
+              "type": "boolean"
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.consent.revoke": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.models": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object"
+        }
+      },
+      "llm.chat": {
+        "params": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string"
+            },
+            "providers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "model": {
+              "type": "string"
+            },
+            "messages": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "message_ref": {
+              "type": "string"
+            },
+            "context_hashes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "object"
+        }
       }
     },
     "error_kinds": [
@@ -6321,7 +6720,8 @@
       "VaultIntegrityError",
       "TurnShapeUndeclared",
       "SlotDigestMismatch",
-      "PolicyDisabledByOperator"
+      "PolicyDisabledByOperator",
+      "ProvenanceExcluded"
     ],
     "applicability_tags": [
       "any",

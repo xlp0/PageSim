@@ -4,7 +4,7 @@ import { startWdioSession, createTauriCapabilities, cleanupWdioSession } from '@
 import { appEnvironment } from '../lib/environment.mjs';
 import { startCensus } from '../lib/socket-census.mjs';
 
-export async function launch(binary, profile, output, pickPath, extraEnv = {}) {
+export async function launch(binary, profile, output, pickPath, extraEnv = {}, args = []) {
   const driverProvider = process.platform === 'darwin' ? 'embedded' : 'external';
   const capabilities = createTauriCapabilities(binary, {
     driverProvider,
@@ -12,6 +12,9 @@ export async function launch(binary, profile, output, pickPath, extraEnv = {}) {
     startTimeout: 90000,
     autoInstallTauriDriver: false,
   });
+  if (args.length > 0 && capabilities['tauri:options']) {
+    capabilities['tauri:options'].args = args;
+  }
   const logDir = join(output, 'webdriver');
   await mkdir(logDir, { recursive: true });
   const env = {
@@ -35,8 +38,8 @@ export async function launch(binary, profile, output, pickPath, extraEnv = {}) {
   return { browser, close: () => cleanupWdioSession(browser) };
 }
 
-export async function withApp({ binary, profile, output, pickPath, extraEnv = {} }, fn) {
-  const app = await launch(binary, profile, output, pickPath, extraEnv);
+export async function withApp({ binary, profile, output, pickPath, extraEnv = {}, args = [] }, fn) {
+  const app = await launch(binary, profile, output, pickPath, extraEnv, args);
   const census = startCensus(binary, join(output, 'sockets.jsonl'));
   try {
     const res = await fn({ browser: app.browser, census });

@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "c040e44b33cade7d754f6fba91b99f2766742d14bece967e4d804790d35b219e",
-  "rows_sha256": "8284f495f2c05089b433e0edb03d4991ccc75fe5e700066feb1b1579599a073b",
+  "schema_sha256": "9d64c80254a43b61c1b7e16e89915c156b9664914a8178f0c2f5f93b8207ca0e",
+  "rows_sha256": "d1637dafca7a0788a5d962c25cc04c2320d5854210752587124dae24f22eb3ee",
   "rows": [
     {
       "name": "card.describe",
@@ -349,6 +349,80 @@
     {
       "name": "identity.verify_recovery",
       "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.chat",
+      "capability": "llm.use",
+      "streaming": true,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.consent.grant",
+      "capability": "llm.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.consent.revoke",
+      "capability": "llm.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.models",
+      "capability": "llm.use",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.providers.discover_local",
+      "capability": "llm.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.providers.list",
+      "capability": "llm.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.providers.upsert",
+      "capability": "llm.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "llm.secret.set",
+      "capability": "llm.manage",
       "streaming": false,
       "sets": [
         "console"
