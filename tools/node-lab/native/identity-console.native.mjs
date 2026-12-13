@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { join } from 'node:path';
+import { offline } from '../lib/offline.mjs';
 import { checkMethodTable } from '../lib/preflight.mjs';
 import { restoreOrCreate } from './first-run.native.mjs';
 import { gateway, selectWindow, withApp } from './wdio.conf.mjs';
@@ -25,10 +27,12 @@ function randomPeerKeyB58() {
   return b58Encode(der.subarray(der.length - 32));
 }
 
+const CONVERSATION_BODY = 'offline conversation before rotation';
+
 export async function run({ paths, profile, output, baseline }) {
   const { TKN_APP_BINARY: binary } = paths;
 
-  return withApp({ binary, profile, output }, async ({ browser }) => {
+  const online = await withApp({ binary, profile, output }, async ({ browser }) => {
     let tests = 0;
     await selectWindow(browser, 'console');
     checkMethodTable(await gateway(browser, 'node.methods'), baseline);
@@ -53,7 +57,7 @@ export async function run({ paths, profile, output, baseline }) {
     const conversationDoc = JSON.stringify({
       schema: 'tkn.conversation.v1',
       author: chainBefore.root.did,
-      body: 'offline conversation before rotation',
+      body: CONVERSATION_BODY,
     });
     const convHandle = 'urn:mcard:mcard:content:conv-1';
     const putRes = await gateway(browser, 'card.put', {
@@ -129,30 +133,61 @@ export async function run({ paths, profile, output, baseline }) {
     assert.deepEqual(grant.actions, ['service.pkc.asset.read']);
     tests++;
 
-    // Reopen the existing conversation card offline after rotation; hash and original author survive intact.
-    const resolved = await gateway(browser, 'handle.resolve', { handle: relocatedHandle });
-    assert.equal(resolved.hash, convHash);
+    const card = { handle: relocatedHandle, hash: convHash, author: chainBefore.root.did, rotated: chainAfter.node.did };
+    return { tests, card };
+  });
+
+  // withApp has closed the app. Restart it on the same profile with no network route and reopen the card.
+  const reopened = await offline(import.meta.url, 'reopenOffline', {
+    binary,
+    profile,
+    output: join(output, 'offline'),
+    baseline,
+    ...online.card,
+  });
+  return {
+    tests: online.tests + reopened.tests,
+    skips: 0,
+    sockets: online.sockets,
+    offline: { network: 'bwrap --unshare-net', interfaces: reopened.interfaces, sockets: reopened.sockets },
+  };
+}
+
+// Runs in the lib/offline.mjs child, whose network namespace holds only loopback.
+export async function reopenOffline({ binary, profile, output, baseline, handle, hash, author, rotated }) {
+  return withApp({ binary, profile, output }, async ({ browser }) => {
+    let tests = 0;
+    await selectWindow(browser, 'console');
+    checkMethodTable(await gateway(browser, 'node.methods'), baseline);
+    assert.equal((await gateway(browser, 'identity.first_run_status')).step, 'initialized');
+    tests++;
+
+    // Reopen the existing conversation card after the restart; hash and original author survive intact.
+    const resolved = await gateway(browser, 'handle.resolve', { handle });
+    assert.equal(resolved.hash, hash);
+    const card = await gateway(browser, 'card.get', { hash });
+    const decoded = JSON.parse(Buffer.from(card.content, 'base64').toString('utf8'));
+    assert.equal(decoded.author, author);
+    assert.equal(decoded.body, CONVERSATION_BODY);
+    tests++;
+
     const v2Doc = JSON.stringify({
       schema: 'tkn.conversation.v1',
-      author: chainAfter.node.did,
+      author: rotated,
       body: 'follow-up after rotation',
     });
     const putV2 = await gateway(browser, 'card.put', {
       content: Buffer.from(v2Doc, 'utf8').toString('base64'),
-      handle: relocatedHandle,
+      handle,
     });
-    assert.notEqual(putV2.hash, convHash);
-    const hist = await gateway(browser, 'handle.history', { handle: relocatedHandle });
+    assert.notEqual(putV2.hash, hash);
+    const hist = await gateway(browser, 'handle.history', { handle });
     assert.ok(
-      Array.isArray(hist.items) && hist.items.includes(convHash),
-      `expected ${convHash} in handle.history: ${JSON.stringify(hist)}`,
+      Array.isArray(hist.items) && hist.items.includes(hash),
+      `expected ${hash} in handle.history: ${JSON.stringify(hist)}`,
     );
-    const card = await gateway(browser, 'card.get', { hash: convHash });
-    const decoded = JSON.parse(Buffer.from(card.content, 'base64').toString('utf8'));
-    assert.equal(decoded.author, chainBefore.root.did);
-    assert.equal(decoded.body, 'offline conversation before rotation');
     tests++;
 
-    return { tests, skips: 0 };
+    return { tests };
   });
 }
