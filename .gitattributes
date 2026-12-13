@@ -1,0 +1,4 @@
+# Check text files out with LF on every platform. Windows core.autocrlf=true otherwise
+# rewrites them to CRLF, which changes byte digests and the bytes embedded in desktop builds.
+# `text=auto` leaves files already committed with CRLF unchanged.
+* text=auto eol=lf
