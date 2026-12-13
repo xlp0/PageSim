@@ -13,9 +13,12 @@ const fixture = {
   text: 'sha256:2e663818f41f0b5a95fee11b625033589a14ecc697486ae1bba6a0fe357d5424',
   sqlite: 'sha256:6641fe8a2070007a6db8ff03aee275a5948d5016680cf2079491db1228396990',
 };
-async function field(browser, selector, text) {
+// Restore and export each derive a key from the passphrase: about 3.5 s on the Windows row,
+// too close to wdio's 5 s default wait.
+const KEY_DERIVATION_WAIT = 20000;
+async function field(browser, selector, text, timeout) {
   const el = await browser.$(selector);
-  await el.waitForDisplayed();
+  await el.waitForDisplayed(timeout ? { timeout } : undefined);
   await el.setValue(text);
 }
 async function click(browser, selector) {
@@ -40,10 +43,10 @@ export async function restoreOrCreate(browser, previous, passphrase) {
     await field(browser, 'input[name=name]', 'PageSim desktop');
     await click(browser, 'button=Create identity');
   }
-  await field(browser, 'input[autocomplete=new-password]', passphrase);
+  await field(browser, 'input[autocomplete=new-password]', passphrase, KEY_DERIVATION_WAIT);
   await click(browser, 'button=Export recovery bundle');
   const exported = await browser.$('textarea[readonly]');
-  await exported.waitForDisplayed();
+  await exported.waitForDisplayed({ timeout: KEY_DERIVATION_WAIT });
   const bundle = await exported.getValue();
   await field(browser, 'textarea[name=bundle]', bundle);
   await field(browser, 'input[name=passphrase]', passphrase);
