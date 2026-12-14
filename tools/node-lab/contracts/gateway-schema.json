@@ -463,8 +463,16 @@
             "pbt.property.put",
             "pbt.run.put",
             "pbt.suite.promote",
+            "peer.import_binding",
+            "peer.list",
             "petname.list",
             "petname.set",
+            "reticulum.binding_export",
+            "reticulum.start",
+            "reticulum.status",
+            "reticulum.stop",
+            "routing.policy.apply",
+            "routing.policy.get",
             "session.close",
             "session.open",
             "stream.cancel",
@@ -1602,6 +1610,38 @@
           "if": {
             "properties": {
               "method": {
+                "const": "peer.import_binding"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/peer.import_binding/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "peer.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/peer.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "petname.list"
               }
             }
@@ -1626,6 +1666,102 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/petname.set/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "reticulum.binding_export"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/reticulum.binding_export/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "reticulum.start"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/reticulum.start/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "reticulum.status"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/reticulum.status/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "reticulum.stop"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/reticulum.stop/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "routing.policy.apply"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/routing.policy.apply/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "routing.policy.get"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/routing.policy.get/params"
               }
             }
           }
@@ -2000,7 +2136,8 @@
                     "PolicyDisabledByOperator",
                     "ProvenanceExcluded",
                     "LibrarySetUnknown",
-                    "LibrarySetDigestMismatch"
+                    "LibrarySetDigestMismatch",
+                    "PolicyFieldUnsupported"
                   ]
                 }
               },
@@ -2383,7 +2520,15 @@
             "vault.set_budget",
             "vault.set_root",
             "vault.status",
-            "vault.unpin"
+            "vault.unpin",
+            "peer.import_binding",
+            "peer.list",
+            "reticulum.binding_export",
+            "reticulum.start",
+            "reticulum.status",
+            "reticulum.stop",
+            "routing.policy.apply",
+            "routing.policy.get"
           ]
         },
         "params": {}
@@ -3212,6 +3357,24 @@
         "applies_to": []
       },
       {
+        "name": "peer.import_binding",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "peer.list",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
         "name": "petname.list",
         "capability": "identity.manage",
         "streaming": false,
@@ -3223,6 +3386,61 @@
       {
         "name": "petname.set",
         "capability": "identity.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "reticulum.binding_export",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "reticulum.start",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "reticulum.status",
+        "capability": "card.read",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "reticulum.stop",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "routing.policy.apply",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "routing.policy.get",
+        "capability": "routing.manage",
         "streaming": false,
         "sets": [
           "console"
@@ -6307,6 +6525,96 @@
           ]
         }
       },
+      "peer.import_binding": {
+        "params": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "card": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "card"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "destination_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "verify_only": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "destination_hash"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "destination_hash": {
+              "type": "string"
+            },
+            "node_did": {
+              "type": "string"
+            },
+            "sequence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rung": {
+              "type": "string",
+              "enum": [
+                "proven",
+                "held",
+                "granted"
+              ]
+            },
+            "card_sha256": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "destination_hash",
+            "node_did",
+            "sequence",
+            "rung",
+            "card_sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "peer.list": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "peers": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "peers"
+          ],
+          "additionalProperties": false
+        }
+      },
       "petname.list": {
         "params": {
           "type": "object",
@@ -6342,6 +6650,197 @@
         },
         "result": {
           "type": "object"
+        }
+      },
+      "reticulum.binding_export": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "reticulum_public_key": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{128}$"
+            },
+            "reticulum_signature": {
+              "type": "string",
+              "minLength": 1
+            },
+            "valid_until": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revoke": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "reticulum.start": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "reticulum.status": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string"
+            },
+            "presence": {
+              "type": "string"
+            },
+            "active_sequence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sealed_sequence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "interface_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "link_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "destination_hash": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "install_guide": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "presence",
+            "active_sequence",
+            "sealed_sequence",
+            "interface_count",
+            "link_count"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "reticulum.stop": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "routing.policy.apply": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "object"
+            },
+            "expected_sequence": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "body",
+            "expected_sequence"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "sealed_sequence": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "active_sequence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "render_digest": {
+              "type": "string"
+            },
+            "started": {
+              "type": "boolean"
+            },
+            "state": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "sealed_sequence",
+            "active_sequence",
+            "render_digest",
+            "started",
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "routing.policy.get": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "object"
+            },
+            "sealed_sequence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "active_sequence": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "render_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "signature": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "body",
+            "sealed_sequence",
+            "active_sequence",
+            "render_digest",
+            "signature"
+          ],
+          "additionalProperties": false
         }
       },
       "session.close": {
@@ -7118,7 +7617,8 @@
       "PolicyDisabledByOperator",
       "ProvenanceExcluded",
       "LibrarySetUnknown",
-      "LibrarySetDigestMismatch"
+      "LibrarySetDigestMismatch",
+      "PolicyFieldUnsupported"
     ],
     "applicability_tags": [
       "any",

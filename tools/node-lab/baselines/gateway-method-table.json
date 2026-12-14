@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "9a52a1637df32cca7d4956ce1fe5c31b6a00f4ab167cc1fda9a3ff12512deaf7",
-  "rows_sha256": "97e89ada95d7afa506253b017eb0bf5c7f3db34f2ce60eb654ee6443867ece6f",
+  "schema_sha256": "209804f4aa269614cd71b5d6c8d12814f6474e282ccb3dcff73c1e0b22b606b0",
+  "rows_sha256": "777f7b05c141209ac427a3b7638fa018585963562d37d3db0a9d6ef3854b03b7",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -671,6 +671,24 @@
       "applies_to": []
     },
     {
+      "name": "peer.import_binding",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "peer.list",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "petname.list",
       "capability": "identity.manage",
       "streaming": false,
@@ -682,6 +700,61 @@
     {
       "name": "petname.set",
       "capability": "identity.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "reticulum.binding_export",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "reticulum.start",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "reticulum.status",
+      "capability": "card.read",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "reticulum.stop",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "routing.policy.apply",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "routing.policy.get",
+      "capability": "routing.manage",
       "streaming": false,
       "sets": [
         "console"

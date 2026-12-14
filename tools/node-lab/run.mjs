@@ -75,7 +75,9 @@ try {
     const url = new URL(
       name.startsWith('native-')
         ? 'native/' + name.slice(7) + '.native.mjs'
-        : 'suites/' + name + '.props.mjs',
+        : name.startsWith('mesh-')
+          ? 'suites/' + name.slice(5) + '.mesh.mjs'
+          : 'suites/' + name + '.props.mjs',
       root,
     ).href;
     const { meta } = await import(url);
