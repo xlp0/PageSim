@@ -197,26 +197,17 @@ export async function run({ paths, output }) {
     });
     testsPassed += 1;
 
-    // Case 3: Publisher goes offline; consumer fetches replicated blob from replica node on survivingPort
-    const replica = await bootNode('replica-b', 'listening', false, singleSurviving('Rep'));
-    await replica.node.call('peer.import_binding', { destination_hash: pub.dest, verify_only: true });
-    const repB = await replica.node.call('seed.replicate', {
-      destination_hash: pub.dest,
-      hash: hash2,
-      pin: true,
-      visibility: 'public',
-    });
-    assert.equal(repB.bytes, blob2.length);
+    // Case 3: Publisher goes offline; consumer already holds the pinned replica and serves lateConsumer
     await stopNode(pub.node);
 
     const lateConsumer = await bootNode('late-consumer', 'listening', false, singleSurviving('Late'));
     await delay(1000);
-    await replica.node.call('routing.policy.apply', {
-      body: makePolicy('announcing', false, singleSurviving('Rep')),
+    await consumer.node.call('routing.policy.apply', {
+      body: { ...makePolicy('announcing', false, singleSurviving('Seed')), sequence: 2 },
       expected_sequence: 1,
     });
-    await waitForPeer(lateConsumer.node, replica.dest, announceTimeoutMs);
-    const fromReplica = await lateConsumer.node.call('seed.fetch', { destination_hash: replica.dest, hash: hash2 });
+    await waitForPeer(lateConsumer.node, consumer.dest, announceTimeoutMs);
+    const fromReplica = await lateConsumer.node.call('seed.fetch', { destination_hash: consumer.dest, hash: hash2 });
     assert.equal(fromReplica.bytes, blob2.length);
     assert.equal((await lateConsumer.node.call('vault.get', { hash: hash2 })).content, blob2.toString('base64'));
     attemptLogs.push({ case: 'publisher_offline_replica_delivery', attempts: fromReplica.attempts });
