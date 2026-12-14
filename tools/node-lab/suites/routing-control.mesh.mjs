@@ -329,8 +329,8 @@ export async function run({ paths, output }) {
       interfaces: [
         { name: 'BootTCP', kind: 'TCPServerInterface', enabled: true, listen_ip: '127.0.0.1', listen_port: pBoot, network_name: 'join-net' },
         {
-          name: 'PubBackbone', kind: 'BackboneInterface', enabled: true, listen_ip: '127.0.0.1', listen_port: pBackbone,
-          network_name: 'join-net', discoverable: true, discovery_name: 'LabMiddle', reachable_on: '127.0.0.1',
+          name: 'PubBackbone', kind: 'BackboneInterface', enabled: true, listen_ip: '127.0.0.2', listen_port: pBackbone,
+          network_name: 'join-net', discoverable: true, discovery_name: 'LabMiddle', reachable_on: '127.0.0.2',
           discovery_encrypt: true, publish_ifac: true,
         },
       ],
@@ -362,8 +362,10 @@ export async function run({ paths, output }) {
 
     const joinDeadline = Date.now() + 120_000;
     let joinedSnap = null;
+    let lastSnap = null;
     while (Date.now() < joinDeadline) {
       const snap = await readSnapshot(j1, 'routing.interfaces');
+      lastSnap = snap;
       const hasDisc = (snap.discovered ?? []).some((d) => d.name === 'LabMiddle');
       const hasAuto = (snap.interfaces ?? []).some((i) => i.autoconnect_source === labNet.identityHash);
       if (hasDisc && hasAuto) {
@@ -372,7 +374,7 @@ export async function run({ paths, output }) {
       }
       await delay(1000);
     }
-    assert.ok(joinedSnap, 'joiner 1 did not auto-connect within 120s');
+    assert.ok(joinedSnap, `joiner 1 did not auto-connect within 120s: lastSnap=${JSON.stringify(lastSnap)}`);
     const badSnap = await readSnapshot(j2, 'routing.interfaces');
     assert.equal((badSnap.interfaces ?? []).some((i) => Boolean(i.autoconnect_source)), false, 'wrong-identity joiner must connect to none');
     assert.equal((await j1.call('peer.list', {})).peers.length, 0);
