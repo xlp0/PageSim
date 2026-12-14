@@ -453,6 +453,7 @@
             "mount.register",
             "mount.register_path",
             "mount.revoke",
+            "net.marking",
             "node.diagnose_stream",
             "node.methods",
             "node.status",
@@ -1462,6 +1463,22 @@
           "if": {
             "properties": {
               "method": {
+                "const": "net.marking"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/net.marking/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "node.diagnose_stream"
               }
             }
@@ -2341,7 +2358,10 @@
                     "ProvenanceExcluded",
                     "LibrarySetUnknown",
                     "LibrarySetDigestMismatch",
-                    "PolicyFieldUnsupported"
+                    "PolicyFieldUnsupported",
+                    "NoEnabledTransition",
+                    "CapacityExceeded",
+                    "UnreachableMarking"
                   ]
                 }
               },
@@ -2413,7 +2433,10 @@
                         "VaultIntegrityError",
                         "ProvenanceExcluded",
                         "LibrarySetUnknown",
-                        "LibrarySetDigestMismatch"
+                        "LibrarySetDigestMismatch",
+                        "NoEnabledTransition",
+                        "CapacityExceeded",
+                        "UnreachableMarking"
                       ]
                     }
                   }
@@ -2696,6 +2719,7 @@
             "mount.register",
             "mount.register_path",
             "mount.revoke",
+            "net.marking",
             "node.diagnose_stream",
             "node.methods",
             "node.status",
@@ -2800,6 +2824,7 @@
               "mount.register",
               "mount.register_path",
               "mount.revoke",
+              "net.marking",
               "node.diagnose_stream",
               "node.methods",
               "node.status",
@@ -3466,6 +3491,15 @@
       {
         "name": "mount.revoke",
         "capability": "vault.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "net.marking",
+        "capability": "routing.manage",
         "streaming": false,
         "sets": [
           "console"
@@ -6495,6 +6529,88 @@
           ]
         }
       },
+      "net.marking": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "plane": {
+              "type": "string",
+              "enum": [
+                "transport",
+                "service",
+                "composite"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "plane"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "plane": {
+              "type": "string"
+            },
+            "marking": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "residual": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "weighted_count": {
+              "type": "integer"
+            },
+            "reachable": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nearest": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "refusal": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "plane",
+            "marking",
+            "residual",
+            "weighted_count",
+            "reachable",
+            "reason",
+            "nearest",
+            "refusal"
+          ]
+        }
+      },
       "node.diagnose_stream": {
         "params": {
           "type": "object",
@@ -8224,7 +8340,10 @@
       "ProvenanceExcluded",
       "LibrarySetUnknown",
       "LibrarySetDigestMismatch",
-      "PolicyFieldUnsupported"
+      "PolicyFieldUnsupported",
+      "NoEnabledTransition",
+      "CapacityExceeded",
+      "UnreachableMarking"
     ],
     "applicability_tags": [
       "any",

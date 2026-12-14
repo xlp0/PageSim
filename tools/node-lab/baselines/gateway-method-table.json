@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "2ce3df346515a92d5144de0db5cb6470cbdc44fc5f922ea29676fd3c45197d96",
-  "rows_sha256": "e7c883fb96683938caf2fbf60a3a351a4a73e621bb4f9bbe0bbd90b02b2c1a5c",
+  "schema_sha256": "0286f6a4f4be9b7d285130ef1f6394b7f34b864bd511b09b10e1bc17fce78d2e",
+  "rows_sha256": "fb2eaf346111e93e555e8ad48b2ddd68e0a44e4273e8b0f72d184af7ab428c0f",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -564,6 +564,15 @@
     {
       "name": "mount.revoke",
       "capability": "vault.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "net.marking",
+      "capability": "routing.manage",
       "streaming": false,
       "sets": [
         "console"
