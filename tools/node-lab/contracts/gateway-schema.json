@@ -1998,7 +1998,9 @@
                     "TurnShapeUndeclared",
                     "SlotDigestMismatch",
                     "PolicyDisabledByOperator",
-                    "ProvenanceExcluded"
+                    "ProvenanceExcluded",
+                    "LibrarySetUnknown",
+                    "LibrarySetDigestMismatch"
                   ]
                 }
               },
@@ -2068,7 +2070,9 @@
                         "ScopeEscapeDenied",
                         "PreviewStale",
                         "VaultIntegrityError",
-                        "ProvenanceExcluded"
+                        "ProvenanceExcluded",
+                        "LibrarySetUnknown",
+                        "LibrarySetDigestMismatch"
                       ]
                     }
                   }
@@ -4547,6 +4551,69 @@
                 "enabled",
                 "disabled"
               ]
+            },
+            "library_sets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "axiom_probe": {
+              "type": "object",
+              "properties": {
+                "theorems": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "ceiling": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "theorems"
+              ],
+              "additionalProperties": false
+            },
+            "candidate_card": {
+              "type": "string",
+              "minLength": 1
+            },
+            "staged_inputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "digest": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "name",
+                  "digest"
+                ],
+                "additionalProperties": false
+              }
             }
           },
           "additionalProperties": false,
@@ -4634,6 +4701,12 @@
             "events_emitted": {
               "type": "integer",
               "minimum": 0
+            },
+            "rows": {
+              "type": [
+                "object",
+                "null"
+              ]
             }
           },
           "additionalProperties": false,
@@ -7043,7 +7116,9 @@
       "TurnShapeUndeclared",
       "SlotDigestMismatch",
       "PolicyDisabledByOperator",
-      "ProvenanceExcluded"
+      "ProvenanceExcluded",
+      "LibrarySetUnknown",
+      "LibrarySetDigestMismatch"
     ],
     "applicability_tags": [
       "any",

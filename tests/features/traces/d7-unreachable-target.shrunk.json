@@ -8,7 +8,7 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797101075290117,
+      "timestamp": 1797215811804900,
       "action": null,
       "violations": [
         {
@@ -17,7 +17,7 @@
             "Always": {
               "violation": {
                 "False": {
-                  "time": 1797101075290117,
+                  "time": 1797215811804900,
                   "condition": "() => !dragState.current.mounted \n  || dragState.current.allTabbable",
                   "snapshots": [
                     {
@@ -43,7 +43,7 @@
                         "refused": false,
                         "errorVisible": false
                       },
-                      "time": 1797101075290117
+                      "time": 1797215811804900
                     }
                   ]
                 }
@@ -54,9 +54,9 @@
                   "negated": false
                 }
               },
-              "start": 1797101075290117,
+              "start": 1797215811804900,
               "end": null,
-              "time": 1797101075290117
+              "time": 1797215811804900
             }
           }
         }

@@ -8,18 +8,18 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797101070467681,
+      "timestamp": 1797215805717500,
       "action": null,
       "violations": []
     },
     {
       "step": 1,
-      "timestamp": 1797101070495316,
+      "timestamp": 1797215805742993,
       "action": {
         "Custom": {
           "name": "previewTarget",
           "arguments": [
-            "t-beta"
+            "t-alpha"
           ]
         }
       },
@@ -30,7 +30,7 @@
             "Always": {
               "violation": {
                 "False": {
-                  "time": 1797101070495316,
+                  "time": 1797215805742993,
                   "condition": "() => !dragState.current.mounted \n  || dragState.current.badgeText.length > 0 \n  && dragState.current.renderOk",
                   "snapshots": [
                     {
@@ -44,8 +44,8 @@
                         "renderOk": false,
                         "targetCount": 3,
                         "uniqueTargetCount": 3,
-                        "alphaPreviewed": false,
-                        "betaPreviewed": true,
+                        "alphaPreviewed": true,
+                        "betaPreviewed": false,
                         "previewCount": 1,
                         "allTabbable": true,
                         "keyboardReachedCount": 0,
@@ -56,7 +56,7 @@
                         "refused": false,
                         "errorVisible": false
                       },
-                      "time": 1797101070495316
+                      "time": 1797215805742993
                     }
                   ]
                 }
@@ -67,9 +67,9 @@
                   "negated": false
                 }
               },
-              "start": 1797101070467681,
+              "start": 1797215805717500,
               "end": null,
-              "time": 1797101070495316
+              "time": 1797215805742993
             }
           }
         }

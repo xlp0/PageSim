@@ -86,6 +86,24 @@
       ],
       "declared_cases": 200,
       "created_at": "2026-12-12T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "card_algebra_wire_roundtrip",
+      "statement": "Every Lean-authored card_algebra_vectors.json row round-trips canonically across Rust, TypeScript, and Python layer-0 codecs",
+      "adapter": "python",
+      "subject_methods": [],
+      "declared_cases": 512,
+      "created_at": "2026-12-13T00:00:00Z"
+    },
+    {
+      "schema": "tkn.pbt.property.v1",
+      "law_id": "card_algebra_runtime_agreement",
+      "statement": "Rust clm_operators, TypeScript clmOperators, and Python clm_operators agree canonically on all Lean-authored vectors and differential seeds",
+      "adapter": "python",
+      "subject_methods": [],
+      "declared_cases": 512,
+      "created_at": "2026-12-13T00:00:00Z"
     }
   ],
   "generators": [
@@ -136,6 +154,49 @@
       },
       "declared_by": "node-lab",
       "generator_digest": "sha256:8b1feeac8275d804e518ff5357cd4718f3aef750ea1aad2595c88ebd05327b7c"
+    },
+    {
+      "schema": "tkn.pbt.generator.v1",
+      "name": "card_algebra_lean_vectors_v1",
+      "version": "1.0.0",
+      "engine": "lean-card-operators",
+      "engine_version": "4.36.0",
+      "domain": {
+        "operations": [
+          "split",
+          "merge",
+          "substitute",
+          "augment"
+        ],
+        "min_cases": 512,
+        "vectors_digest": "sha256:cd7fe6ac21a0a14156eb3aa8d282f9e07b76bc83b946b45e24aa721222412651"
+      },
+      "declared_by": "clm-card-algebra-emitter",
+      "generator_digest": "sha256:b2c3b97bf3ba6b0539afc03c6219db5f7f1f411d5a06a6ce94624445150c216c"
+    },
+    {
+      "schema": "tkn.pbt.generator.v1",
+      "name": "card_algebra_differential",
+      "version": "1.0.0",
+      "engine": "python-deterministic-prng",
+      "engine_version": "1.0.0",
+      "domain": {
+        "operations": [
+          "split",
+          "merge",
+          "substitute",
+          "augment"
+        ],
+        "key_grammar": "non_integer_index_ascii_identifiers",
+        "cases_per_seed": 24,
+        "seeds": [
+          2026121301,
+          2026121302,
+          2026121303
+        ]
+      },
+      "declared_by": "clm-card-algebra-agreement",
+      "generator_digest": "sha256:2f25f33dd188cd0a9743861320d9a46c491553fe44d92c90d0085361e90db117"
     }
   ],
   "cases": [
@@ -352,5 +413,5 @@
       }
     }
   ],
-  "manifest_digest": "sha256:0ccbc080e85c80a857934f4eedd7fcd03b33076aafd61fa1d8d21070db48f560"
+  "manifest_digest": "sha256:db74cb73992bd9102b17bc596ac4c1024082674ea28797d8959b49c6212cd74e"
 }
