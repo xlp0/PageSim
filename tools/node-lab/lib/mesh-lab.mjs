@@ -332,8 +332,8 @@ export async function startSidecarPeer({ sidecarBin, configDir, relayPort, seedH
   };
 }
 
-export function startLabNode({ nodeBin, profileDir, sidecarBin, role = 'console' }) {
-  return new StdioNode(nodeBin, profileDir, role, undefined, ['--rnsd', sidecarBin]);
+export function startLabNode({ nodeBin, profileDir, sidecarBin, role = 'console', vaultRoot }) {
+  return new StdioNode(nodeBin, profileDir, role, vaultRoot, ['--rnsd', sidecarBin]);
 }
 
 export function countLeftoverProcesses(rootPids) {

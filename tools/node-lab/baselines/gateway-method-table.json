@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "9a5812b42999886883d809d89a46b846babfdf4386fa89d59e0dd18dd6c20b3f",
-  "rows_sha256": "fad520ee5a9a89501366696448412f3421bd05cfdbd8098176887838dc4ee46f",
+  "schema_sha256": "2ce3df346515a92d5144de0db5cb6470cbdc44fc5f922ea29676fd3c45197d96",
+  "rows_sha256": "e7c883fb96683938caf2fbf60a3a351a4a73e621bb4f9bbe0bbd90b02b2c1a5c",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -680,6 +680,33 @@
       "applies_to": []
     },
     {
+      "name": "peer.join",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "peer.join_decide",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "peer.join_requests",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "peer.list",
       "capability": "routing.manage",
       "streaming": false,
@@ -791,6 +818,51 @@
     {
       "name": "routing.policy.preview",
       "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "seed.catalog",
+      "capability": "vault.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "seed.fetch",
+      "capability": "vault.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "seed.peers",
+      "capability": "vault.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "seed.publish",
+      "capability": "vault.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "seed.replicate",
+      "capability": "vault.manage",
       "streaming": false,
       "sets": [
         "console"

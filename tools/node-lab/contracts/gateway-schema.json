@@ -464,6 +464,9 @@
             "pbt.run.put",
             "pbt.suite.promote",
             "peer.import_binding",
+            "peer.join",
+            "peer.join_decide",
+            "peer.join_requests",
             "peer.list",
             "petname.list",
             "petname.set",
@@ -477,6 +480,11 @@
             "routing.policy.apply",
             "routing.policy.get",
             "routing.policy.preview",
+            "seed.catalog",
+            "seed.fetch",
+            "seed.peers",
+            "seed.publish",
+            "seed.replicate",
             "session.close",
             "session.open",
             "stream.cancel",
@@ -1630,6 +1638,54 @@
           "if": {
             "properties": {
               "method": {
+                "const": "peer.join"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/peer.join/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "peer.join_decide"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/peer.join_decide/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "peer.join_requests"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/peer.join_requests/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "peer.list"
               }
             }
@@ -1830,6 +1886,86 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/routing.policy.preview/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "seed.catalog"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/seed.catalog/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "seed.fetch"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/seed.fetch/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "seed.peers"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/seed.peers/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "seed.publish"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/seed.publish/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "seed.replicate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/seed.replicate/params"
               }
             }
           }
@@ -2570,9 +2706,29 @@
             "pbt.property.put",
             "pbt.run.put",
             "pbt.suite.promote",
+            "peer.import_binding",
+            "peer.join",
+            "peer.join_decide",
+            "peer.join_requests",
+            "peer.list",
             "petname.list",
             "petname.set",
             "ptr.execute",
+            "reticulum.binding_export",
+            "reticulum.start",
+            "reticulum.status",
+            "reticulum.stop",
+            "routing.interfaces",
+            "routing.path.drop",
+            "routing.paths",
+            "routing.policy.apply",
+            "routing.policy.get",
+            "routing.policy.preview",
+            "seed.catalog",
+            "seed.fetch",
+            "seed.peers",
+            "seed.publish",
+            "seed.replicate",
             "session.close",
             "session.open",
             "stream.cancel",
@@ -2588,19 +2744,7 @@
             "vault.set_budget",
             "vault.set_root",
             "vault.status",
-            "vault.unpin",
-            "peer.import_binding",
-            "peer.list",
-            "reticulum.binding_export",
-            "reticulum.start",
-            "reticulum.status",
-            "reticulum.stop",
-            "routing.interfaces",
-            "routing.path.drop",
-            "routing.paths",
-            "routing.policy.apply",
-            "routing.policy.get",
-            "routing.policy.preview"
+            "vault.unpin"
           ]
         },
         "params": {}
@@ -3438,6 +3582,33 @@
         "applies_to": []
       },
       {
+        "name": "peer.join",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "peer.join_decide",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "peer.join_requests",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
         "name": "peer.list",
         "capability": "routing.manage",
         "streaming": false,
@@ -3549,6 +3720,51 @@
       {
         "name": "routing.policy.preview",
         "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "seed.catalog",
+        "capability": "vault.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "seed.fetch",
+        "capability": "vault.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "seed.peers",
+        "capability": "vault.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "seed.publish",
+        "capability": "vault.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "seed.replicate",
+        "capability": "vault.manage",
         "streaming": false,
         "sets": [
           "console"
@@ -6701,6 +6917,67 @@
           "additionalProperties": false
         }
       },
+      "peer.join": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "destination_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          },
+          "required": [
+            "destination_hash"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "peer.join_decide": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "decision": {
+              "type": "string",
+              "enum": [
+                "approve",
+                "decline",
+                "decline_all"
+              ]
+            },
+            "request_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "grants": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "decision"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "peer.join_requests": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
       "peer.list": {
         "params": {
           "type": "object",
@@ -7056,6 +7333,115 @@
           },
           "required": [
             "body"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "seed.catalog": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "seed.fetch": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "destination_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "hash": {
+              "$ref": "#/definitions/NodeDigest"
+            },
+            "protected": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "destination_hash",
+            "hash"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "seed.peers": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "$ref": "#/definitions/NodeDigest"
+            }
+          },
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "seed.publish": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "hash": {
+              "$ref": "#/definitions/NodeDigest"
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "public",
+                "protected"
+              ]
+            }
+          },
+          "required": [
+            "hash",
+            "visibility"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
+        }
+      },
+      "seed.replicate": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "destination_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "hash": {
+              "$ref": "#/definitions/NodeDigest"
+            },
+            "visibility": {
+              "type": "string",
+              "enum": [
+                "public",
+                "protected"
+              ]
+            },
+            "pin": {
+              "type": "boolean"
+            },
+            "protected": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "destination_hash",
+            "hash"
           ],
           "additionalProperties": false
         },
