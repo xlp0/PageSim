@@ -11,10 +11,8 @@ export async function launch(binary, profile, output, pickPath, extraEnv = {}, a
     logLevel: 'error',
     startTimeout: 90000,
     autoInstallTauriDriver: false,
+    ...(args.length > 0 ? { appArgs: args } : {}),
   });
-  if (args.length > 0 && capabilities['tauri:options']) {
-    capabilities['tauri:options'].args = args;
-  }
   const logDir = join(output, 'webdriver');
   await mkdir(logDir, { recursive: true });
   const env = {
