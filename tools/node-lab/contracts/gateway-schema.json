@@ -471,8 +471,12 @@
             "reticulum.start",
             "reticulum.status",
             "reticulum.stop",
+            "routing.interfaces",
+            "routing.path.drop",
+            "routing.paths",
             "routing.policy.apply",
             "routing.policy.get",
+            "routing.policy.preview",
             "session.close",
             "session.open",
             "stream.cancel",
@@ -1738,6 +1742,54 @@
           "if": {
             "properties": {
               "method": {
+                "const": "routing.interfaces"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/routing.interfaces/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "routing.path.drop"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/routing.path.drop/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "routing.paths"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/routing.paths/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "routing.policy.apply"
               }
             }
@@ -1762,6 +1814,22 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/routing.policy.get/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "routing.policy.preview"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/routing.policy.preview/params"
               }
             }
           }
@@ -2527,8 +2595,12 @@
             "reticulum.start",
             "reticulum.status",
             "reticulum.stop",
+            "routing.interfaces",
+            "routing.path.drop",
+            "routing.paths",
             "routing.policy.apply",
-            "routing.policy.get"
+            "routing.policy.get",
+            "routing.policy.preview"
           ]
         },
         "params": {}
@@ -3430,6 +3502,33 @@
         "applies_to": []
       },
       {
+        "name": "routing.interfaces",
+        "capability": "routing.manage",
+        "streaming": true,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "routing.path.drop",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "routing.paths",
+        "capability": "routing.manage",
+        "streaming": true,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
         "name": "routing.policy.apply",
         "capability": "routing.manage",
         "streaming": false,
@@ -3440,6 +3539,15 @@
       },
       {
         "name": "routing.policy.get",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "routing.policy.preview",
         "capability": "routing.manage",
         "streaming": false,
         "sets": [
@@ -6751,6 +6859,101 @@
           "type": "object"
         }
       },
+      "routing.interfaces": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "watch": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "event_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "observed_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "event_count",
+            "available",
+            "observed_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "routing.path.drop": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "destination_hash": {
+              "type": "string",
+              "minLength": 2
+            }
+          },
+          "required": [
+            "destination_hash"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "dropped": {
+              "type": "boolean"
+            },
+            "destination_hash": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "dropped",
+            "destination_hash"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "routing.paths": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "watch": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "event_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "observed_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "event_count",
+            "available",
+            "observed_at"
+          ],
+          "additionalProperties": false
+        }
+      },
       "routing.policy.apply": {
         "params": {
           "type": "object",
@@ -6841,6 +7044,23 @@
             "signature"
           ],
           "additionalProperties": false
+        }
+      },
+      "routing.policy.preview": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "body": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object"
         }
       },
       "session.close": {

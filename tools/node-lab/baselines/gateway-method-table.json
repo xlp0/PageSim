@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "209804f4aa269614cd71b5d6c8d12814f6474e282ccb3dcff73c1e0b22b606b0",
-  "rows_sha256": "777f7b05c141209ac427a3b7638fa018585963562d37d3db0a9d6ef3854b03b7",
+  "schema_sha256": "9a5812b42999886883d809d89a46b846babfdf4386fa89d59e0dd18dd6c20b3f",
+  "rows_sha256": "fad520ee5a9a89501366696448412f3421bd05cfdbd8098176887838dc4ee46f",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -744,6 +744,33 @@
       "applies_to": []
     },
     {
+      "name": "routing.interfaces",
+      "capability": "routing.manage",
+      "streaming": true,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "routing.path.drop",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "routing.paths",
+      "capability": "routing.manage",
+      "streaming": true,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "routing.policy.apply",
       "capability": "routing.manage",
       "streaming": false,
@@ -754,6 +781,15 @@
     },
     {
       "name": "routing.policy.get",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "routing.policy.preview",
       "capability": "routing.manage",
       "streaming": false,
       "sets": [

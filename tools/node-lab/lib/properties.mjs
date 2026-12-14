@@ -11,7 +11,7 @@ export async function checkCases(meta, generate, verify) {
       await verify(sample, tests);
       tests++;
     }),
-    { seed, numRuns: meta.min_tests, endOnFailure: true },
+    { seed, numRuns: meta.min_tests, endOnFailure: false },
   );
   return { tests, seed, skips: 0 };
 }

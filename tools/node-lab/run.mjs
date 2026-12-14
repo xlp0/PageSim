@@ -15,10 +15,14 @@ async function execute(suite, settings) {
   const profile = join(dir, 'profile');
   await mkdir(profile, { mode: 0o700 });
   const log = createWriteStream(join(dir, 'suite.log'));
+  const workerEnv = settings.seed === undefined
+    ? process.env
+    : { ...process.env, FC_SEED: String(settings.seed) };
   const worker = fork(new URL('lib/suite-worker.mjs', root), [], {
     detached: process.platform !== 'win32',
     silent: true,
     windowsHide: true,
+    env: workerEnv,
   });
   worker.stdout.pipe(log, { end: false });
   worker.stderr.pipe(log, { end: false });
@@ -64,8 +68,16 @@ try {
       suite: { type: 'string', multiple: true },
       repeat: { type: 'string', default: '1' },
       out: { type: 'string' },
+      seed: { type: 'string' },
     },
   });
+  let seed;
+  if (values.seed !== undefined) {
+    seed = Number(values.seed);
+    if (!Number.isSafeInteger(seed) || seed < 0) {
+      throw new Error('invalid --seed');
+    }
+  }
   const repeat = Number(values.repeat);
   if (!values.suite?.length || !Number.isSafeInteger(repeat) || repeat < 1)
     throw new Error('supply --suite <name> and a positive repeat count');
@@ -93,7 +105,7 @@ try {
     throw new Error('schema digest differs from baseline');
   const out = resolve(values.out ?? fileURLToPath(new URL('.out/', root)));
   await mkdir(out, { recursive: true });
-  for (let i = 0; i < repeat; i++) for (const suite of suites) await execute(suite, { out, baseline, paths });
+  for (let i = 0; i < repeat; i++) for (const suite of suites) await execute(suite, { out, baseline, paths, seed });
 } catch (error) {
   console.error(error);
   process.exitCode = 1;
