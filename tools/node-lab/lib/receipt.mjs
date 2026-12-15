@@ -59,6 +59,11 @@ const books = [
   'CHANGELOG.md',
   'docs/sprints/_active/README.md',
   'docs/sprints/README.md',
+  'docs/changelog/2026-W50.md',
+  'docs/changelog/README.md',
+  'docs/decisions/DEC-27-mcard-filesystem-and-namespace-contract.md',
+  'docs/decisions/DEC-32-tkn-desktop-composition-architecture-and-trust-boundary.md',
+  'docs/theory/01_foundations/Equivalence_And_Necessary_Repetition.md',
 ];
 
 const allowedEvidenceFiles = new Set([
