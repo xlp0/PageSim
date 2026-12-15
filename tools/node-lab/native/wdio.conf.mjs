@@ -45,6 +45,9 @@ export async function launch(binary, profile, output, pickPath, extraEnv = {}, a
   // Embedded and external providers both inherit this isolated worker's process environment.
   for (const name of Object.keys(process.env)) if (name.startsWith('TKN_')) delete process.env[name];
   process.env.TKN_PROFILE_DIR = profile;
+  if (env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS) {
+    process.env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+  }
   if (pickPath) process.env.TKN_TEST_PICK_PATH = pickPath;
   for (const [k, v] of Object.entries(extraEnv)) {
     if (v !== undefined && v !== null) process.env[k] = String(v);

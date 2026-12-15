@@ -53,7 +53,7 @@ function brokerWindowsFirewall(action, ruleName, program) {
     if (existsSync(replyPath)) {
       let reply = null;
       try {
-        reply = JSON.parse(readFileSync(replyPath, 'utf8'));
+        reply = JSON.parse(readFileSync(replyPath, 'utf8').replace(/^\uFEFF/, ''));
       } catch {
         reply = null;
       }

@@ -91,7 +91,7 @@ function Invoke-FirewallBroker {
   } catch {
     $reply.error = $_ | Out-String
   }
-  $reply | ConvertTo-Json -Compress | Set-Content -Path $replyTmp -Encoding utf8
+  [System.IO.File]::WriteAllText($replyTmp, ($reply | ConvertTo-Json -Compress), [System.Text.UTF8Encoding]::new($false))
   Move-Item -Path $replyTmp -Destination $replyPath -Force
 }
 
