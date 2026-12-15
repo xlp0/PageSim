@@ -161,6 +161,9 @@ function buildPolicyBody({ host, round, networkId, includeBootstrap, acceptJoins
         listen_ip: topo.address,
         listen_port: 37500,
         network_name: `tkn26-r${round}`,
+        announce_rate_target: 1,
+        announce_rate_grace: 100,
+        announce_rate_penalty: 0,
       },
       {
         name: topo.discoveryName,
@@ -174,6 +177,9 @@ function buildPolicyBody({ host, round, networkId, includeBootstrap, acceptJoins
         reachable_on: topo.address,
         discovery_encrypt: true,
         publish_ifac: true,
+        announce_rate_target: 1,
+        announce_rate_grace: 100,
+        announce_rate_penalty: 0,
       },
     ];
     if (host === 'spark-2') {
@@ -184,6 +190,9 @@ function buildPolicyBody({ host, round, networkId, includeBootstrap, acceptJoins
         target_host: topo.peerTransport,
         target_port: 37501,
         network_name: `tkn26-r${round}`,
+        announce_rate_target: 1,
+        announce_rate_grace: 100,
+        announce_rate_penalty: 0,
       });
     }
     return { ...base, interfaces };
@@ -336,6 +345,7 @@ export async function run({ paths, output, phaseChannel }) {
       if (runtime === 'rust') {
         await rm(join(nodeProfileDir, 'reticulum', 'storage', 'discovery'), { recursive: true, force: true });
         await rm(join(nodeProfileDir, 'reticulum', 'storage', 'blackhole'), { recursive: true, force: true });
+        await rm(join(nodeProfileDir, 'reticulum', 'storage', 'announce_rate_table'), { force: true });
         await applyPolicy(bootBody);
         const started = await node.call('reticulum.start', {});
         const exp = await node.call('reticulum.binding_export', {});
@@ -364,6 +374,7 @@ export async function run({ paths, output, phaseChannel }) {
       await writeFile(tmpJoined, joinPrev.render, 'utf8');
       await rm(join(labHome, 'rounds', `${runtime}-r${round}`, 'rns', 'storage', 'discovery'), { recursive: true, force: true });
       await rm(join(labHome, 'rounds', `${runtime}-r${round}`, 'rns', 'storage', 'blackhole'), { recursive: true, force: true });
+      await rm(join(labHome, 'rounds', `${runtime}-r${round}`, 'rns', 'storage', 'announce_rate_table'), { force: true });
       const openRes = await execRoundProfileCli(paths.TKN_NODE_BIN, labHome, [
         '--open', '--runtime', runtime, '--valid-until', String(msg.valid_until_ms),
         '--host', host, '--round', String(round), '--lab-home', labHome,
