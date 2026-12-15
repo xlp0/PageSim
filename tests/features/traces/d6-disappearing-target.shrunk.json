@@ -8,13 +8,13 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797215810476318,
+      "timestamp": 1797316830752279,
       "action": null,
       "violations": []
     },
     {
       "step": 1,
-      "timestamp": 1797215810497083,
+      "timestamp": 1797316830765748,
       "action": {
         "Custom": {
           "name": "keyboardTraverse",
@@ -28,7 +28,7 @@
             "Always": {
               "violation": {
                 "False": {
-                  "time": 1797215810497083,
+                  "time": 1797316830765748,
                   "condition": "() => !dragState.current.mounted \n  || dragState.current.targetCount === 3 \n  && dragState.current.uniqueTargetCount === 3",
                   "snapshots": [
                     {
@@ -54,7 +54,7 @@
                         "refused": false,
                         "errorVisible": false
                       },
-                      "time": 1797215810497083
+                      "time": 1797316830765748
                     }
                   ]
                 }
@@ -65,9 +65,9 @@
                   "negated": false
                 }
               },
-              "start": 1797215810476318,
+              "start": 1797316830752279,
               "end": null,
-              "time": 1797215810497083
+              "time": 1797316830765748
             }
           }
         }

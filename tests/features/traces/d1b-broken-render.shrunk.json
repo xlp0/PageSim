@@ -8,19 +8,17 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797215805717500,
+      "timestamp": 1797316826492000,
       "action": null,
       "violations": []
     },
     {
       "step": 1,
-      "timestamp": 1797215805742993,
+      "timestamp": 1797316826506674,
       "action": {
         "Custom": {
-          "name": "previewTarget",
-          "arguments": [
-            "t-alpha"
-          ]
+          "name": "toggleDragHandle",
+          "arguments": []
         }
       },
       "violations": [
@@ -30,7 +28,7 @@
             "Always": {
               "violation": {
                 "False": {
-                  "time": 1797215805742993,
+                  "time": 1797316826506674,
                   "condition": "() => !dragState.current.mounted \n  || dragState.current.badgeText.length > 0 \n  && dragState.current.renderOk",
                   "snapshots": [
                     {
@@ -56,7 +54,7 @@
                         "refused": false,
                         "errorVisible": false
                       },
-                      "time": 1797215805742993
+                      "time": 1797316826506674
                     }
                   ]
                 }
@@ -67,9 +65,9 @@
                   "negated": false
                 }
               },
-              "start": 1797215805717500,
+              "start": 1797316826492000,
               "end": null,
-              "time": 1797215805742993
+              "time": 1797316826506674
             }
           }
         }
