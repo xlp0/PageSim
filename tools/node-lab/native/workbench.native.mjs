@@ -121,13 +121,13 @@ export async function run({ paths, profile, baseline, output }) {
     assert.ok(mountedRows.length > 0, 'expected mounted declared modules from module.list');
     for (const row of mountedRows) {
       const rep = await gateway(browser, 'module.replace', { module: row.module });
-      assert.equal(rep.status, 'mounted');
-      assert.ok(rep.epoch > row.epoch, `expected epoch increment for ${row.module}`);
+      assert.equal(rep.success, true, JSON.stringify(rep));
+      assert.ok(rep.new_epoch > row.epoch, `expected epoch increment for ${row.module}: ${JSON.stringify(rep)}`);
       const unl = await gateway(browser, 'module.unload', { module: row.module });
       assert.equal(unl.status, 'unmounted');
       const mnt = await gateway(browser, 'module.mount', { module: row.module });
       assert.equal(mnt.status, 'mounted');
-      moduleHrmChecked.push({ module: row.module, replaced_epoch: rep.epoch, remounted_epoch: mnt.epoch });
+      moduleHrmChecked.push({ module: row.module, replaced_epoch: rep.new_epoch, remounted_epoch: mnt.epoch });
     }
     const listedAfter = await gateway(browser, 'module.list', {});
     for (const row of mountedRows) {

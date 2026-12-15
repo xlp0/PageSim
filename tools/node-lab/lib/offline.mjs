@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync, fork } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createConnection } from 'node:net';
 import { networkInterfaces } from 'node:os';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const self = fileURLToPath(import.meta.url);
@@ -29,9 +30,51 @@ function probeRemoteBlocked() {
   });
 }
 
+function syncDelayMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function brokerWindowsFirewall(action, ruleName, program) {
+  const brokerDir = process.env.TKN_WIN_FIREWALL_BROKER_DIR;
+  if (!brokerDir) return false;
+  const reqId = randomUUID();
+  const reqPath = join(brokerDir, 'request.json');
+  const replyPath = join(brokerDir, 'reply.json');
+  const reqTmp = join(brokerDir, 'request.tmp');
+  rmSync(replyPath, { force: true });
+  writeFileSync(
+    reqTmp,
+    JSON.stringify({ id: reqId, action, ruleName, ...(program ? { program } : {}) }),
+    'utf8',
+  );
+  renameSync(reqTmp, reqPath);
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    if (existsSync(replyPath)) {
+      let reply = null;
+      try {
+        reply = JSON.parse(readFileSync(replyPath, 'utf8'));
+      } catch {
+        reply = null;
+      }
+      if (reply && reply.id === reqId) {
+        rmSync(replyPath, { force: true });
+        if (!reply.ok) {
+          throw new Error(reply.error || `Windows firewall broker ${action} failed`);
+        }
+        return true;
+      }
+    }
+    syncDelayMs(50);
+  }
+  throw new Error(`Windows firewall broker ${action} timed out for ${ruleName}`);
+}
+
 function addWindowsFirewallBlock(ruleName, binaryPath) {
+  const resolvedBin = resolve(binaryPath);
+  if (brokerWindowsFirewall('add', ruleName, resolvedBin)) return;
   const escapedRule = ruleName.replace(/'/g, "''");
-  const escapedBin = resolve(binaryPath).replace(/'/g, "''");
+  const escapedBin = resolvedBin.replace(/'/g, "''");
   const ps = [
     "$ErrorActionPreference='Stop'",
     `New-NetFirewallRule -DisplayName '${escapedRule}' -Direction Outbound -Action Block -Program '${escapedBin}' -RemoteAddress '0.0.0.0-126.255.255.255','128.0.0.0-255.255.255.255','::/128','::2-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff' | Out-Null`,
@@ -45,6 +88,9 @@ function addWindowsFirewallBlock(ruleName, binaryPath) {
 }
 
 function removeWindowsFirewallBlock(ruleName) {
+  try {
+    if (brokerWindowsFirewall('remove', ruleName)) return;
+  } catch {}
   const escapedRule = ruleName.replace(/'/g, "''");
   try {
     execFileSync(

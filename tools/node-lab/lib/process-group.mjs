@@ -8,6 +8,35 @@ function powershell(script) {
   });
 }
 
+function darwinLsofProcesses() {
+  const out = execFileSync(
+    '/usr/sbin/lsof',
+    ['-nP', '-u', String(process.getuid()), '-d', 'cwd', '-F', 'pcgR'],
+    { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
+  );
+  const rows = [];
+  let cur = null;
+  for (const line of out.split('\n')) {
+    if (!line) continue;
+    const tag = line[0];
+    const val = line.slice(1);
+    if (tag === 'p') {
+      if (cur && Number.isFinite(cur.pid)) rows.push(cur);
+      cur = { pid: Number(val), parent: 0, group: 0, executable: '' };
+    } else if (cur) {
+      if (tag === 'R') cur.parent = Number(val);
+      else if (tag === 'g') cur.group = Number(val);
+      else if (tag === 'c') {
+        cur.executable = val.replace(/\\x([0-9a-fA-F]{2})/g, (_, h) =>
+          String.fromCharCode(parseInt(h, 16)),
+        );
+      }
+    }
+  }
+  if (cur && Number.isFinite(cur.pid)) rows.push(cur);
+  return rows;
+}
+
 export function processes() {
   if (process.platform === 'win32') {
     const json = powershell(
@@ -19,13 +48,20 @@ export function processes() {
       executable: p.ExecutablePath,
     }));
   }
-  const lines = execFileSync('ps', ['-axo', 'pid=,ppid=,pgid=,comm='], { encoding: 'utf8' })
-    .trim()
-    .split('\n');
-  return lines.map((line) => {
-    const [, pid, parent, group, executable] = line.trim().match(/^(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/);
-    return { pid: +pid, parent: +parent, group: +group, executable };
-  });
+  try {
+    const lines = execFileSync('ps', ['-axo', 'pid=,ppid=,pgid=,comm='], { encoding: 'utf8' })
+      .trim()
+      .split('\n');
+    return lines.map((line) => {
+      const [, pid, parent, group, executable] = line.trim().match(/^(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/);
+      return { pid: +pid, parent: +parent, group: +group, executable };
+    });
+  } catch (err) {
+    if (process.platform === 'darwin' && err?.code === 'EPERM') {
+      return darwinLsofProcesses();
+    }
+    throw err;
+  }
 }
 
 export function members(root, rows = processes()) {

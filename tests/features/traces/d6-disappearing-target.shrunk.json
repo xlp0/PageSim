@@ -8,13 +8,13 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797317445178369,
+      "timestamp": 1797322273434027,
       "action": null,
       "violations": []
     },
     {
       "step": 1,
-      "timestamp": 1797317445194716,
+      "timestamp": 1797322273449815,
       "action": {
         "Custom": {
           "name": "toggleDragHandle",
@@ -28,7 +28,7 @@
             "Always": {
               "violation": {
                 "False": {
-                  "time": 1797317445194716,
+                  "time": 1797322273449815,
                   "condition": "() => !dragState.current.mounted \n  || dragState.current.targetCount === 3 \n  && dragState.current.uniqueTargetCount === 3",
                   "snapshots": [
                     {
@@ -54,7 +54,7 @@
                         "refused": false,
                         "errorVisible": false
                       },
-                      "time": 1797317445194716
+                      "time": 1797322273449815
                     }
                   ]
                 }
@@ -65,9 +65,9 @@
                   "negated": false
                 }
               },
-              "start": 1797317445178369,
+              "start": 1797322273434027,
               "end": null,
-              "time": 1797317445194716
+              "time": 1797322273449815
             }
           }
         }

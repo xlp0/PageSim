@@ -8,19 +8,17 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797317439675619,
+      "timestamp": 1797322268716574,
       "action": null,
       "violations": []
     },
     {
       "step": 1,
-      "timestamp": 1797317439691807,
+      "timestamp": 1797322268731803,
       "action": {
         "Custom": {
-          "name": "previewTarget",
-          "arguments": [
-            "t-beta"
-          ]
+          "name": "keyboardTraverse",
+          "arguments": []
         }
       },
       "violations": [
@@ -30,7 +28,7 @@
             "Always": {
               "violation": {
                 "False": {
-                  "time": 1797317439691807,
+                  "time": 1797322268731803,
                   "condition": "() => !dragState.current.mounted \n  || dragState.current.badgeText.length > 0 \n  && dragState.current.renderOk",
                   "snapshots": [
                     {
@@ -44,11 +42,11 @@
                         "renderOk": false,
                         "targetCount": 3,
                         "uniqueTargetCount": 3,
-                        "alphaPreviewed": false,
-                        "betaPreviewed": true,
+                        "alphaPreviewed": true,
+                        "betaPreviewed": false,
                         "previewCount": 1,
                         "allTabbable": true,
-                        "keyboardReachedCount": 0,
+                        "keyboardReachedCount": 3,
                         "cardMounted": false,
                         "cardHashValid": false,
                         "cardBytesVerified": false,
@@ -56,7 +54,7 @@
                         "refused": false,
                         "errorVisible": false
                       },
-                      "time": 1797317439691807
+                      "time": 1797322268731803
                     }
                   ]
                 }
@@ -67,9 +65,9 @@
                   "negated": false
                 }
               },
-              "start": 1797317439675619,
+              "start": 1797322268716574,
               "end": null,
-              "time": 1797317439691807
+              "time": 1797322268731803
             }
           }
         }

@@ -57,6 +57,7 @@ export async function run({ paths, profile, output, baseline }) {
 
     await restoreOrCreate(browser, undefined, randomBytes(24).toString('base64url'));
     await selectWindow(browser, 'console');
+    const initialWitnessCount = (await gateway(browser, 'exam.witnesses', { limit: 20 })).items.length;
 
     // Mount read-only fixtures directory via TKN-06 pick_folder test override.
     const token = await browser.executeAsync((done) => {
@@ -108,9 +109,13 @@ export async function run({ paths, profile, output, baseline }) {
       tests++;
     }
 
-    // Console lists all 5 sealed judgments via exam.witnesses.
+    // Console lists all 5 newly sealed judgments via exam.witnesses.
     const witnesses = await gateway(browser, 'exam.witnesses', { limit: 20 });
-    assert.equal(witnesses.items.length, 5, JSON.stringify(witnesses));
+    assert.equal(witnesses.items.length, initialWitnessCount + sealed.length, JSON.stringify(witnesses));
+    const witnessHandles = new Set(witnesses.items.map((item) => item.handle));
+    for (const s of sealed) {
+      assert.ok(witnessHandles.has(s.judgment_handle), `missing sealed witness ${s.judgment_handle}: ${JSON.stringify(witnesses)}`);
+    }
     tests++;
 
     // Workbench holding card.read reads sealed judgment cards via handle.resolve + card.get,
@@ -152,7 +157,7 @@ export async function run({ paths, profile, output, baseline }) {
     const childPid = Number(match[1]);
     assert.equal(await waitPidDead(childPid, 3000), true, 'grandchild pid survived cancel: ' + childPid);
     const afterCancel = await gateway(browser, 'exam.witnesses', { limit: 20 });
-    assert.equal(afterCancel.items.length, 5, 'cancelled run must not seal a witness row');
+    assert.equal(afterCancel.items.length, initialWitnessCount + sealed.length, 'cancelled run must not seal a witness row');
     tests++;
 
     // Unknown runtime probe fails closed.

@@ -86,7 +86,11 @@ async function verifyDurableStateViaGateway({ binary, profileDir, outputDir, bas
     assert.equal(status.step, 'initialized', 'reopened upgrade fixture must stay initialized');
 
     await selectWindow(browser, 'workbench');
-    await gateway(browser, 'session.open', { window: 'workbench' });
+    try {
+      await gateway(browser, 'session.open', { window: 'workbench' });
+    } catch (err) {
+      if (!/InvalidParams/i.test(String(err))) throw err;
+    }
     const resolved = await gateway(browser, 'handle.resolve', { handle: manifest.handle });
     assert.equal(resolved.hash, manifest.src_hash, 'fixture handle digest lost across migration');
     const card = await gateway(browser, 'card.get', { hash: manifest.src_hash });

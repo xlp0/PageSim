@@ -36,6 +36,9 @@ export async function run({ paths, profile, output, baseline }) {
 
     await restoreOrCreate(browser, undefined, randomBytes(24).toString('base64url'));
     await selectWindow(browser, 'console');
+    const initialWitnesses = await gateway(browser, 'exam.witnesses', { limit: 20 });
+    const initialWitnessCount = initialWitnesses.items.length;
+    const createdHandles = [];
 
     // Register read-only sandbox fixtures mount through test-flavour pick_folder override.
     const token = await browser.executeAsync((done) => {
@@ -70,6 +73,8 @@ export async function run({ paths, profile, output, baseline }) {
       assert.equal(val.runtime, item.runtime);
       assert.equal(val.judgment.evidence_class, 'test');
       assert.equal(val.judgment.verdict, 'accept');
+      assert.ok(val.judgment_handle, JSON.stringify(val));
+      createdHandles.push(val.judgment_handle);
       tests++;
     }
 
@@ -176,6 +181,8 @@ export async function run({ paths, profile, output, baseline }) {
     assert.equal(val.source_digest, observedDigest);
     assert.equal(val.judgment.evidence_class, 'test');
     assert.equal(val.judgment.verdict, 'accept');
+    assert.ok(val.judgment_handle, JSON.stringify(val));
+    createdHandles.push(val.judgment_handle);
     assert.match(decodeEventsText(runOk.events), /"echo":"lab-ok"/);
     tests++;
 
@@ -192,7 +199,11 @@ export async function run({ paths, profile, output, baseline }) {
     tests++;
 
     const witnesses = await gateway(browser, 'exam.witnesses', { limit: 20 });
-    assert.equal(witnesses.items.length, 3, JSON.stringify(witnesses));
+    assert.equal(witnesses.items.length, initialWitnessCount + createdHandles.length, JSON.stringify(witnesses));
+    const witnessHandles = new Set(witnesses.items.map((item) => item.handle));
+    for (const h of createdHandles) {
+      assert.ok(witnessHandles.has(h), `missing sealed witness handle ${h}: ${JSON.stringify(witnesses)}`);
+    }
     tests++;
 
     return { tests, skips: 0 };
