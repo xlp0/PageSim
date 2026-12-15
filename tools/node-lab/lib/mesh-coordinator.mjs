@@ -31,12 +31,14 @@ function sha256Hex(buf) {
 function makeNetworkIdentity() {
   const seed = randomBytes(32);
   const xPrv = createHash('sha256').update(seed).update(':x25519').digest();
+  xPrv[0] &= 248;
+  xPrv[31] = (xPrv[31] & 127) | 64;
   const edPrv = createHash('sha256').update(seed).update(':ed25519').digest();
   const prv64Hex = Buffer.concat([xPrv, edPrv]).toString('hex');
   const xPkcs8 = Buffer.concat([Buffer.from('302e020100300506032b656e04220420', 'hex'), xPrv]);
   const edPkcs8 = Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), edPrv]);
   const xPubDer = createPublicKey(createPrivateKey({ key: xPkcs8, format: 'der', type: 'pkcs8' })).export({ format: 'der', type: 'spki' });
-  const edPubDer = createPublicKey(createPrivateKey({ key: edPkcs8, format: 'der', type: 'spki' })).export({ format: 'der', type: 'spki' });
+  const edPubDer = createPublicKey(createPrivateKey({ key: edPkcs8, format: 'der', type: 'pkcs8' })).export({ format: 'der', type: 'spki' });
   const pub64 = Buffer.concat([xPubDer.subarray(xPubDer.length - 32), edPubDer.subarray(edPubDer.length - 32)]);
   return { prv64Hex, identityHash: createHash('sha256').update(pub64).digest().subarray(0, 16).toString('hex') };
 }
