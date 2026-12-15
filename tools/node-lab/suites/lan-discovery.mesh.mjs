@@ -319,6 +319,7 @@ export async function run({ paths, profile, output, baseline }) {
               version: 1,
               sequence: 1,
               presence: 'announcing',
+              announce_interval_s: 5,
               transport: false,
               ifac_secret_id: 'secret:lan-ifac',
               interfaces: [iface],
