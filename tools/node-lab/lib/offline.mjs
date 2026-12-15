@@ -35,7 +35,7 @@ function syncDelayMs(ms) {
 }
 
 function brokerWindowsFirewall(action, ruleName, program) {
-  const brokerDir = process.env.TKN_WIN_FIREWALL_BROKER_DIR;
+  const brokerDir = process.env.NODE_LAB_WIN_FIREWALL_BROKER_DIR;
   if (!brokerDir) return false;
   const reqId = randomUUID();
   const reqPath = join(brokerDir, 'request.json');

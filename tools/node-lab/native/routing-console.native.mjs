@@ -28,7 +28,7 @@ export async function run({ paths, profile, output, baseline }) {
         binary,
         profile,
         output,
-        args: ['--rnsd', sidecar],
+        args: [`--rnsd=${sidecar}`],
       },
       async ({ browser }) => {
         let tests = 0;

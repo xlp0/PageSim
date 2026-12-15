@@ -4,14 +4,37 @@ import { startWdioSession, createTauriCapabilities, cleanupWdioSession } from '@
 import { appEnvironment } from '../lib/environment.mjs';
 import { startCensus } from '../lib/socket-census.mjs';
 
+function normalizeAppArgs(args) {
+  if (process.platform !== 'win32' || !Array.isArray(args)) return args;
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    const flag = args[i];
+    const next = args[i + 1];
+    if (
+      typeof flag === 'string' &&
+      flag.startsWith('--') &&
+      !flag.includes('=') &&
+      next !== undefined &&
+      !String(next).startsWith('-')
+    ) {
+      out.push(`${flag}=${next}`);
+      i++;
+    } else {
+      out.push(flag);
+    }
+  }
+  return out;
+}
+
 export async function launch(binary, profile, output, pickPath, extraEnv = {}, args = []) {
   const driverProvider = process.platform === 'darwin' ? 'embedded' : 'external';
+  const normalizedArgs = normalizeAppArgs(args);
   const capabilities = createTauriCapabilities(binary, {
     driverProvider,
     logLevel: 'error',
     startTimeout: 90000,
     autoInstallTauriDriver: false,
-    ...(args.length > 0 ? { appArgs: args } : {}),
+    ...(normalizedArgs.length > 0 ? { appArgs: normalizedArgs } : {}),
   });
   const logDir = join(output, 'webdriver');
   await mkdir(logDir, { recursive: true });

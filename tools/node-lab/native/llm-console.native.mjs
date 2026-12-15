@@ -46,7 +46,7 @@ export async function run({ paths, profile, output, baseline }) {
         profile,
         output,
         extraEnv: { TKN_OLLAMA_URL: closedUrl },
-        args: ['--ollama-url', fake.url],
+        args: [`--ollama-url=${fake.url}`],
       },
       async ({ browser }) => {
         await selectWindow(browser, 'console');

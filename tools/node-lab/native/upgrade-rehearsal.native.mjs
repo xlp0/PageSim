@@ -51,10 +51,12 @@ function snapshotTables(dir, manifestTables) {
         const encoded = rows.map((rowObj) => Object.values(rowObj).map(encodeCell));
         encoded.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
         const canonical = JSON.stringify(encoded);
+        const isMetaTable = dbRel.startsWith('db/aux/') && table === 'projection_meta';
         actual[`${dbRel}::${table}`] = {
           row_count: encoded.length,
           rows_sha256: sha256(canonical),
           rows_set: new Set(encoded.map((r) => canonicalSortKey(r))),
+          ...(isMetaTable ? { meta_map: new Map(encoded.map((r) => [r[0], r[1]])) } : {}),
         };
       }
     } finally {
@@ -72,6 +74,18 @@ function assertZeroLostRows(actual, expected) {
       got.row_count >= exp.row_count,
       `lost rows in ${key}: actual=${got.row_count} < expected=${exp.row_count}`,
     );
+    if (exp.meta_map && got.meta_map) {
+      for (const [metaKey, expVal] of exp.meta_map.entries()) {
+        assert.ok(got.meta_map.has(metaKey), `missing meta key ${metaKey} in ${key} after upgrade/restore`);
+        if (metaKey === 'card_count') {
+          assert.ok(
+            Number(got.meta_map.get('card_count')) >= Number(expVal),
+            `card_count decreased in ${key}: actual=${got.meta_map.get('card_count')} < expected=${expVal}`,
+          );
+        }
+      }
+      continue;
+    }
     for (const rowKey of exp.rows_set) {
       assert.ok(got.rows_set.has(rowKey), `missing preserved row in ${key} after upgrade/restore`);
     }

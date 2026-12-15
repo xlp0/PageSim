@@ -95,7 +95,7 @@ export async function run({ paths, profile, output, baseline }) {
         profile,
         output,
         pickPath: appVault,
-        args: ['--rnsd', sidecar],
+        args: [`--rnsd=${sidecar}`],
       },
       async ({ browser }) => {
         let tests = 0;

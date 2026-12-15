@@ -35,7 +35,7 @@ $escapedBroker = $brokerDir.Replace("'", "''")
 
 $wrapperBody = @"
 `$ErrorActionPreference = 'Continue'
-`$env:TKN_WIN_FIREWALL_BROKER_DIR = '$escapedBroker'
+`$env:NODE_LAB_WIN_FIREWALL_BROKER_DIR = '$escapedBroker'
 Set-Location '$escapedWorkDir'
 try {
   & {
