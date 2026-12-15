@@ -293,8 +293,8 @@ export async function run({ paths, output, phaseChannel }) {
   }
 
   async function checkRnsStorageF2() {
-    const base = runtime === 'rust' ? nodeProfileDir : join(labHome, 'rounds', `${runtime}-r${round}`, 'rns', 'storage');
-    const persistent = runtime === 'rust' ? nodeProfileDir : join(labHome, 'rns', runtime, 'storage');
+    const base = runtime === 'rust' ? join(nodeProfileDir, 'reticulum', 'storage') : join(labHome, 'rounds', `${runtime}-r${round}`, 'rns', 'storage');
+    const persistent = runtime === 'rust' ? join(nodeProfileDir, 'reticulum', 'storage') : join(labHome, 'rns', runtime, 'storage');
     const stampsDir = join(base, 'stamps');
     const persistStamps = join(persistent, 'stamps');
     const hasRoundStamps = await readdir(stampsDir).then((l) => l.length > 0).catch(() => false);
@@ -417,7 +417,6 @@ export async function run({ paths, output, phaseChannel }) {
         if (runtime === 'rust') {
           const joinedBody = buildPolicyBody({ host, round, networkId: activeNetId, includeBootstrap: false, acceptJoins: false, blackholeIds: [], seq: curSeq + 1 });
           await applyPolicy(joinedBody);
-          await node.call('reticulum.start', {});
         } else {
           await program.call('restart', {});
         }
@@ -561,6 +560,11 @@ export async function run({ paths, output, phaseChannel }) {
         child.stdin.write(JSON.stringify({ id: 2, kind: 'announce_watch', app_name: 'pkc', aspects: ['node'] }) + '\n');
         await delay(30_000);
         const linked = frames.some((f) => f.kind === 'linked' || f.kind === 'announce_heard');
+        try {
+          child.stdin.write(JSON.stringify({ id: 3, kind: 'stop' }) + '\n');
+          child.stdin.end();
+        } catch {}
+        await delay(200);
         try { child.kill('SIGKILL'); } catch {}
         assert.equal(linked, false, 'wrong IFAC passphrase must get no link within 30s');
         return { phase, ok: true, refused: true, timeout_s: 30 };
@@ -571,7 +575,6 @@ export async function run({ paths, output, phaseChannel }) {
         if (runtime === 'rust') {
           const bhBody = buildPolicyBody({ host, round, networkId: activeNetId, includeBootstrap: false, acceptJoins: false, blackholeIds: [tid], seq: curSeq + 1 });
           await applyPolicy(bhBody);
-          await node.call('reticulum.start', {});
         } else {
           await program.call('blackhole_add', { identity_hash: tid });
         }

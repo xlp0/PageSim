@@ -271,6 +271,12 @@ async function main() {
       // Phase 2: network join
       const p2 = await Promise.all(hosts.map((h) => sessions[h].sendCommand({ phase: 'network_join', round })));
       const p2ByHost = Object.fromEntries(p2.map((r) => [r.host, r]));
+      const spark2Tid = (p2ByHost.mac.discovered ?? []).find((d) => d.name === 'LabSpark2')?.transport_id;
+      const msi1Tid = (p2ByHost.winbox.discovered ?? []).find((d) => d.name === 'LabMsi1')?.transport_id;
+      assert.ok(typeof spark2Tid === 'string' && spark2Tid.length > 0, `missing spark-2 transport_id in mac discovered: ${JSON.stringify(p2ByHost.mac.discovered)}`);
+      assert.ok(typeof msi1Tid === 'string' && msi1Tid.length > 0, `missing msi-1 transport_id in winbox discovered: ${JSON.stringify(p2ByHost.winbox.discovered)}`);
+      byHost['spark-2'].transport_id = spark2Tid;
+      byHost['msi-1'].transport_id = msi1Tid;
       log(`Round ${round} Phase 2 (network_join) complete`);
 
       // Phase 3: restart without bootstrap
