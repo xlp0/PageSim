@@ -8,16 +8,16 @@
   "states": [
     {
       "step": 0,
-      "timestamp": 1797316828052452,
+      "timestamp": 1797317443139835,
       "action": null,
       "violations": []
     },
     {
       "step": 1,
-      "timestamp": 1797316828068330,
+      "timestamp": 1797317443155292,
       "action": {
         "Custom": {
-          "name": "keyboardTraverse",
+          "name": "toggleDragHandle",
           "arguments": []
         }
       },
@@ -28,7 +28,7 @@
             "Always": {
               "violation": {
                 "False": {
-                  "time": 1797316828068330,
+                  "time": 1797317443155292,
                   "condition": "() => !dragState.current.dragging \n  || dragState.current.previewCount <= 1",
                   "snapshots": [
                     {
@@ -46,7 +46,7 @@
                         "betaPreviewed": true,
                         "previewCount": 2,
                         "allTabbable": true,
-                        "keyboardReachedCount": 3,
+                        "keyboardReachedCount": 0,
                         "cardMounted": false,
                         "cardHashValid": false,
                         "cardBytesVerified": false,
@@ -54,7 +54,7 @@
                         "refused": false,
                         "errorVisible": false
                       },
-                      "time": 1797316828068330
+                      "time": 1797317443155292
                     }
                   ]
                 }
@@ -65,9 +65,9 @@
                   "negated": false
                 }
               },
-              "start": 1797316828052452,
+              "start": 1797317443139835,
               "end": null,
-              "time": 1797316828068330
+              "time": 1797317443155292
             }
           }
         }
