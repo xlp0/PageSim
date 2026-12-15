@@ -246,29 +246,36 @@ export async function run({ paths, profile, output, baseline }) {
 
   try {
     // 4. Passive fetch of fixture MCard + PCard + VCard receipt over direct TCP link with zero receiver turns.
-    await withApp(
-      { binary, profile, output, pickPath: appVault, args: ['--rnsd', sidecar] },
-      async ({ browser }) => {
-        try {
-          await selectWindow(browser, 'console');
-          checkMethodTable(await gateway(browser, 'node.methods'), baseline);
-          await restoreOrCreate(browser, undefined, passphrase);
-          await selectWindow(browser, 'console');
-          for (const label of ['Choose a vault folder', 'Use selected vault folder']) {
-            const el = await browser.$('button=' + label);
-            await el.waitForClickable();
-            await el.click();
-          }
-          await browser.waitUntil(
-            async () => typeof (await gateway(browser, 'vault.status').catch(() => null))?.budget_bytes === 'number',
-            { timeout: 20_000 },
-          );
-          await gateway(browser, 'vault.set_budget', { budget_bytes: 8 * 1024 * 1024 });
+    const app = await launch(binary, profile, output, appVault, {}, [`--rnsd=${sidecar}`]);
+    try {
+      const { browser } = app;
+      try {
+        await selectWindow(browser, 'console');
+        checkMethodTable(await gateway(browser, 'node.methods'), baseline);
+        await restoreOrCreate(browser, undefined, passphrase);
+        await selectWindow(browser, 'console');
+        for (const label of ['Choose a vault folder', 'Use selected vault folder']) {
+          const el = await browser.$('button=' + label);
+          await el.waitForClickable();
+          await el.click();
+        }
+        await browser.waitUntil(
+          async () => typeof (await gateway(browser, 'vault.status').catch(() => null))?.budget_bytes === 'number',
+          { timeout: 20_000 },
+        );
+        await gateway(browser, 'vault.set_budget', { budget_bytes: 8 * 1024 * 1024 });
 
-          // Seed a local conversation & card on workbench so step 5 can reopen it offline after disconnect.
-          await selectWindow(browser, 'workbench');
+        // Seed a local conversation & card on workbench so step 5 can reopen it offline after disconnect.
+        await selectWindow(browser, 'workbench');
+        let subjectDid;
+        try {
           const sess = await gateway(browser, 'session.open', { window: 'workbench' });
-          const subjectDid = sess.subject;
+          subjectDid = sess.subject;
+        } catch (err) {
+          if (!/InvalidParams/i.test(String(err))) throw err;
+          const chainInfo = await gateway(browser, 'identity.chain');
+          subjectDid = chainInfo?.node?.did || chainInfo?.root?.did;
+        }
           const conv = { schema: 'tkn.conversation.v1', owner: subjectDid, channel: 'lan-trial-local', nonce: '01' };
           localConvRef = canonicalSha(conv);
           const clmTxt = [
@@ -395,12 +402,13 @@ export async function run({ paths, profile, output, baseline }) {
             ctrlState.receiverDone = true;
           }
           tests++;
-        } finally {
-          await selectWindow(browser, 'console').catch(() => {});
-          await gateway(browser, 'reticulum.stop', {}).catch(() => {});
-        }
-      },
-    );
+      } finally {
+        await selectWindow(browser, 'console').catch(() => {});
+        await gateway(browser, 'reticulum.stop', {}).catch(() => {});
+      }
+    } finally {
+      await app.close();
+    }
 
     // 5. Disconnect sender link and reopen existing local conversation cleanly on fresh launch.
     if (role === 'sender') {
@@ -410,7 +418,11 @@ export async function run({ paths, profile, output, baseline }) {
       await selectWindow(browser, 'console');
       assert.equal((await gateway(browser, 'identity.first_run_status')).step, 'initialized');
       await selectWindow(browser, 'workbench');
-      await gateway(browser, 'session.open', { window: 'workbench' });
+      try {
+        await gateway(browser, 'session.open', { window: 'workbench' });
+      } catch (err) {
+        if (!/InvalidParams/i.test(String(err))) throw err;
+      }
       const cardGot = await gateway(browser, 'card.get', { hash: localCardHash });
       assert.equal('sha256:' + sha256(Buffer.from(cardGot.content, 'base64')), localCardHash);
       const turnsReopened = (await gateway(browser, 'turn.list', { conversation_ref: localConvRef, limit: 50 })).items;

@@ -464,7 +464,9 @@ export async function run({ paths, profile, baseline, output }) {
     adversarialDispatches,
     zxGuards,
     moduleHrmChecked,
+    module_hrm_checked: moduleHrmChecked,
     offline: finalSummary.offline_transcript,
+    offline_transcript: finalSummary.offline_transcript,
   };
 }
 
