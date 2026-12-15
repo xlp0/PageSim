@@ -61,6 +61,13 @@ const books = [
   'docs/sprints/README.md',
 ];
 
+const allowedEvidenceFiles = new Set([
+  'evidence/tkn-graduation.json',
+  'evidence/tkn-25-standalone-clones.json',
+  'evidence/tkn-25-release-ready.json',
+  'wave-4-reticulum-petri-alignment-and-certification/sprint-tkn-25-device-matrix-certification-clones-and-graduation.md',
+]);
+
 function allowedPaths(candidate) {
   const moves = candidate.relocations;
   assert.ok(moves && !Array.isArray(moves) && typeof moves === 'object', 'relocations');
@@ -78,9 +85,14 @@ function allowedPaths(candidate) {
     }
   }
   if (paths.size) for (const book of books) if (moves[book] === book) paths.add(book);
+  for (const prefix of [active, completed]) {
+    for (const rel of allowedEvidenceFiles) paths.add(prefix + rel);
+  }
   for (const path of candidate.changed_paths) {
     assert.ok(typeof path === 'string' && !path.split('/').includes('..'), 'changed path');
-    const receipt = [active, completed].some((prefix) => path.startsWith(prefix + 'evidence/receipts/'));
+    const receipt = [active, completed].some(
+      (prefix) => path.startsWith(prefix + 'evidence/receipts/') && path !== prefix + 'evidence/receipts/receipt-signers.json',
+    );
     assert.ok(paths.has(path) || receipt, 'unapproved candidate change: ' + path);
   }
 }

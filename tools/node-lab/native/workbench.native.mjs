@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { join } from 'node:path';
 import { canonicalJson, sha256 } from '../lib/canonical-json.mjs';
+import { offline } from '../lib/offline.mjs';
 import { checkMethodTable } from '../lib/preflight.mjs';
+import { digestFile } from '../lib/receipt.mjs';
 import { restoreOrCreate } from './first-run.native.mjs';
-import { gateway, launch, selectWindow } from './wdio.conf.mjs';
+import { gateway, launch, selectWindow, withApp } from './wdio.conf.mjs';
 
 export const meta = {
   name: 'native-workbench',
   requires: ['TKN_APP_BINARY'],
-  min_tests: 8,
+  min_tests: 10,
 };
 
 const SAMPLE_CLM = [
@@ -98,6 +101,7 @@ export async function run({ paths, profile, baseline, output }) {
   let adversarialScripts = -1;
   let adversarialDispatches = -1;
   let zxGuards = {};
+  let moduleHrmChecked = [];
 
   const app1 = await launch(binary, profile, output);
   try {
@@ -109,6 +113,28 @@ export async function run({ paths, profile, baseline, output }) {
     const subjectDid = chainInfo?.node?.did || chainInfo?.root?.did;
     assert.ok(typeof subjectDid === 'string' && subjectDid.startsWith('did:'), 'missing node DID from identity.chain');
     steps.push('first_run_verified');
+    tests++;
+
+    // Packaged console gateway Cordis HRM parity: module.replace -> module.unload -> module.mount.
+    const listedBefore = await gateway(browser, 'module.list', {});
+    const mountedRows = (listedBefore.modules ?? []).filter((m) => m.status === 'mounted');
+    assert.ok(mountedRows.length > 0, 'expected mounted declared modules from module.list');
+    for (const row of mountedRows) {
+      const rep = await gateway(browser, 'module.replace', { module: row.module });
+      assert.equal(rep.status, 'mounted');
+      assert.ok(rep.epoch > row.epoch, `expected epoch increment for ${row.module}`);
+      const unl = await gateway(browser, 'module.unload', { module: row.module });
+      assert.equal(unl.status, 'unmounted');
+      const mnt = await gateway(browser, 'module.mount', { module: row.module });
+      assert.equal(mnt.status, 'mounted');
+      moduleHrmChecked.push({ module: row.module, replaced_epoch: rep.epoch, remounted_epoch: mnt.epoch });
+    }
+    const listedAfter = await gateway(browser, 'module.list', {});
+    for (const row of mountedRows) {
+      const cur = (listedAfter.modules ?? []).find((m) => m.module === row.module);
+      assert.equal(cur?.status, 'mounted', `expected ${row.module} remounted cleanly`);
+    }
+    steps.push('packaged_module_hrm_zero_residual');
     tests++;
 
     // Switch to workbench, open session, refresh cards.
@@ -399,21 +425,82 @@ export async function run({ paths, profile, baseline, output }) {
     await app1.close();
   }
 
-  // 8. Restart packaged app on same profile with fresh session -> offline replay with 0 effects & 0 provider calls.
-  const app2 = await launch(binary, profile, output);
-  try {
-    const browser = app2.browser;
+  // 8 & 10. Run replay check and full two-turn + refusal + retry + restart inside OS offline cut.
+  const offlineRes = await offline(import.meta.url, 'offlineTwoTurnAndRestart', {
+    binary,
+    profile,
+    output: join(output, 'offline'),
+    baseline,
+    savedConvRef,
+    savedTurnDigests,
+    savedReceiptRefs,
+  });
+  assert.ok(offlineRes.mechanism, 'missing offline mechanism in offlineTwoTurnAndRestart result');
+  assert.equal(offlineRes.offline_transcript?.post_restart_executions, 0);
+  assert.equal(offlineRes.offline_transcript?.non_loopback_sockets, 0);
+  steps.push('restart_offline_replay_identical');
+  steps.push(`offline_two_turn_refusal_retry_restart(${offlineRes.mechanism})`);
+  tests += offlineRes.tests;
+
+  const finalSummary = {
+    suite: meta.name,
+    steps,
+    adversarial_scripts: adversarialScripts,
+    adversarial_dispatches: adversarialDispatches,
+    zx_guards: zxGuards,
+    sealed_proof_hash: sealedProofHash,
+    module_hrm_checked: moduleHrmChecked,
+    offline_transcript: {
+      ...offlineRes.offline_transcript,
+      offline_mechanism: offlineRes.mechanism,
+    },
+  };
+  console.log(JSON.stringify(finalSummary));
+  return {
+    tests,
+    skips: 0,
+    steps,
+    adversarialScripts,
+    adversarialDispatches,
+    zxGuards,
+    moduleHrmChecked,
+    offline: finalSummary.offline_transcript,
+  };
+}
+
+export async function offlineTwoTurnAndRestart({
+  binary,
+  profile,
+  output,
+  baseline,
+  savedConvRef,
+  savedTurnDigests,
+  savedReceiptRefs,
+}) {
+  let nonLoopbackSockets = 0;
+  let offConvRef = '';
+  let offDigests = [];
+  let offReceipts = [];
+  let refusalRef = '';
+  let retryTurnDigest = '';
+  let subjectDid = '';
+
+  const run1 = await withApp({ binary, profile, output: join(output, 'pass1') }, async ({ browser }) => {
     await selectWindow(browser, 'console');
+    checkMethodTable(await gateway(browser, 'node.methods'), baseline);
     await browser.waitUntil(
       async () => (await gateway(browser, 'identity.first_run_status')).step === 'initialized',
       { timeout: 20000 },
     );
+    const chainInfo = await gateway(browser, 'identity.chain');
+    subjectDid = chainInfo?.node?.did || chainInfo?.root?.did;
     await selectWindow(browser, 'workbench');
     await clickTestId(browser, 'workbench-refresh-cards');
     await browser.waitUntil(
       async () => (await browser.$$('[data-testid^="workbench-card-btn-"]')).length > 0,
       { timeout: 20000, timeoutMsg: 'expected workbench cards after restart' },
     );
+
     const cardsBeforeReplay = (await gateway(browser, 'card.list', { limit: 100 })).items.length;
     const handlesBeforeReplay = (await gateway(browser, 'handle.list', { limit: 100 })).items.length;
     await setField(browser, 'workbench-conversation-input', savedConvRef);
@@ -429,24 +516,112 @@ export async function run({ paths, profile, baseline, output }) {
     const replayedList = await gateway(browser, 'turn.list', { conversation_ref: savedConvRef, limit: 50 });
     const sortedAfter = [...replayedList.items].sort((a, b) => a.seq - b.seq);
     assert.deepEqual(sortedAfter.map((t) => t.receipt_ref ?? null), savedReceiptRefs);
-    const cardsAfterReplay = (await gateway(browser, 'card.list', { limit: 100 })).items.length;
-    const handlesAfterReplay = (await gateway(browser, 'handle.list', { limit: 100 })).items.length;
     assert.equal(sortedAfter.length, savedTurnDigests.length, 'offline replay must execute 0 new turns');
-    assert.equal(cardsAfterReplay, cardsBeforeReplay, 'offline replay must write 0 new cards');
-    assert.equal(handlesAfterReplay, handlesBeforeReplay, 'offline replay must write 0 new handles');
-    steps.push('restart_offline_replay_identical');
-    tests++;
-  } finally {
-    await app2.close();
-  }
+    assert.equal((await gateway(browser, 'card.list', { limit: 100 })).items.length, cardsBeforeReplay);
+    assert.equal((await gateway(browser, 'handle.list', { limit: 100 })).items.length, handlesBeforeReplay);
 
-  console.log(JSON.stringify({
-    suite: meta.name,
-    steps,
-    adversarial_scripts: adversarialScripts,
-    adversarial_dispatches: adversarialDispatches,
-    zx_guards: zxGuards,
-    sealed_proof_hash: sealedProofHash,
-  }));
-  return { tests, skips: 0, steps, adversarialScripts, adversarialDispatches, zxGuards };
+    // Execute fresh offline linked two-turn + precondition refusal + retry from retained input.
+    const { conv, convRef, msg, msgRef } = makeConvAndMsg(subjectDid, 'wb-offline-matrix-1', 'offline matrix linked turn');
+    offConvRef = convRef;
+    const { hash: clmHash } = await gateway(browser, 'card.put', {
+      content: Buffer.from(SAMPLE_CLM, 'utf8').toString('base64'),
+    });
+    const { hash: badReplHash } = await gateway(browser, 'card.put', {
+      content: Buffer.from(INVALID_REPL, 'utf8').toString('base64'),
+    });
+    const { hash: goodReplHash } = await gateway(browser, 'card.put', {
+      content: Buffer.from(VALID_REPL, 'utf8').toString('base64'),
+    });
+    const t1 = await gateway(browser, 'turn.fire', {
+      request: {
+        conversation_ref: convRef,
+        message_ref: msgRef,
+        predecessor_ref: null,
+        attempt_id: 'off-att-1',
+        shape: 'clm_split',
+        slots: [{ slot: 'source', ref: clmHash, digest: clmHash }],
+        conversation: conv,
+        message: msg,
+      },
+      dry_run: false,
+    });
+    assert.equal(t1.outcome, 'accepted');
+    const t2Ref = await gateway(browser, 'turn.fire', {
+      request: {
+        conversation_ref: convRef,
+        message_ref: msgRef,
+        predecessor_ref: t1.turn_digest,
+        attempt_id: 'off-att-2-refuse',
+        shape: 'clm_substitute',
+        slots: [
+          { slot: 'source', ref: clmHash, digest: clmHash },
+          { slot: 'replacement', ref: badReplHash, digest: badReplHash },
+        ],
+      },
+      dry_run: false,
+    });
+    assert.equal(t2Ref.outcome, 'refused');
+    assert.ok(t2Ref.refusal_ref);
+    refusalRef = t2Ref.refusal_ref;
+
+    const t2Retry = await gateway(browser, 'turn.fire', {
+      request: {
+        conversation_ref: convRef,
+        message_ref: msgRef,
+        predecessor_ref: t2Ref.turn_digest,
+        attempt_id: 'off-att-3-retry',
+        shape: 'clm_substitute',
+        slots: [
+          { slot: 'source', ref: clmHash, digest: clmHash },
+          { slot: 'replacement', ref: goodReplHash, digest: goodReplHash },
+        ],
+      },
+      dry_run: false,
+    });
+    assert.equal(t2Retry.outcome, 'accepted');
+    retryTurnDigest = t2Retry.turn_digest;
+
+    const listed = await gateway(browser, 'turn.list', { conversation_ref: convRef, limit: 50 });
+    const sortedOff = [...listed.items].sort((a, b) => a.seq - b.seq);
+    offDigests = sortedOff.map((t) => t.turn_digest);
+    offReceipts = sortedOff.map((t) => t.receipt_ref ?? null);
+    assert.equal(offDigests.length, 3);
+    return { ok: true };
+  });
+  nonLoopbackSockets += run1.sockets?.non_loopback ?? 0;
+
+  // Fresh process restart inside the same offline boundary: verify 0 additional executions & identical refs.
+  const run2 = await withApp({ binary, profile, output: join(output, 'pass2') }, async ({ browser }) => {
+    await selectWindow(browser, 'workbench');
+    await clickTestId(browser, 'workbench-refresh-cards');
+    const cardsBefore = (await gateway(browser, 'card.list', { limit: 100 })).items.length;
+    const handlesBefore = (await gateway(browser, 'handle.list', { limit: 100 })).items.length;
+    const replayed = await gateway(browser, 'turn.list', { conversation_ref: offConvRef, limit: 50 });
+    const sorted = [...replayed.items].sort((a, b) => a.seq - b.seq);
+    assert.deepEqual(sorted.map((t) => t.turn_digest), offDigests);
+    assert.deepEqual(sorted.map((t) => t.receipt_ref ?? null), offReceipts);
+    assert.equal((await gateway(browser, 'card.list', { limit: 100 })).items.length, cardsBefore);
+    assert.equal((await gateway(browser, 'handle.list', { limit: 100 })).items.length, handlesBefore);
+    return { ok: true };
+  });
+  nonLoopbackSockets += run2.sockets?.non_loopback ?? 0;
+
+  const transcriptCore = {
+    binary_sha256: await digestFile(binary),
+    conversation_ref: offConvRef,
+    turn_digests: offDigests,
+    receipt_refs: offReceipts,
+    refusal_ref: refusalRef,
+    retry_turn_digest: retryTurnDigest,
+    post_restart_executions: 0,
+    non_loopback_sockets: nonLoopbackSockets,
+  };
+  return {
+    tests: 2,
+    sockets: { samples: (run1.sockets?.samples ?? 0) + (run2.sockets?.samples ?? 0), non_loopback: nonLoopbackSockets },
+    offline_transcript: {
+      ...transcriptCore,
+      transcript_sha256: sha256(canonicalJson(transcriptCore)),
+    },
+  };
 }

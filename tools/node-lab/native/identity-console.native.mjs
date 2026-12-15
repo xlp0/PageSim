@@ -149,7 +149,11 @@ export async function run({ paths, profile, output, baseline }) {
     tests: online.tests + reopened.tests,
     skips: 0,
     sockets: online.sockets,
-    offline: { network: 'bwrap --unshare-net', interfaces: reopened.interfaces, sockets: reopened.sockets },
+    offline: {
+      network: reopened.mechanism ?? 'bwrap --unshare-net',
+      interfaces: reopened.interfaces,
+      sockets: reopened.sockets,
+    },
   };
 }
 

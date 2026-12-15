@@ -64,6 +64,34 @@ function selfTest() {
     () => verifyReceipt(receipt, digest, allow, { ...candidate, changed_paths: ['src/app.rs'] }),
     /unapproved/,
   );
+  verifyReceipt(receipt, digest, allow, {
+    ...candidate,
+    changed_paths: [
+      'docs/sprints/_active/tkn/evidence/tkn-graduation.json',
+      'docs/sprints/_active/tkn/evidence/tkn-25-standalone-clones.json',
+      'docs/sprints/_active/tkn/evidence/tkn-25-release-ready.json',
+      'docs/sprints/_active/tkn/wave-4-reticulum-petri-alignment-and-certification/sprint-tkn-25-device-matrix-certification-clones-and-graduation.md',
+      'docs/sprints/programs/tkn/evidence/tkn-graduation.json',
+      'docs/sprints/programs/tkn/evidence/receipts/desktop-macos-arm64.json',
+      'docs/sprints/_active/tkn/evidence/receipts/logs/tkn-25/run.log',
+    ],
+  });
+  assert.throws(
+    () =>
+      verifyReceipt(receipt, digest, allow, {
+        ...candidate,
+        changed_paths: ['docs/sprints/_active/tkn/evidence/tkn-25-other.json'],
+      }),
+    /unapproved/,
+  );
+  assert.throws(
+    () =>
+      verifyReceipt(receipt, digest, allow, {
+        ...candidate,
+        changed_paths: ['docs/sprints/_active/tkn/evidence/receipts/receipt-signers.json'],
+      }),
+    /unapproved/,
+  );
   assert.throws(() => verifyReceipt(receipt, digest, allow, { ...candidate, ancestor: false }), /ancestor/);
   console.log('Receipt verification passed its positive control and seven refusal controls.');
 }
