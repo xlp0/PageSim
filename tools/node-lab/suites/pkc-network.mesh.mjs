@@ -142,6 +142,7 @@ function buildPolicyBody({ host, round, networkId, includeBootstrap, acceptJoins
     version: 1,
     sequence: seq,
     presence: 'announcing',
+    announce_interval_s: 15,
     transport: topo.role === 'transport',
     accept_join_requests: Boolean(acceptJoins),
     ifac_secret_id: 'secret:tkn26-ifac',
@@ -361,6 +362,8 @@ export async function run({ paths, output, phaseChannel }) {
       const tmpJoined = join(output, 'joined.render');
       await writeFile(tmpBoot, bootPrev.render, 'utf8');
       await writeFile(tmpJoined, joinPrev.render, 'utf8');
+      await rm(join(labHome, 'rounds', `${runtime}-r${round}`, 'rns', 'storage', 'discovery'), { recursive: true, force: true });
+      await rm(join(labHome, 'rounds', `${runtime}-r${round}`, 'rns', 'storage', 'blackhole'), { recursive: true, force: true });
       const openRes = await execRoundProfileCli(paths.TKN_NODE_BIN, labHome, [
         '--open', '--runtime', runtime, '--valid-until', String(msg.valid_until_ms),
         '--host', host, '--round', String(round), '--lab-home', labHome,
@@ -457,6 +460,12 @@ export async function run({ paths, output, phaseChannel }) {
 
     if (phase === 'drive') {
       const cmd = msg.cmd;
+      if (cmd === 'reannounce') {
+        if (runtime !== 'rust' && myCard) {
+          await program.call('card', { card: myCard });
+        }
+        return { phase, ok: true };
+      }
       if (cmd === 'pair_prove') {
         if (runtime === 'rust') {
           await waitForRustPeer(node, msg.peer_dest, 90_000);

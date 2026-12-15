@@ -285,6 +285,7 @@ async function main() {
       const p3 = await Promise.all(hosts.map((h) => sessions[h].sendCommand({ phase: 'restart_without_bootstrap', round })));
       const p3ByHost = Object.fromEntries(p3.map((r) => [r.host, r]));
       log(`Round ${round} Phase 3 (restart_without_bootstrap) complete`);
+      await Promise.all(hosts.map((h) => sessions[h].sendCommand({ phase: 'drive', cmd: 'reannounce' })));
 
       // Phase 4: drive (12 ordered pairs + IFAC negative control + joiner blackhole)
       const pairsOut = [];
