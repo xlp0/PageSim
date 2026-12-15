@@ -260,14 +260,15 @@ export async function run({ paths, output, phaseChannel }) {
   let activeNetSecret = null;
 
   const status = await node.call('identity.first_run_status', {});
-  if (!status.initialized) {
+  if (status.step !== 'initialized') {
     const cr = await createVerified(node, host);
     nodeDid = cr.did;
+    await node.open();
   } else {
+    await node.open();
     const st = await node.call('node.status', {});
     nodeDid = st.node_did ?? st.did ?? null;
   }
-  await node.open();
   await node.call('vault.set_budget', { budget_bytes: 32 * 1024 * 1024 });
   if (runtime === 'rust') {
     await node.call('vault.put', { hash: pubRef, content: pubRootBytes.toString('base64') });
