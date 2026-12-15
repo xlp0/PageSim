@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { cp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { cp, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -123,6 +124,10 @@ export async function run({ paths, output, baseline }) {
   // 1. Stage verified pre-upgrade backup and confirm every table row digest matches manifest.json.
   const backupDir = join(output, 'backup');
   await cp(FIXTURE_DIR, backupDir, { recursive: true });
+  const stagedAux = join(backupDir, 'db', '_aux');
+  if (existsSync(stagedAux)) {
+    await rename(stagedAux, join(backupDir, 'db', 'aux'));
+  }
   const backupSnap = snapshotTables(backupDir, manifest.tables);
   for (const [key, exp] of Object.entries(manifest.tables)) {
     assert.equal(backupSnap[key].row_count, exp.row_count, `backup row_count mismatch for ${key}`);
