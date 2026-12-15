@@ -229,6 +229,22 @@ async function readRoutingPaths(node) {
   return snap ?? {};
 }
 
+async function retryTransient(fn, attempts = 2) {
+  let lastErr;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      const msg = String(err?.message ?? err);
+      const transient = /\b(timeout|link_down|no_path)\b/i.test(msg);
+      if (!transient || i + 1 >= attempts) throw err;
+      await delay(1000);
+    }
+  }
+  throw lastErr;
+}
+
 async function waitForRustPeer(node, destHash, timeoutMs = 90_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
@@ -480,12 +496,12 @@ export async function run({ paths, output, phaseChannel }) {
       if (cmd === 'pair_prove') {
         if (runtime === 'rust') {
           await waitForRustPeer(node, msg.peer_dest, 90_000);
-          const proved = await node.call('peer.import_binding', { destination_hash: msg.peer_dest, verify_only: true });
+          const proved = await retryTransient(() => node.call('peer.import_binding', { destination_hash: msg.peer_dest, verify_only: true }));
           assert.equal(proved.rung, 'proven');
           const snap = await observeState();
           return { phase, ok: true, rung: proved.rung, interfaces: snap.interfaces ?? [] };
         }
-        const res = await program.call('step', { name: 'prove', peer: msg.peer_dest });
+        const res = await retryTransient(() => program.call('step', { name: 'prove', peer: msg.peer_dest }));
         assert.equal(res.record?.ok, true, `prove failed: ${JSON.stringify(res)}`);
         const snap = await observeState();
         return { phase, ok: true, rung: 'proven', node_did: res.record.node_did, interfaces: snap.interfaces ?? [] };
@@ -493,10 +509,10 @@ export async function run({ paths, output, phaseChannel }) {
       if (cmd === 'pair_read_public') {
         const t0 = Date.now();
         if (runtime === 'rust') {
-          const r = await node.call('seed.fetch', { destination_hash: msg.peer_dest, hash: `sha256:${msg.sha256}`, protected: false });
+          const r = await retryTransient(() => node.call('seed.fetch', { destination_hash: msg.peer_dest, hash: `sha256:${msg.sha256}`, protected: false }));
           return { phase, ok: true, bytes: r.bytes, transfer: r.transfer, sha256: msg.sha256, duration_ms: Date.now() - t0 };
         }
-        const r = await program.call('step', { name: 'read_public', peer: msg.peer_dest, sha256: msg.sha256 });
+        const r = await retryTransient(() => program.call('step', { name: 'read_public', peer: msg.peer_dest, sha256: msg.sha256 }));
         assert.equal(r.record?.status, 'served');
         assert.equal(r.record?.sha256, msg.sha256);
         return { phase, ok: true, ...r.record, bytes: r.record.bytes ?? r.record.length, duration_ms: Date.now() - t0 };
@@ -505,7 +521,7 @@ export async function run({ paths, output, phaseChannel }) {
         const t0 = Date.now();
         const targetRust = msg.peer_runtime === 'rust';
         if (runtime === 'rust') {
-          await node.call('peer.import_binding', { destination_hash: msg.peer_dest, verify_only: true });
+          await retryTransient(() => node.call('peer.import_binding', { destination_hash: msg.peer_dest, verify_only: true }));
           const pSnap = await readRoutingPaths(node);
           const pathRow = (pSnap.paths ?? []).find((p) => p.destination_hash === msg.peer_dest);
           return {
@@ -513,7 +529,7 @@ export async function run({ paths, output, phaseChannel }) {
             f4: NOT_RUN_F4_F8, f8: NOT_RUN_F4_F8, duration_ms: Date.now() - t0,
           };
         }
-        const r = await program.call('step', { name: 'message', peer: msg.peer_dest, stream: !targetRust, f4_f8: !targetRust });
+        const r = await retryTransient(() => program.call('step', { name: 'message', peer: msg.peer_dest, stream: !targetRust, f4_f8: !targetRust }));
         const out = { phase, ok: true, ...r.record, duration_ms: Date.now() - t0 };
         if (targetRust) { out.f4 = NOT_RUN_F4_F8; out.f8 = NOT_RUN_F4_F8; }
         return out;
@@ -521,19 +537,28 @@ export async function run({ paths, output, phaseChannel }) {
       if (cmd === 'pair_protected_denied') {
         const refHash = `sha256:${msg.sha256}`;
         if (runtime === 'rust') {
-          await assert.rejects(node.call('seed.fetch', { destination_hash: msg.peer_dest, hash: refHash, protected: true }));
+          await retryTransient(async () => {
+            let caught = null;
+            try {
+              await node.call('seed.fetch', { destination_hash: msg.peer_dest, hash: refHash, protected: true });
+            } catch (err) {
+              caught = err;
+            }
+            assert.ok(caught, 'expected protected read refusal');
+            if (/\b(timeout|link_down|no_path)\b/i.test(String(caught?.message ?? caught))) throw caught;
+          });
           return { phase, ok: true, denied: true };
         }
-        const r = await program.call('step', { name: 'read_protected', peer: msg.peer_dest, sha256: msg.sha256, manifest: myManifest });
+        const r = await retryTransient(() => program.call('step', { name: 'read_protected', peer: msg.peer_dest, sha256: msg.sha256, manifest: myManifest }));
         assert.equal(r.record?.status, 'denied');
         return { phase, ok: true, denied: true, reason: r.record?.reason ?? 'denied' };
       }
       if (cmd === 'pair_join_request') {
         if (runtime === 'rust') {
-          const r = await node.call('peer.join', { destination_hash: msg.peer_dest });
+          const r = await retryTransient(() => node.call('peer.join', { destination_hash: msg.peer_dest }));
           return { phase, ok: true, ...r };
         }
-        const r = await program.call('step', { name: 'join', peer: msg.peer_dest });
+        const r = await retryTransient(() => program.call('step', { name: 'join', peer: msg.peer_dest }));
         return { phase, ok: true, ...r.record };
       }
       if (cmd === 'operator_approve_join') {
@@ -549,10 +574,10 @@ export async function run({ paths, output, phaseChannel }) {
       if (cmd === 'pair_protected_admitted') {
         const t0 = Date.now();
         if (runtime === 'rust') {
-          const r = await node.call('seed.fetch', { destination_hash: msg.peer_dest, hash: `sha256:${msg.sha256}`, protected: true });
+          const r = await retryTransient(() => node.call('seed.fetch', { destination_hash: msg.peer_dest, hash: `sha256:${msg.sha256}`, protected: true }));
           return { phase, ok: true, bytes: r.bytes, transfer: r.transfer, sha256: msg.sha256, duration_ms: Date.now() - t0 };
         }
-        const r = await program.call('step', { name: 'read_protected', peer: msg.peer_dest, sha256: msg.sha256, manifest: myManifest });
+        const r = await retryTransient(() => program.call('step', { name: 'read_protected', peer: msg.peer_dest, sha256: msg.sha256, manifest: myManifest }));
         assert.equal(r.record?.status, 'served');
         assert.equal(r.record?.sha256, msg.sha256);
         return { phase, ok: true, ...r.record, bytes: r.record.bytes ?? r.record.length, duration_ms: Date.now() - t0 };
@@ -562,7 +587,7 @@ export async function run({ paths, output, phaseChannel }) {
           const r = await node.call('peer.import_binding', { card: msg.peer_card });
           return { phase, ok: true, rung: r.rung };
         }
-        const poll = await program.call('step', { name: 'join_status', peer: msg.peer_dest });
+        const poll = await retryTransient(() => program.call('step', { name: 'join_status', peer: msg.peer_dest }));
         assert.equal(poll.record?.status, 'approved');
         const imp = await node.call('peer.import_binding', { card: msg.peer_card });
         return { phase, ok: true, poll_status: poll.record.status, rung: imp.rung };
