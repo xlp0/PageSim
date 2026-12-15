@@ -264,18 +264,12 @@ export async function run({ paths, profile, output, baseline }) {
           { timeout: 20_000 },
         );
         await gateway(browser, 'vault.set_budget', { budget_bytes: 8 * 1024 * 1024 });
+        const chainInfo = await gateway(browser, 'identity.chain');
+        const subjectDid = chainInfo?.node?.did || chainInfo?.root?.did;
+        assert.ok(typeof subjectDid === 'string' && subjectDid.startsWith('did:'), 'missing node DID from identity.chain');
 
         // Seed a local conversation & card on workbench so step 5 can reopen it offline after disconnect.
         await selectWindow(browser, 'workbench');
-        let subjectDid;
-        try {
-          const sess = await gateway(browser, 'session.open', { window: 'workbench' });
-          subjectDid = sess.subject;
-        } catch (err) {
-          if (!/InvalidParams/i.test(String(err))) throw err;
-          const chainInfo = await gateway(browser, 'identity.chain');
-          subjectDid = chainInfo?.node?.did || chainInfo?.root?.did;
-        }
           const conv = { schema: 'tkn.conversation.v1', owner: subjectDid, channel: 'lan-trial-local', nonce: '01' };
           localConvRef = canonicalSha(conv);
           const clmTxt = [
