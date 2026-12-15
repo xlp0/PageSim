@@ -1,0 +1,46 @@
+{
+  "schema": "tkn.lab_hosts.v1",
+  "backbone_port": 37500,
+  "hosts": {
+    "spark-2": {
+      "ssh": "local",
+      "address": "192.168.110.181",
+      "system": "Linux aarch64",
+      "role": "transport",
+      "attaches_through": "msi-1",
+      "shell": "posix",
+      "repo": "/home/bkoo/Desktop/Documents/MCard_TDD",
+      "lab_home": "/home/bkoo/.tkn-26-lab"
+    },
+    "msi-1": {
+      "ssh": "bkoo@192.168.110.39",
+      "address": "192.168.110.39",
+      "system": "Linux aarch64",
+      "role": "transport",
+      "attaches_through": "spark-2",
+      "shell": "posix",
+      "repo": "/home/bkoo/Desktop/Documents/MCard_TDD",
+      "lab_home": "/home/bkoo/.tkn-26-lab"
+    },
+    "mac": {
+      "ssh": "bkoo@192.168.110.107",
+      "address": "192.168.110.107",
+      "system": "macOS 26.6.2 arm64",
+      "role": "joiner",
+      "attaches_through": "spark-2",
+      "shell": "posix",
+      "repo": "/Users/bkoo/Documents/Development/GovTech/MCard_TDD",
+      "lab_home": "/Users/bkoo/.tkn-26-lab"
+    },
+    "winbox": {
+      "ssh": "bkoo@192.168.110.250",
+      "address": "192.168.110.250",
+      "system": "Windows 10.0.26300 x64",
+      "role": "joiner",
+      "attaches_through": "msi-1",
+      "shell": "powershell",
+      "repo": "C:\\Users\\bkoo\\Documents\\MCard_TDD",
+      "lab_home": "C:\\Users\\bkoo\\.tkn-26-lab"
+    }
+  }
+}

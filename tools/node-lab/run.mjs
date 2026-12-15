@@ -1,6 +1,7 @@
 import { fork } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
 import { finished } from 'node:stream/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,12 +27,33 @@ async function execute(suite, settings) {
   });
   worker.stdout.pipe(log, { end: false });
   worker.stderr.pipe(log, { end: false });
+  let stdinRl = null;
+  if (!process.stdin.isTTY) {
+    stdinRl = createInterface({ input: process.stdin });
+    stdinRl.on('line', (line) => {
+      const trimmed = line.trim();
+      if (!trimmed || !worker.connected) return;
+      try {
+        worker.send({ type: 'phase', message: JSON.parse(trimmed) });
+      } catch (err) {
+        log.write(`invalid stdin phase JSON: ${err.message}\n`);
+      }
+    });
+  }
   const result = new Promise((resolve, reject) => {
     worker.once('error', reject);
     worker.once('exit', (code, signal) => reject(new Error('suite worker exited: ' + (code ?? signal))));
-    worker.once('message', (message) =>
-      message.error ? reject(new Error(message.error)) : resolve(message.result),
-    );
+    worker.on('message', (message) => {
+      if (message && message.type === 'phase_result') {
+        process.stdout.write(JSON.stringify(message.payload) + '\n');
+        return;
+      }
+      if (message && 'error' in message) {
+        reject(new Error(message.error));
+      } else {
+        resolve(message?.result);
+      }
+    });
   });
   const interrupted = () => worker.kill();
   process.once('SIGINT', interrupted);
@@ -43,6 +65,7 @@ async function execute(suite, settings) {
   } catch (e) {
     failure = e;
   } finally {
+    stdinRl?.close();
     process.off('SIGINT', interrupted);
     process.off('SIGTERM', interrupted);
     const survivors = await stopGroup(worker.pid);
