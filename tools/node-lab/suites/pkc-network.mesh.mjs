@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
@@ -154,11 +154,19 @@ function buildPolicyBody({ host, round, networkId, includeBootstrap, acceptJoins
   if (topo.role === 'transport') {
     const interfaces = [
       {
+        name: 'BootstrapServer',
+        kind: 'TCPServerInterface',
+        enabled: true,
+        listen_ip: topo.address,
+        listen_port: 37500,
+        network_name: `tkn26-r${round}`,
+      },
+      {
         name: topo.discoveryName,
         kind: 'BackboneInterface',
         enabled: true,
         listen_ip: topo.address,
-        listen_port: 37500,
+        listen_port: 37501,
         network_name: `tkn26-r${round}`,
         discoverable: true,
         discovery_name: topo.discoveryName,
@@ -173,7 +181,7 @@ function buildPolicyBody({ host, round, networkId, includeBootstrap, acceptJoins
         kind: 'BackboneInterface',
         enabled: true,
         target_host: topo.peerTransport,
-        target_port: 37500,
+        target_port: 37501,
         network_name: `tkn26-r${round}`,
       });
     }
@@ -200,6 +208,13 @@ function buildPolicyBody({ host, round, networkId, includeBootstrap, acceptJoins
 async function readRoutingInterfaces(node) {
   let snap;
   const { reply } = node.start('routing.interfaces', {}, (ev) => { snap = ev.payload; });
+  await reply;
+  return snap ?? {};
+}
+
+async function readRoutingPaths(node) {
+  let snap;
+  const { reply } = node.start('routing.paths', {}, (ev) => { snap = ev.payload; });
   await reply;
   return snap ?? {};
 }
@@ -318,6 +333,8 @@ export async function run({ paths, output, phaseChannel }) {
       const joinedBody = buildPolicyBody({ host, round, networkId: activeNetId, includeBootstrap: topo.role === 'transport', acceptJoins: runtime === 'rust', blackholeIds: [], seq: curSeq + 2 });
 
       if (runtime === 'rust') {
+        await rm(join(nodeProfileDir, 'reticulum', 'storage', 'discovery'), { recursive: true, force: true });
+        await rm(join(nodeProfileDir, 'reticulum', 'storage', 'blackhole'), { recursive: true, force: true });
         await applyPolicy(bootBody);
         const started = await node.call('reticulum.start', {});
         const exp = await node.call('reticulum.binding_export', {});
@@ -416,7 +433,7 @@ export async function run({ paths, output, phaseChannel }) {
     if (phase === 'restart_without_bootstrap') {
       if (topo.role === 'joiner') {
         if (runtime === 'rust') {
-          const joinedBody = buildPolicyBody({ host, round, networkId: activeNetId, includeBootstrap: false, acceptJoins: false, blackholeIds: [], seq: curSeq + 1 });
+          const joinedBody = buildPolicyBody({ host, round, networkId: activeNetId, includeBootstrap: false, acceptJoins: runtime === 'rust', blackholeIds: [], seq: curSeq + 1 });
           await applyPolicy(joinedBody);
         } else {
           await program.call('restart', {});
@@ -462,14 +479,14 @@ export async function run({ paths, output, phaseChannel }) {
         const r = await program.call('step', { name: 'read_public', peer: msg.peer_dest, sha256: msg.sha256 });
         assert.equal(r.record?.status, 'served');
         assert.equal(r.record?.sha256, msg.sha256);
-        return { phase, ok: true, ...r.record, duration_ms: Date.now() - t0 };
+        return { phase, ok: true, ...r.record, bytes: r.record.bytes ?? r.record.length, duration_ms: Date.now() - t0 };
       }
       if (cmd === 'pair_message') {
         const t0 = Date.now();
         const targetRust = msg.peer_runtime === 'rust';
         if (runtime === 'rust') {
           await node.call('peer.import_binding', { destination_hash: msg.peer_dest, verify_only: true });
-          const pSnap = await node.call('routing.paths', {});
+          const pSnap = await readRoutingPaths(node);
           const pathRow = (pSnap.paths ?? []).find((p) => p.destination_hash === msg.peer_dest);
           return {
             phase, ok: true, f3_hops: pathRow?.hops ?? 1, f5_identified: true, f6_binding_ok: true,
@@ -518,7 +535,7 @@ export async function run({ paths, output, phaseChannel }) {
         const r = await program.call('step', { name: 'read_protected', peer: msg.peer_dest, sha256: msg.sha256, manifest: myManifest });
         assert.equal(r.record?.status, 'served');
         assert.equal(r.record?.sha256, msg.sha256);
-        return { phase, ok: true, ...r.record, duration_ms: Date.now() - t0 };
+        return { phase, ok: true, ...r.record, bytes: r.record.bytes ?? r.record.length, duration_ms: Date.now() - t0 };
       }
       if (cmd === 'pair_mutual_import') {
         if (runtime === 'rust') {
@@ -574,7 +591,7 @@ export async function run({ paths, output, phaseChannel }) {
         assert.equal(topo.role, 'joiner');
         const tid = msg.transport_id;
         if (runtime === 'rust') {
-          const bhBody = buildPolicyBody({ host, round, networkId: activeNetId, includeBootstrap: false, acceptJoins: false, blackholeIds: [tid], seq: curSeq + 1 });
+          const bhBody = buildPolicyBody({ host, round, networkId: activeNetId, includeBootstrap: false, acceptJoins: runtime === 'rust', blackholeIds: [tid], seq: curSeq + 1 });
           await applyPolicy(bhBody);
         } else {
           await program.call('blackhole_add', { identity_hash: tid });
