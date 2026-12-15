@@ -457,6 +457,8 @@
             "node.diagnose_stream",
             "node.methods",
             "node.status",
+            "ns.list",
+            "ns.resolve",
             "pbt.case.get",
             "pbt.case.put",
             "pbt.corpus.list",
@@ -1527,6 +1529,38 @@
           "if": {
             "properties": {
               "method": {
+                "const": "ns.list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/ns.list/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "ns.resolve"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/ns.resolve/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "pbt.case.get"
               }
             }
@@ -2361,7 +2395,8 @@
                     "PolicyFieldUnsupported",
                     "NoEnabledTransition",
                     "CapacityExceeded",
-                    "UnreachableMarking"
+                    "UnreachableMarking",
+                    "NamespaceSegmentUnresolved"
                   ]
                 }
               },
@@ -2436,7 +2471,8 @@
                         "LibrarySetDigestMismatch",
                         "NoEnabledTransition",
                         "CapacityExceeded",
-                        "UnreachableMarking"
+                        "UnreachableMarking",
+                        "NamespaceSegmentUnresolved"
                       ]
                     }
                   }
@@ -2768,7 +2804,9 @@
             "vault.set_budget",
             "vault.set_root",
             "vault.status",
-            "vault.unpin"
+            "vault.unpin",
+            "ns.list",
+            "ns.resolve"
           ]
         },
         "params": {}
@@ -3529,6 +3567,26 @@
       {
         "name": "node.status",
         "capability": null,
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "ns.list",
+        "capability": "card.read",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "ns.resolve",
+        "capability": "card.read",
         "streaming": false,
         "sets": [
           "workbench",
@@ -8316,6 +8374,159 @@
             "pinned"
           ]
         }
+      },
+      "ns.resolve": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "path"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "terminal_hash": {
+              "type": "string",
+              "minLength": 1
+            },
+            "handle": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "minLength": 1
+            },
+            "checkpoint": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "segments",
+            "terminal_hash",
+            "handle",
+            "kind",
+            "checkpoint"
+          ]
+        }
+      },
+      "ns.list": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "path"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "hash": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "source": {
+                    "enum": [
+                      "root",
+                      "handle",
+                      "vault",
+                      "mount"
+                    ]
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "hash",
+                  "kind",
+                  "source"
+                ]
+              }
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "checkpoint": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stale": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "entries",
+            "next_cursor",
+            "checkpoint",
+            "stale"
+          ]
+        }
       }
     },
     "error_kinds": [
@@ -8343,7 +8554,8 @@
       "PolicyFieldUnsupported",
       "NoEnabledTransition",
       "CapacityExceeded",
-      "UnreachableMarking"
+      "UnreachableMarking",
+      "NamespaceSegmentUnresolved"
     ],
     "applicability_tags": [
       "any",

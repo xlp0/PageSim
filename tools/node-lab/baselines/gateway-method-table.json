@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "0286f6a4f4be9b7d285130ef1f6394b7f34b864bd511b09b10e1bc17fce78d2e",
-  "rows_sha256": "fb2eaf346111e93e555e8ad48b2ddd68e0a44e4273e8b0f72d184af7ab428c0f",
+  "schema_sha256": "685ef59de9467ea8c193293ddae182b821bbc278a2112d23850c6065cf6bbdc6",
+  "rows_sha256": "b61d082a1eb0d63da28f3eac4c93cb151a771a5deae53f04e1cc2c4173a3c093",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -602,6 +602,26 @@
     {
       "name": "node.status",
       "capability": null,
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "ns.list",
+      "capability": "card.read",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "ns.resolve",
+      "capability": "card.read",
       "streaming": false,
       "sets": [
         "workbench",
