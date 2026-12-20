@@ -123,7 +123,11 @@ if (
   const targetDbPath = path.resolve(process.env.MCARD_DB_PATH);
   const targetDbDir = path.dirname(targetDbPath);
 
-  if (process.env.PW_EPHEMERAL_MCARD_DB === '1') {
+  const isWsServerProcess = Boolean(
+    process.argv[1] && path.resolve(process.argv[1]) === path.join(REPO_ROOT, 'ws-server.js')
+  );
+
+  if (process.env.PW_EPHEMERAL_MCARD_DB === '1' && isWsServerProcess) {
     const cleanEphemeralDir = () => {
       try {
         fs.rmSync(targetDbDir, { recursive: true, force: true });

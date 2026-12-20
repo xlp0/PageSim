@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "clm-kernel": "0.0.31"
+    "clm-kernel": "0.0.33"
   },
   "devDependencies": {
     "typescript": "^5.0.0",

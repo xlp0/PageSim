@@ -14,7 +14,7 @@ import {
   targetSlug
 } from './test-run-schema.js';
 
-export const DEFAULT_CLM_KERNEL_VERSION = '0.0.31';
+export const DEFAULT_CLM_KERNEL_VERSION = '0.0.33';
 export const RECORDED_VIEWPORT_CAUSES = new Set(['preset', 'custom', 'rotate']);
 
 function stripDeviceUiFields(dev, width, height) {

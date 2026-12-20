@@ -4,10 +4,14 @@
 | --- | --- |
 | Audience | Developers, operators, and release reviewers inspecting historical release milestones |
 | BMAD Owner | Tech Writer (`bmad-agent-tech-writer`) and Scrum Master |
-| Status / Scope | Historical release log; earlier SMO/ERB entries record historical `0.0.9` and `0.0.10` milestones superseded by `clm-kernel@0.0.31` |
+| Status / Scope | Historical release log; earlier SMO/ERB entries record historical `0.0.9` and `0.0.10` milestones superseded by `clm-kernel@0.0.33` |
 All notable changes to the PageSim are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
+
+- **Published `clm-kernel@0.0.33` Consensus (`0.0.34` Workspace, `2026-12-20`)**:
+  - Upgraded published `clm-kernel@0.0.33` (`sha512-TaQTfatXItLfVMva+oVDGtyu1ZhgR5oVjmXowbSy5xD/zO1yma1kR1+QlxL/IfD/vy6aizXTaNNb8KPcFV33Gg==`) across `package.json`, `package-lock.json`, `tools/ui-verify/{package.json,package-lock.json}`, `server/mcard-api.mjs` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.33'`), `server/mcard-modality.mjs` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.33'`), `js/harness/recorder.js` (`DEFAULT_CLM_KERNEL_VERSION = '0.0.33'`), unit contract suites (`tests/unit/clm-kernel-024-contracts.test.mjs`, `tests/unit/server-and-renderer-contracts.test.mjs`, `tests/unit/test-run-schema.test.mjs`, `tests/unit/check-docs-net-ids.test.mjs`), `README.md`, `tests/README.md`, `tests/TEST_DOCUMENTATION.md`, and `docs/`, tracking active `clm/` workspace `0.0.34`.
+  - Scoped ephemeral `MCARD_DB_PATH` directory cleanup in `tests/fixtures/server-contract.js` to the `ws-server.js` process so `clm-kernel@0.0.33`'s `WriterLease` child lock-probe subprocess cannot remove the temp DB directory out from under the starting server.
 
 - **Published `clm-kernel@0.0.31` Consensus (`0.0.32` Workspace, `2026-12-10`)**:
   - Upgraded published `clm-kernel@0.0.31` (`sha512-rwP8Tor3E1mtbryYxNxznn/RfzYsJREtzOEQw718WqahZ9dz3rKPikPtn625gyM8Vu/bwgnsnIx9vgRt0guMhw==`) across `package.json`, `package-lock.json`, `tools/ui-verify/{package.json,package-lock.json}`, `server/mcard-api.mjs` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.31'`), `server/mcard-modality.mjs` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.31'`), `js/harness/recorder.js` (`DEFAULT_CLM_KERNEL_VERSION = '0.0.31'`), unit contract suites (`tests/unit/clm-kernel-024-contracts.test.mjs`, `tests/unit/server-and-renderer-contracts.test.mjs`, `tests/unit/test-run-schema.test.mjs`, `tests/unit/check-docs-net-ids.test.mjs`), `README.md`, `tests/README.md`, `tests/TEST_DOCUMENTATION.md`, and `docs/`, tracking active `clm/` workspace `0.0.32`.
