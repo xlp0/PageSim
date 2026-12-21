@@ -9,6 +9,9 @@ All notable changes to the PageSim are documented in this file. The format is ba
 
 ## [Unreleased]
 
+- **Installed `impeccable` (`v4.13.16`) Skill & Umbrella `EPIC-AFT` Declarative UI Alignment (`2026-12-21`)**:
+  - Installed `.agents/skills/impeccable/` (`v4.13.16`, `impeccable-engine 0.1.51`) alongside untouched `.agents/skills/stageshow/` (`UPSTREAM.json` SHA-256 intact, `stageshow-install.test.mjs` `9/9` pass) to align `PageSim` lab chrome with `Operate`-mode Declarative UI and umbrella `EPIC-AFT` shared Tier 0 `--mcard-*` token projection (`mcard-studio/DESIGN.md`, React-free SPA+MPA dynamics lab). Zero production runtime source edits.
+
 - **Published `clm-kernel@0.0.33` Consensus (`0.0.34` Workspace, `2026-12-20`)**:
   - Upgraded published `clm-kernel@0.0.33` (`sha512-TaQTfatXItLfVMva+oVDGtyu1ZhgR5oVjmXowbSy5xD/zO1yma1kR1+QlxL/IfD/vy6aizXTaNNb8KPcFV33Gg==`) across `package.json`, `package-lock.json`, `tools/ui-verify/{package.json,package-lock.json}`, `server/mcard-api.mjs` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.33'`), `server/mcard-modality.mjs` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.33'`), `js/harness/recorder.js` (`DEFAULT_CLM_KERNEL_VERSION = '0.0.33'`), unit contract suites (`tests/unit/clm-kernel-024-contracts.test.mjs`, `tests/unit/server-and-renderer-contracts.test.mjs`, `tests/unit/test-run-schema.test.mjs`, `tests/unit/check-docs-net-ids.test.mjs`), `README.md`, `tests/README.md`, `tests/TEST_DOCUMENTATION.md`, and `docs/`, tracking active `clm/` workspace `0.0.34`.
   - Scoped ephemeral `MCARD_DB_PATH` directory cleanup in `tests/fixtures/server-contract.js` to the `ws-server.js` process so `clm-kernel@0.0.33`'s `WriterLease` child lock-probe subprocess cannot remove the temp DB directory out from under the starting server.

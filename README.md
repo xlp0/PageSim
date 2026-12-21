@@ -98,7 +98,7 @@ npm run bombadil:docker
 | **Program SLC** (`SPRINT-SLC-00..04`) | [`docs/sprints/programs/slc/`](docs/sprints/programs/slc/INDEX.md) | Post-SSG local cleanup: retired `k8s/`/ArgoCD/Grafana collectors, legacy example games, `app.astro` Mission Control, Redux stores and packages, and `routes/auth.js` (`/api/auth`) | Graduated (`2026-11-20`) |
 | **Program DCI** (`SPRINT-DCI-00..05`) | [`docs/sprints/programs/dci/`](docs/sprints/programs/dci/INDEX.md) | Declared reach, closed navigation, and interface state: safe grouped/filterable sprint registry, zero-script `WorkbenchNav` + `page-place-without-link` net rule, linkable Lab URL parameters, stage/recorder refusal reasons, and in-page dialogs (`clm-kernel@0.0.33`) | Graduated (`2026-11-26`) |
 
-All five post-SSG local cleanup items from [`docs/sprints/programs/ssg/ssg-local-backlog.md`](docs/sprints/programs/ssg/ssg-local-backlog.md) were executed in **Program SLC**, and `clm-registry.yaml` projections refresh via `node scripts/pull-registry-projection.mjs`.
+All five post-SSG local cleanup items from [`docs/sprints/programs/ssg/ssg-local-backlog.md`](docs/sprints/programs/ssg/ssg-local-backlog.md) were executed in **Program SLC**, and `clm-registry.yaml` projections refresh via `node scripts/pull-registry-projection.mjs`. Workspace UI-craft skills live under `.agents/skills/stageshow/` (StageShow `1.1.1`, `UPSTREAM.json`-pinned) and `.agents/skills/impeccable/` (`v4.13.16`, `Operate`-mode Declarative UI alignment for umbrella `EPIC-AFT` React-free SPA+MPA verification).
 
 ---
 
