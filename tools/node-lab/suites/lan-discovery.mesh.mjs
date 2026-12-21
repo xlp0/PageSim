@@ -270,6 +270,11 @@ export async function run({ paths, profile, output, baseline }) {
 
         // Seed a local conversation & card on workbench so step 5 can reopen it offline after disconnect.
         await selectWindow(browser, 'workbench');
+        try {
+          await gateway(browser, 'session.open', { window: 'workbench' });
+        } catch (err) {
+          if (!/InvalidParams/i.test(String(err))) throw err;
+        }
           const conv = { schema: 'tkn.conversation.v1', owner: subjectDid, channel: 'lan-trial-local', nonce: '01' };
           localConvRef = canonicalSha(conv);
           const clmTxt = [
