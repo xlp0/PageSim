@@ -96,6 +96,12 @@ export async function run({ paths, profile, output, baseline }) {
     );
     tests++;
 
+    try {
+      await gateway(browser, 'session.open', { window: 'workbench' });
+    } catch (err) {
+      if (!/InvalidParams/i.test(String(err))) throw err;
+    }
+
     // Workbench CAN relocate a workspace handle via handle.relocate.
     const relocatedHandle = 'urn:mcard:mcard:content:conv-1-archived';
     const reloc = await gateway(browser, 'handle.relocate', { from: convHandle, to: relocatedHandle });

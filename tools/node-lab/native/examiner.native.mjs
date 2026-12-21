@@ -121,6 +121,11 @@ export async function run({ paths, profile, output, baseline }) {
     // Workbench holding card.read reads sealed judgment cards via handle.resolve + card.get,
     // is denied exam.witnesses, and cannot forge urn:vcard:judgment:* writes.
     await selectWindow(browser, 'workbench');
+    try {
+      await gateway(browser, 'session.open', { window: 'workbench' });
+    } catch (err) {
+      if (!/InvalidParams/i.test(String(err))) throw err;
+    }
     const resolved = await gateway(browser, 'handle.resolve', { handle: sealed[0].judgment_handle });
     assert.equal(resolved.hash, sealed[0].judgment_card_hash);
     const jCard = await gateway(browser, 'card.get', { hash: sealed[0].judgment_card_hash });

@@ -91,6 +91,11 @@ export async function run({ paths, profile, output, baseline }) {
           no_training: true,
         });
         await selectWindow(browser, 'workbench');
+        try {
+          await gateway(browser, 'session.open', { window: 'workbench' });
+        } catch (err) {
+          if (!/InvalidParams/i.test(String(err))) throw err;
+        }
         const denied = await gatewayStream(browser, 'llm.chat', {
           provider: 'lab-local',
           messages: [{ role: 'user', content: 'blocked before consent' }],
