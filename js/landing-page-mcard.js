@@ -1,5 +1,5 @@
 /**
- * SMR-09 / SMO-03 — Single-Page Universal 4-Modality MCard controller for LandingPage.
+ * SMR-09 / SMO-03 — Single-Page Universal 4-Modality MCard controller for PageSim.
  *
  * Manages the active page handle (`urn:mcard:content:landing_page`) against the
  * canonical Triad store, projects all 4 content modalities (`media`, `document`,
@@ -109,7 +109,7 @@ export function renderPill({ hash = '', verified = false, samples = [], activeSa
     badge,
     `<label class="pill-switcher"><span class="visually-hidden">Switch sample</span>`,
     `<select data-role="sample-switcher" data-testid="pill-sample-switcher">${options}</select></label>`,
-    `<button type="button" data-role="open-url" data-testid="pill-open-url" data-effect="external" title="Paste an external LandingPage URL (Cmd/Ctrl + K)">🌐 URL</button>`,
+    `<button type="button" data-role="open-url" data-testid="pill-open-url" data-effect="external" title="Paste an external PageSim URL (Cmd/Ctrl + K)">🌐 URL</button>`,
     `<a class="pill-studio" href="${escapeHtml(buildDeepLink(hash))}"`,
     ` data-role="open-in-studio" data-testid="pill-open-in-studio" data-effect="external" title="Open and refine this page in mcard-studio">✨ Open in mcard-studio</a>`,
     `</div>`,

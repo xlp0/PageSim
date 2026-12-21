@@ -12,7 +12,7 @@ This document outlines the operational usage, configuration protocols, and futur
 The PKC platform employs a stratified configuration approach to balance immediate load times with rich, offline-first application capabilities.
 
 ### Environment & Infrastructure Configuration
-- **Server and Secrets**: Managed via `THKMesh/LandingPage/.env`. This includes `WEBSOCKET_URL` for signaling, `STUN_SERVERS` for NAT traversal, `ZITADEL_*` for OIDC identity provisioning, and third-party API keys (e.g., Google Calendar).
+- **Server and Secrets**: Managed via `THKMesh/PageSim/.env`. This includes `WEBSOCKET_URL` for signaling, `STUN_SERVERS` for NAT traversal, `ZITADEL_*` for OIDC identity provisioning, and third-party API keys (e.g., Google Calendar).
 
 ### Client-Side Settings (Hot-Reloadable)
 - **PWA Policy (`public/config/pwa-config.json`)**: Controls installation behavior. Specifically, set `enableAutomaticPrompt: false` to implement the "Choice, Not Force" policy.

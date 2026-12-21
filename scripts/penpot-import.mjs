@@ -87,7 +87,7 @@ export async function importPenpotFile(fileUrl, options = {}) {
       teamId: 'd7570000-0000-8000-8000-team00000001',
       fileId: 'd7570000-0000-8000-8000-000000000001',
       pageId: 'd7570000-0000-8000-8000-000000000002',
-      fileName: 'LandingPage Navigation',
+      fileName: 'PageSim Navigation',
     },
   };
 }
@@ -108,7 +108,7 @@ if (process.argv[1] && process.argv[1].endsWith('penpot-import.mjs')) {
   }
 
   if (!fileUrl && !noPenpot) {
-    console.error('Usage: node LandingPage/scripts/penpot-import.mjs <file-url> [--no-penpot] [--penpot-instance <url>] [--json]');
+    console.error('Usage: node PageSim/scripts/penpot-import.mjs <file-url> [--no-penpot] [--penpot-instance <url>] [--json]');
     console.error('');
     console.error('NOTE: Penpot import is devenv-only and requires a live shadow-cljs nREPL connection.');
     console.error('      Use --no-penpot in headless CI environments.');

@@ -2,7 +2,7 @@
 
 ## 1. Current Host and Script Baseline
 
-LandingPage currently ships without Astro. No `astro.config.*` file, no `astro` or `@astrojs/*` dependency in `package.json` or `package-lock.json`, and no root `src/` directory exist on commit `c658f40`.
+PageSim currently ships without Astro. No `astro.config.*` file, no `astro` or `@astrojs/*` dependency in `package.json` or `package-lock.json`, and no root `src/` directory exist on commit `c658f40`.
 
 Current root `package.json` commands establish the pre-Astro operational baseline:
 
@@ -610,7 +610,7 @@ Astro copies its `publicDir` (`public/` by default) to the root `/` of the build
 | `ws-server.js:367` | `app.get("/app-config.json", ...)` dynamic WebSocket config endpoint. | Dead route under normal operation because `ws-server.js:138` serves root `app-config.json` (`labTargets` schema) first. |
 | `ws-server.js:383` | Second `app.use(express.static(__dirname))` mount after API routes. | Redundant duplicate of line 138. |
 | `ws-server.js:393-395` | `isDirectRun` compares `fileURLToPath(import.meta.url)` to `path.resolve(process.argv[1])` without `fs.realpathSync`. | Fails silently when launched through symlinked paths such as `/tmp` -> `/private/tmp` on macOS while keeping a 5-second `setInterval` (`ws-server.js:389`) alive. |
-| `routes/clm.js:142` | `PROGRAMS_ROOT = path.join(__dirname, "..", "..", "docs", "sprints", "programs")`. | Escapes the `LandingPage` git root into the parent monorepo folder (`MCard_TDD/docs/sprints/programs`), returning HTTP 404 in standalone `LandingPage` checkouts or if `__dirname` depth changes under `dist/server/`. |
+| `routes/clm.js:142` | `PROGRAMS_ROOT = path.join(__dirname, "..", "..", "docs", "sprints", "programs")`. | Escapes the `PageSim` git root into the parent monorepo folder (`MCard_TDD/docs/sprints/programs`), returning HTTP 404 in standalone `PageSim` checkouts or if `__dirname` depth changes under `dist/server/`. |
 
 ## 9. Pre-Astro Performance and JavaScript Byte Baseline
 

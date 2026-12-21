@@ -53,23 +53,23 @@ One arithmetic check also ran. Computing a fit scale for all `12` presets `200` 
 
 The notes live in the operator's vault, outside this repository. Paths below are relative to that vault.
 
-1. **The notes give LandingPage a narrow role in the Dragology work.** Stated in `Hub/Theory/CLM/PTR/Design Proposal - Concurrent DragDSL, ZX-Calculus Interaction Studio, and clm-kernel Evolution.md` section 2.4. LandingPage supplies "Responsive UI Lab targets, demo/sample packaging and viewport verification". The same section says not to copy the lifter, the claims engine, the hash provider, or the diagram renderer into LandingPage.
+1. **The notes give PageSim a narrow role in the Dragology work.** Stated in `Hub/Theory/CLM/PTR/Design Proposal - Concurrent DragDSL, ZX-Calculus Interaction Studio, and clm-kernel Evolution.md` section 2.4. PageSim supplies "Responsive UI Lab targets, demo/sample packaging and viewport verification". The same section says not to copy the lifter, the claims engine, the hash provider, or the diagram renderer into PageSim.
 2. **Nothing in the Dragology design is built.** Stated in `Hub/Theory/CLM/PTR/PTR.md` section 7.6, checked on `2026-11-24`. `CommitIntent`, `PreviewSession`, `DragSpecIR`, and the execution ports appear in no core.
 3. **Seven interface rules exist, and three need no drag engine.** Stated in `Hub/Theory/Integration/Dragging Along the Fiber - Declarative Dragging, Fibrations, and the Interface Design of MCard Studio.md` section 7.2. Rule 1 says to name what each piece of interface state lies over. Rule 2 says to give stored state a transport rule when its base can move. Rule 6 says every new drag has a twin that is not a drag.
 4. **One invariant recurs in every note.** Stated in the same note as Rule 4, and in `PTR.md` section 7.6. A preview changes nothing. Only a release asks for a change. The release sends one request along the path that the equivalent button already takes. The proposed test is that `200` hover updates cause `0` commit calls.
 5. **Upstream `dragology` does not fit this repository.** Stated in `Permanent/Declarative Dragging and Dragology - Speculative Rendering, Composable Lenses, and Graspable Abstractions.md` section 2.1. The library needs React `18` or `19` and SVG `transform` positioning. This repository ships Astro with Preact and must keep React out of its lockfile.
-6. **A precedent exists for a React-free Astro app.** Stated for the SacredOctagon app in `Fleeting/Diary/2026/11/2026-11-20report.md` section 3. Tier 1 applies the pattern in about `150` lines of plain TypeScript, for discrete or one-dimensional gestures only. Carrying Tier 1 to LandingPage is inferred.
+6. **A precedent exists for a React-free Astro app.** Stated for the SacredOctagon app in `Fleeting/Diary/2026/11/2026-11-20report.md` section 3. Tier 1 applies the pattern in about `150` lines of plain TypeScript, for discrete or one-dimensional gestures only. Carrying Tier 1 to PageSim is inferred.
 7. **Card interfaces have rules that need no Dragology.** Stated in `Hub/Theory/MVP/Integration/MVP Cards as Polynomial Declarative Interface for Efficient Representation.md`. Keep a small stable verb set. Show only the actions valid at the current position. Explain a refusal in domain terms.
 8. **Navigation never dead-ends.** Stated in `Hub/Theory/Sciences/Computer Science/Programming Model/Conversational Programming Compendium/00 - The App Shell - Progressive Navigation.md`. Every navigation returns a card or an indicated failure that says why.
 9. **A conversational turn has an operational definition.** Stated in `PTR.md` sections 7.4 to 7.6 and in the Speculative REPL note listed under Sources. A turn is a declared intent, an execution, and a verification. The proposal adds a pure preview step before the commit.
 10. **Demand for drags is unproven.** Stated in the Dragging Along the Fiber note section 10, question 7: "No user has asked to drag a token."
-11. **A wider LandingPage role is proposed, and the parent owns it.** Stated as `ARP-07` in `Hub/Theory/Integration/MCard_TDD Architectural Reorganization - Portable Knowledge Container, SQLite Tape Foundation, and Token-Grounded Composable OS.md`. LandingPage would consume headless `@mcard/studio` subpaths with no `react`. The parent sprint `PKC-06` carries that work.
+11. **A wider PageSim role is proposed, and the parent owns it.** Stated as `ARP-07` in `Hub/Theory/Integration/MCard_TDD Architectural Reorganization - Portable Knowledge Container, SQLite Tape Foundation, and Token-Grounded Composable OS.md`. PageSim would consume headless `@mcard/studio` subpaths with no `react`. The parent sprint `PKC-06` carries that work.
 
 ## What the parent project requires
 
 Paths below are relative to the parent repository root and are not links.
 
-1. **LandingPage is Estate 3, the responsive verification lab and portal.** Stated in `registry/estate-ownership.yaml` under decision `DEC-29`. It owns the single responsive lab, `tools/ui-verify`, the net runner, and the explicit pull of the registry projection.
+1. **PageSim is Estate 3, the responsive verification lab and portal.** Stated in `registry/estate-ownership.yaml` under decision `DEC-29`. It owns the single responsive lab, `tools/ui-verify`, the net runner, and the explicit pull of the registry projection.
 2. **`ws-server.js` must stay byte-identical.** Stated as `FRO-D09` and `PKC-D10`. The SHA-256 digest starts with `ac2012f4`. The digest matched on `2026-11-24` (measured with `shasum -a 256`).
 3. **One parent program is active, and three of its sprints target this repository.** Stated in `docs/sprints/_active/pkc/`. The sprints are `PKC-03`, `PKC-06`, and `PKC-09`.
 4. **`PKC-06` owns the Dragology island.** Stated in `docs/sprints/_active/pkc/sprint-pkc-06-dragology-algebra-mpa-spa-unification-and-tfz-llm.md`. It hosts a `<pkc-card>` island on `src/pages/responsive-lab.astro`, consumes a published `@mcard/studio`, and forbids `react` in the lockfile and in `dist/`. Its `DoD-PKC-06-03` names three files: `scripts/check-pkc-client-contract.mjs`, `tests/unit/dragology_island_parity.test.mjs`, and `tests/unit/tfz_llm_boundary.test.mjs`. They did not exist when the study agents read the tree. They existed by `22:32` local time. See the next section.
@@ -84,7 +84,7 @@ The working tree moved while the plan was written. This section records it, beca
 | Time on `2026-11-24`, local | Event | Evidence |
 | --- | --- | --- |
 | Before `22:28` | Three study agents read the tree. `src/islands` held `8` files, and `38` tracked files were modified | `ls src/islands` and `git status --short` at that time |
-| `22:28` to `22:32` | Another session added `6` files and changed `7` more for the LandingPage side of parent sprint `PKC-06` | File times of `src/islands/PkcCardIsland.jsx`, `js/harness/pkc-dragology-preview.js`, `scripts/check-pkc-client-contract.mjs`, `tests/unit/dragology_island_parity.test.mjs`, `tests/unit/tfz_llm_boundary.test.mjs`, and `js/modules/web-llm/tfz-gate.js` |
+| `22:28` to `22:32` | Another session added `6` files and changed `7` more for the PageSim side of parent sprint `PKC-06` | File times of `src/islands/PkcCardIsland.jsx`, `js/harness/pkc-dragology-preview.js`, `scripts/check-pkc-client-contract.mjs`, `tests/unit/dragology_island_parity.test.mjs`, `tests/unit/tfz_llm_boundary.test.mjs`, and `js/modules/web-llm/tfz-gate.js` |
 | During EGM round 1 | All five reviewers found the new files. Two saw `src/islands/PkcCardIsland.jsx` change while they read it | [`./DCI-egm-review.md`](./DCI-egm-review.md), finding B1 |
 | `22:59` | `src/islands` held `9` files. `48` tracked files were modified, `3` of them by the planner, and `6` files outside `docs/sprints/` were untracked | `git status --short` |
 
@@ -106,7 +106,7 @@ What the new files are, read on the tree of `22:59`:
 
 The notes are outside this repository, so the passages that the plan leans on are quoted here.
 
-- On the role of LandingPage, from the Design Proposal note, section 2.4: "Do not copy the lifter, claims engine, hash provider or ZX renderer into LandingPage."
+- On the role of PageSim, from the Design Proposal note, section 2.4: "Do not copy the lifter, claims engine, hash provider or ZX renderer into PageSim."
 - On previews, from the Dragging Along the Fiber note, Rule 4: "Previews change nothing, and only a release asks for a change."
 - On twins, from the same note, Rule 6: "Every new drag has a twin that is not a drag."
 - On state, from the same note, Rule 1: "Say what each piece of interface state lies over."

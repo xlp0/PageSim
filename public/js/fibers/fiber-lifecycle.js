@@ -1,5 +1,5 @@
 /**
- * Neutral FiberLifecycle implementation for LandingPage (INV-PKG-10, INV-PKG-11).
+ * Neutral FiberLifecycle implementation for PageSim (INV-PKG-10, INV-PKG-11).
  *
  * Implements the component activation lifecycle and revertible effect management
  * without external dependency on clm-kernel.

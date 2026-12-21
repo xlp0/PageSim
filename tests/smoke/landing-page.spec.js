@@ -30,7 +30,7 @@ test.describe('Landing Page Smoke Tests', () => {
 
   test('Portal mode displays single-page MCard host and Sovereign HUD pill', async ({ page }) => {
     await page.goto(`${LANDING_PAGE_PATH}?noredirect=1`);
-    const host = page.getByRole('region', { name: 'Active LandingPage MCard' });
+    const host = page.getByRole('region', { name: 'Active PageSim MCard' });
     await expect(host).toBeVisible();
     await expect(host).toHaveAttribute('id', 'single-page-mcard-host');
     await expect(page.locator('#mcard-sovereign-pill')).toBeVisible();

@@ -43,7 +43,7 @@ export function resolveUnitDir(unitArg) {
   if (unitArg === path.basename(SELF_UNIT_DIR) && fs.existsSync(path.join(SELF_UNIT_DIR, 'mcard.yaml'))) {
     return SELF_UNIT_DIR;
   }
-  const lp = path.join(resolved, 'LandingPage');
+  const lp = path.join(resolved, 'PageSim');
   if (fs.existsSync(path.join(lp, 'mcard.yaml'))) return lp;
   return resolved;
 }
@@ -96,7 +96,7 @@ export function generatePenpotArchive(unitDir, options = {}) {
     files: [
       {
         id: PENPOT_FILE_ID,
-        name: 'LandingPage Navigation',
+        name: 'PageSim Navigation',
         features: [
           'fdata/path-data',
           'design-tokens/v1',
@@ -111,7 +111,7 @@ export function generatePenpotArchive(unitDir, options = {}) {
 
   entries[`files/${PENPOT_FILE_ID}.json`] = {
     id: PENPOT_FILE_ID,
-    name: 'LandingPage Navigation',
+    name: 'PageSim Navigation',
     features: [
       'fdata/path-data',
       'design-tokens/v1',

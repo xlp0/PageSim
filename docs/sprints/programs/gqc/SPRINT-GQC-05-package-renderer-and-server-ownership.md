@@ -41,7 +41,7 @@ The installed `clm-kernel@0.0.12` exports `Layer4TrellisNavigationNet`, `PlaceMC
 
 **Post-completion drift & reconciliation (2026-11-17 / 2026-11-18).** The historical pre-sprint notes below describe the planning pin `0.0.12`. The repository now pins `clm-kernel@0.0.23` (`clm-kernel/petri` + `clm-kernel/store`), and `server/mcard-modality.mjs`, `js/harness/recorder.js`, and both maintained architecture docs report `0.0.23`. `npm run check:net` passes on the workbench net (`32` Places, `66` Transitions after `BPV-01`) and on the SPA fixture net (`3` Places, `4` Transitions), and `scripts/net-to-netmcard.mjs` builds the nets cleanly on `0.0.23`.
 
-Historically at planning time, `LandingPage/package.json` and its lockfile pinned `0.0.12` while the sibling CLM workspace source reported `0.0.13`.
+Historically at planning time, `PageSim/package.json` and its lockfile pinned `0.0.12` while the sibling CLM workspace source reported `0.0.13`.
 
 Before `PR-GQC-05` landed, no PageSim file imported `Layer4TrellisNavigationNet`; `SPRINT-GQC-04` and `SPRINT-GQC-05` subsequently wired `Layer4TrellisNavigationNet` into `src/pages/responsive-lab.astro`, `server/test-run-api.mjs`, and `scripts/net-to-netmcard.mjs` alongside `CanonicalTriadBackend`.
 

@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-console.log('🚀 Using sovereign static-server builtin to serve LandingPage...');
+console.log('🚀 Using sovereign static-server builtin to serve PageSim...');
 
 const config = {
     action: 'deploy',

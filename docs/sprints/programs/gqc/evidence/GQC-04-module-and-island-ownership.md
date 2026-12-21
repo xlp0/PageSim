@@ -15,10 +15,10 @@
 
 The Responsive UI Lab separates workbench orchestration from target application navigation across two disjoint GQC-02A Petri net envelopes.
 
-1. `src/net/workbench-net.yaml` (`28` Places and `56` Transitions) models LandingPage workbench pages, query views, server request lifecycles, and target policy error states.
+1. `src/net/workbench-net.yaml` (`28` Places and `56` Transitions) models PageSim workbench pages, query views, server request lifecycles, and target policy error states.
 2. `tests/fixtures/spa-test-target.graph.json` (`3` Places and `4` Transitions) models the P0 SPA target under test inside `#mission-control-iframe`.
 3. `assertDisjointNetIds()` in `js/harness/spa-test-workflow.js` runs inside `src/pages/responsive-lab.astro` frontmatter at build or request time and rejects any shared Place ID or Transition ID between the two nets.
-4. `js/nav.js` describes PenPot frame links for LandingPage itself and is never read as a target route graph.
+4. `js/nav.js` describes PenPot frame links for PageSim itself and is never read as a target route graph.
 
 ## Page composition roots
 

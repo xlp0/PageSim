@@ -467,6 +467,7 @@
             "pbt.run.put",
             "pbt.suite.promote",
             "peer.import_binding",
+            "peer.import_revocation",
             "peer.join",
             "peer.join_decide",
             "peer.join_requests",
@@ -474,6 +475,7 @@
             "petname.list",
             "petname.set",
             "reticulum.binding_export",
+            "reticulum.identity.replace",
             "reticulum.start",
             "reticulum.status",
             "reticulum.stop",
@@ -1689,6 +1691,22 @@
           "if": {
             "properties": {
               "method": {
+                "const": "peer.import_revocation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/peer.import_revocation/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
                 "const": "peer.join"
               }
             }
@@ -1793,6 +1811,22 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/reticulum.binding_export/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "reticulum.identity.replace"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/reticulum.identity.replace/params"
               }
             }
           }
@@ -2544,7 +2578,7 @@
               "type": "string",
               "pattern": "^[0-9a-f]{40}$"
             },
-            "LandingPage": {
+            "PageSim": {
               "type": "string",
               "pattern": "^[0-9a-f]{40}$"
             }
@@ -2554,7 +2588,7 @@
             "root",
             "clm",
             "mcard-studio",
-            "LandingPage"
+            "PageSim"
           ]
         },
         "os": {
@@ -2767,6 +2801,7 @@
             "pbt.run.put",
             "pbt.suite.promote",
             "peer.import_binding",
+            "peer.import_revocation",
             "peer.join",
             "peer.join_decide",
             "peer.join_requests",
@@ -2775,6 +2810,7 @@
             "petname.set",
             "ptr.execute",
             "reticulum.binding_export",
+            "reticulum.identity.replace",
             "reticulum.start",
             "reticulum.status",
             "reticulum.stop",
@@ -3674,6 +3710,15 @@
         "applies_to": []
       },
       {
+        "name": "peer.import_revocation",
+        "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
         "name": "peer.join",
         "capability": "routing.manage",
         "streaming": false,
@@ -3730,6 +3775,15 @@
       {
         "name": "reticulum.binding_export",
         "capability": "routing.manage",
+        "streaming": false,
+        "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "reticulum.identity.replace",
+        "capability": "reticulum.identity.manage",
         "streaming": false,
         "sets": [
           "console"
@@ -3875,6 +3929,16 @@
       },
       {
         "name": "session.open",
+        "capability": null,
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "stream.cancel",
         "capability": null,
         "streaming": false,
         "sets": [
@@ -7091,6 +7155,35 @@
           "additionalProperties": false
         }
       },
+      "peer.import_revocation": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "revocation": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "revocation"
+          ],
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "required": [
+            "destination_hash",
+            "revocation"
+          ],
+          "properties": {
+            "destination_hash": {
+              "type": "string"
+            },
+            "revocation": {
+              "type": "object"
+            }
+          }
+        }
+      },
       "peer.join": {
         "params": {
           "type": "object",
@@ -7230,12 +7323,40 @@
             "revoke": {
               "type": "string",
               "pattern": "^[0-9a-f]{32}$"
+            },
+            "revoke_sibling": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
         },
         "value": {
           "type": "object"
+        }
+      },
+      "reticulum.identity.replace": {
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "value": {
+          "type": "object",
+          "required": [
+            "card",
+            "revocation"
+          ],
+          "properties": {
+            "card": {
+              "type": "object"
+            },
+            "revocation": {
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          }
         }
       },
       "reticulum.start": {
@@ -7287,6 +7408,10 @@
             },
             "install_guide": {
               "type": "string"
+            },
+            "earlier_seed_item_left": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [

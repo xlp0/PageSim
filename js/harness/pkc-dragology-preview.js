@@ -1,5 +1,5 @@
 /**
- * LandingPage Headless Dragology Preview & Read-Only ZX Projection (PKC-06 / DoD-PKC-06-03).
+ * PageSim Headless Dragology Preview & Read-Only ZX Projection (PKC-06 / DoD-PKC-06-03).
  *
  * Pure zero-DOM ES module: ZERO React, ZERO DOM APIs, ZERO ws, ZERO clm-kernel.
  */

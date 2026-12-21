@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "urn:mcard:schema:crd_landing_viewport",
   "title": "LandingViewportManifest",
-  "description": "Canonical schema for the LandingPage single-page / external-portal sample corpus and its four responsive viewport classes. Cited by SMR-09 (LandingPage distillation) and SMR-12 (Responsive Viewport Lab). The manifest is emitted by LandingPage/scripts/seed-portal-samples.mjs and describes every sample's handle, pinned snapshot hash, and per-class budgets.",
+  "description": "Canonical schema for the PageSim single-page / external-portal sample corpus and its four responsive viewport classes. Cited by SMR-09 (PageSim distillation) and SMR-12 (Responsive Viewport Lab). The manifest is emitted by PageSim/scripts/seed-portal-samples.mjs and describes every sample's handle, pinned snapshot hash, and per-class budgets.",
   "type": "object",
   "required": [
     "generator",

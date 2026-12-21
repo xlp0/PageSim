@@ -66,4 +66,4 @@ The 20-firing bound stays. Each 2 minute run already fires 38 to 66, and 10 minu
 
 - `bombadil-output/` is ignored by git, so traces stay on the machine that ran them.
 - The workbench net fires only cross-document links in the lab, because no lab code calls `reportTransition`. So a run logs `t_link_lab_to_index` and `t_link_viewer_to_lab`. `t_link_lab_to_app` opens a new tab and is skipped.
-- GitNexus `detect_changes` runs on the root repository's index. It cannot see this `LandingPage` repository's working tree, so the expected-symbol check used the unit, Playwright and Bombadil gates above instead.
+- GitNexus `detect_changes` runs on the root repository's index. It cannot see this `PageSim` repository's working tree, so the expected-symbol check used the unit, Playwright and Bombadil gates above instead.

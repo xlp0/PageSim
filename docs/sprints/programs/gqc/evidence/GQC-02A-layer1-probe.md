@@ -14,11 +14,11 @@
 
 ## Clean install verification
 
-`npm ci` ran from `<repo-root>/LandingPage` before the probe and left `git status --short` empty.
+`npm ci` ran from `<repo-root>/PageSim` before the probe and left `git status --short` empty.
 
 ## Reproduction command
 
-Run the following command from `LandingPage` after `npm ci`:
+Run the following command from `PageSim` after `npm ci`:
 
 ```bash
 node --input-type=module <<'EOF'

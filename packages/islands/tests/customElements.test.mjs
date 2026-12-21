@@ -141,5 +141,5 @@ test('forbids innerHTML and dangerouslySetInnerHTML in index.js and resolves zer
     const name = k.replace(/^.*node_modules\//, '');
     return name === 'react' || name === 'react-dom';
   });
-  assert.deepEqual(reactKeys, [], `Found react packages in LandingPage lockfile: ${reactKeys.join(', ')}`);
+  assert.deepEqual(reactKeys, [], `Found react packages in PageSim lockfile: ${reactKeys.join(', ')}`);
 });

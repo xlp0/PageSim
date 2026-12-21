@@ -11,7 +11,7 @@
 
 Ensure Node.js `>= 18` is installed, then build the Astro client and server bundles.
 
-From a standalone `PageSim/` checkout or the workspace’s `LandingPage/` directory, run the following commands.
+From a standalone `PageSim/` checkout or the workspace’s `PageSim/` directory, run the following commands.
 
 ```bash
 npm install

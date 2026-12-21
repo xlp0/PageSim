@@ -18,7 +18,7 @@ export const meta = {
   min_tests: 5,
 };
 
-const TKN_26_EVIDENCE_PATH = 'docs/sprints/_active/tkn/evidence/tkn-26-four-host-lab.json';
+const TKN_26_EVIDENCE_PATH = 'docs/sprints/programs/tkn/evidence/tkn-26-four-host-lab.json';
 const MULTICAST_GROUP = 'ff12::1:ff00:2525';
 const MULTICAST_PORT = 37512;
 

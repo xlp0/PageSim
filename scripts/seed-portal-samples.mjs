@@ -157,7 +157,7 @@ export function seed({
   }
 
   const manifest = {
-    generator: 'LandingPage/scripts/seed-portal-samples.mjs',
+    generator: 'PageSim/scripts/seed-portal-samples.mjs',
     generated_at: stamp,
     hash_algorithm: ALGORITHM,
     schema: 'card(hash, content, g_time) · handle_registry · handle_history',

@@ -1,5 +1,5 @@
 /**
- * Neutral compatibility layer for LandingPage (INV-PKG-10, INV-PKG-11).
+ * Neutral compatibility layer for PageSim (INV-PKG-10, INV-PKG-11).
  *
  * Provides the legacy view layer with MCard, CardCollection, ContentTypeInterpreter,
  * and ContentHash interfaces without any dependency on clm-kernel or mcard-studio.

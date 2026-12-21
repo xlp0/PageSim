@@ -19,7 +19,7 @@ function selfTest() {
   const signer = 'did:key:z' + encoded,
     digest = sha256('local verifier test artifact');
   const commits = Object.fromEntries(
-    ['root', 'clm', 'mcard-studio', 'LandingPage'].map((k, i) => [k, String(i).repeat(40)]),
+    ['root', 'clm', 'mcard-studio', 'PageSim'].map((k, i) => [k, String(i).repeat(40)]),
   );
   const candidate = {
     commits,

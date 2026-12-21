@@ -14,7 +14,7 @@ Following the **Cubical Logic Model**, every feature is a **self-contained modul
 ## 📁 **File Structure**
 
 ```
-LandingPage/
+PageSim/
 ├── landing.html                    # Clean, modular landing page
 ├── landing-enhanced.html           # Legacy (to be deprecated)
 ├── index.html                      # Legacy (to be deprecated)

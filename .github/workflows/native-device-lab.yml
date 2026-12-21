@@ -3,7 +3,7 @@ on:
   workflow_call:
     inputs:
       pagesim_commit:
-        description: LandingPage gitlink in the tested root commit
+        description: PageSim gitlink in the tested root commit
         required: true
         type: string
       artifact_prefix:
@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: xlp0/LandingPage
+          repository: xlp0/PageSim
           ref: ${{ inputs.pagesim_commit }}
           persist-credentials: false
       - uses: actions/setup-node@v4

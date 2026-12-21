@@ -6,7 +6,7 @@
 | BMAD Owner | Architect (`bmad-agent-architect`) and Developer (`bmad-agent-dev`) |
 | Classification | Maintained Capability Reference (`DECISIONS.tsv` row 63), distinct from operational quickstarts |
 | Operational Guide | [../04-networking/README.md](../04-networking/README.md) |
-> **Location**: [`LandingPage/docs/functionalities/04-WEBRTC-P2P-MESH-AND-REALTIME-COLLABORATION.md`](./04-WEBRTC-P2P-MESH-AND-REALTIME-COLLABORATION.md)  
+> **Location**: [`PageSim/docs/functionalities/04-WEBRTC-P2P-MESH-AND-REALTIME-COLLABORATION.md`](./04-WEBRTC-P2P-MESH-AND-REALTIME-COLLABORATION.md)  
 > **Source Directories**: [`js/modules/p2p-serverless/`](../../js/modules/p2p-serverless/README.md), [`js/modules/webrtc-dashboard/`](../../js/modules/webrtc-dashboard/README.md), [`js/modules/video-meeting/`](../../js/modules/video-meeting/README.md)  
 > **Backend Components**: [`ws-server.js`](../../ws-server.js), [`room-registry.mjs`](../../room-registry.mjs), [`room-message-handler-server.mjs`](../../room-message-handler-server.mjs)  
 > **Status**: Comprehensive Functional Specification

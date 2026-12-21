@@ -258,7 +258,7 @@ export async function executeProbeUrl(rawUrl, rawEmbedderOrigin = '') {
         method: 'GET',
         redirect: 'manual',
         signal: controller.signal,
-        headers: { 'user-agent': 'MCard-LandingPage-Probe/1.0' },
+        headers: { 'user-agent': 'MCard-PageSim-Probe/1.0' },
       });
       await response.body?.cancel?.().catch(() => {});
 

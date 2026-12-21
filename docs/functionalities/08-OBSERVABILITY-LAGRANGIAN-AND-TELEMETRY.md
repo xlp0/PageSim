@@ -6,7 +6,7 @@
 | BMAD Owner | Architect (`bmad-agent-architect`) and Test Architect |
 | Classification | Maintained Capability Reference (`DECISIONS.tsv` row 63), distinct from operational quickstarts |
 | Operational Guide | [../09-performance/README.md](../09-performance/README.md) |
-> **Location**: [`LandingPage/docs/functionalities/08-OBSERVABILITY-LAGRANGIAN-AND-TELEMETRY.md`](./08-OBSERVABILITY-LAGRANGIAN-AND-TELEMETRY.md)  
+> **Location**: [`PageSim/docs/functionalities/08-OBSERVABILITY-LAGRANGIAN-AND-TELEMETRY.md`](./08-OBSERVABILITY-LAGRANGIAN-AND-TELEMETRY.md)  
 > **Source Directories**: [`js/observability/`](../../js/observability), [`js/telemetry/`](../../js/telemetry)  
 > **Key Implementations**: `lagrangian.js` (retired in `FRO-05`; canonical engine lives in `mcard-studio` `lagrangianEngine.ts`), [`fibration-dashboard.js`](../../js/observability/fibration-dashboard.js), [`faro-collector.js`](../../js/telemetry/faro-collector.js)  
 > **Status**: Comprehensive Functional Specification

@@ -253,7 +253,7 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
           law: item.law,
           fault: item.fault,
           shrunk_trace_digest: shrunkDigest,
-          spec_path: 'LandingPage/tests/features/tkn-bombadil-promoted.spec.js',
+          spec_path: 'PageSim/tests/features/tkn-bombadil-promoted.spec.js',
           test_title: item.testTitle,
         });
       }

@@ -1,5 +1,5 @@
 {
-  "generated_from": "LandingPage/clm-registry.yaml + docs/sprints/programs/cdo/fibers/",
+  "generated_from": "PageSim/clm-registry.yaml + docs/sprints/programs/cdo/fibers/",
   "registry": {
     "version": "2.0.0",
     "registry_url": "https://henry.pkc.pub/clm",

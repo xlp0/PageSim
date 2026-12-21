@@ -78,7 +78,7 @@ The **CLM Iframe Architecture** implements the Cubical Logic Model using iframe-
 ## 📁 File Structure
 
 ```
-LandingPage/
+PageSim/
 ├── index-clm.html                    # Main page with CLM architecture
 ├── clm-registry.yaml                 # Component registry (YAML)
 ├── js/

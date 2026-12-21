@@ -10,7 +10,7 @@
 
 ## Playwright baseline
 
-Run on 2026-11-17 at LandingPage `3fb2cb8`, with 37 uncommitted paths in the working tree, using Playwright 1.64.1. The command was `npx playwright test --project=smoke --project=components --project=features --reporter=json`, and it took 127 seconds.
+Run on 2026-11-17 at PageSim `3fb2cb8`, with 37 uncommitted paths in the working tree, using Playwright 1.64.1. The command was `npx playwright test --project=smoke --project=components --project=features --reporter=json`, and it took 127 seconds.
 
 | Result | Count |
 | --- | ---: |
@@ -116,17 +116,17 @@ On 2026-11-17 the operator approved installing Bombadil at its latest version. T
 
 ### Install incident and repair
 
-The first `npm install` ran inside LandingPage. The parent repository's `package.json` declares LandingPage as an npm workspace, so npm treated the parent repository as the project root.
+The first `npm install` ran inside PageSim. The parent repository's `package.json` declares PageSim as an npm workspace, so npm treated the parent repository as the project root.
 
 - The install hoisted Bombadil into the root `node_modules` and the root `package-lock.json`. That adds 11 lines.
-- It left LandingPage's own `package-lock.json` without Bombadil. LandingPage's own CI runs `npm ci` against that file, so CI would have failed.
-- It reconciled the whole root workspace and pruned LandingPage's standalone `node_modules` to 23 entries. The built server then crashed on start, because `clsx` resolved to the root's CommonJS `clsx@1.1.1` instead of LandingPage's `clsx@2.1.1`.
+- It left PageSim's own `package-lock.json` without Bombadil. PageSim's own CI runs `npm ci` against that file, so CI would have failed.
+- It reconciled the whole root workspace and pruned PageSim's standalone `node_modules` to 23 entries. The built server then crashed on start, because `clsx` resolved to the root's CommonJS `clsx@1.1.1` instead of PageSim's `clsx@2.1.1`.
 
 The repair had two steps.
 
-- **Standalone lock.** LandingPage's `package-lock.json` was regenerated from a copy of LandingPage's manifests outside the parent workspace. Apart from the Bombadil entry it is identical to the previous lock, and `npm ci --dry-run` accepts it.
-- **Standalone install.** `npm ci --workspaces=false` reinstalled LandingPage's packages from that lock. Compared with the pre-install inventory in `node_modules/.package-lock.json`, Bombadil was added and no version changed. The four links to LandingPage's own `packages/*` workspaces are not recreated with `--workspaces=false`, and nothing in `src`, `js`, `server`, `scripts` or `tests` imports them. The build, 210 of 210 unit tests and a server boot passed afterwards.
+- **Standalone lock.** PageSim's `package-lock.json` was regenerated from a copy of PageSim's manifests outside the parent workspace. Apart from the Bombadil entry it is identical to the previous lock, and `npm ci --dry-run` accepts it.
+- **Standalone install.** `npm ci --workspaces=false` reinstalled PageSim's packages from that lock. Compared with the pre-install inventory in `node_modules/.package-lock.json`, Bombadil was added and no version changed. The four links to PageSim's own `packages/*` workspaces are not recreated with `--workspaces=false`, and nothing in `src`, `js`, `server`, `scripts` or `tests` imports them. The build, 210 of 210 unit tests and a server boot passed afterwards.
 
 The root `package-lock.json` keeps its 11 added lines, which describe the root workspace correctly. The root `node_modules` was reconciled to the root lock by the first install. mcard-studio's `node_modules` was not touched.
 
-Future installs in LandingPage must run with `--workspaces=false`, or in a standalone checkout.
+Future installs in PageSim must run with `--workspaces=false`, or in a standalone checkout.

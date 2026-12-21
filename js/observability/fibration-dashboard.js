@@ -14,7 +14,7 @@ import { renderFunctionalityRadar, renderWebVitalsSeries, renderBudgetBars } fro
 
 export const FALLBACK_ASSESSMENT_UNITS = [
   {
-    unit: 'LandingPage',
+    unit: 'PageSim',
     tau: {
       platform: 'web',
       form_factor: 'desktop',
@@ -395,7 +395,7 @@ export class FibrationDashboard {
       normalized_witness_density: 0.88
     };
     await renderFunctionalityRadar(radarCanvas, funcMetrics, {
-      label: unitData?.unit || archetypeData?.name || 'LandingPage'
+      label: unitData?.unit || archetypeData?.name || 'PageSim'
     });
 
     // 3. Render Web Vitals Series

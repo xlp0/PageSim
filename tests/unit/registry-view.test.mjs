@@ -22,7 +22,7 @@ const FIXTURE = [
     title: 'Dragology Algebra and TFZ LLM',
     handle: 'urn:pcard:sprint:PKC-06',
     card_type: 'pcard',
-    dod: { state: 'sealed', total: 5, vcard_refs: ['LandingPage/PkcCardIsland'] }
+    dod: { state: 'sealed', total: 5, vcard_refs: ['PageSim/PkcCardIsland'] }
   },
   {
     code: 'PKC-01',
@@ -36,7 +36,7 @@ const FIXTURE = [
     title: 'Fiber Certification',
     handle: 'urn:pcard:sprint:CDO-16',
     card_type: 'pcard',
-    dod: { state: 'sealed', total: 4, vcard_refs: ['LandingPage/witness'] }
+    dod: { state: 'sealed', total: 4, vcard_refs: ['PageSim/witness'] }
   },
   {
     code: 'lowercase_code',
@@ -62,7 +62,7 @@ describe('DCI-01 registry-view pure helpers', () => {
     assert.equal(matchesQuery(pkc06, '   '), true);
     assert.equal(matchesQuery(pkc06, 'pkc-06'), true);
     assert.equal(matchesQuery(pkc06, 'tfz llm'), true);
-    assert.equal(matchesQuery(pkc06, 'landingpage'), true);
+    assert.equal(matchesQuery(pkc06, 'pagesim'), true);
     assert.equal(matchesQuery(pkc06, 'nonexistent'), false);
   });
 
@@ -80,7 +80,7 @@ describe('DCI-01 registry-view pure helpers', () => {
       ['PKC-06', 'PKC-01']
     );
     assert.deepEqual(
-      filterSprints(FIXTURE, { query: 'landingpage' }).map((s) => s.code),
+      filterSprints(FIXTURE, { query: 'pagesim' }).map((s) => s.code),
       ['PKC-06', 'CDO-16']
     );
     assert.deepEqual(
@@ -109,10 +109,10 @@ describe('DCI-01 registry-view pure helpers', () => {
 
   it('parseRegistryUrlState validates state and program and drops unknown values', () => {
     const programs = ['CDO', 'ORC', 'PKC'];
-    assert.deepEqual(parseRegistryUrlState('?state=sealed&program=PKC&q=landingpage', { programs }), {
+    assert.deepEqual(parseRegistryUrlState('?state=sealed&program=PKC&q=pagesim', { programs }), {
       state: 'sealed',
       program: 'PKC',
-      query: 'landingpage'
+      query: 'pagesim'
     });
     assert.deepEqual(parseRegistryUrlState('?state=foo&program=NOPE&q=abc', { programs }), {
       state: '',

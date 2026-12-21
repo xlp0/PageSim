@@ -215,7 +215,7 @@ ${navHtmlItems}
 
 if (process.argv[1] && process.argv[1].endsWith('penpot-render.mjs')) {
   const args = process.argv.slice(2);
-  let unitDir = 'LandingPage';
+  let unitDir = 'PageSim';
   let penpotFile = null;
 
   for (let i = 0; i < args.length; i++) {

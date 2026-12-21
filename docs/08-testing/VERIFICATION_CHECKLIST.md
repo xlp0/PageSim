@@ -9,7 +9,7 @@
 
 ## Current Release Gate Checklist (`Program GQC`)
 
-Run all automated gates from the repository root (`LandingPage/`) before approving release or sprint graduation:
+Run all automated gates from the repository root (`PageSim/`) before approving release or sprint graduation:
 
 - [x] **Petri Net Parity** via `npm run check:net` (`src/net/workbench-net.yaml` and `tests/fixtures/spa-test-target.graph.json`)
 - [x] **Package and Endpoint Parity** via `node scripts/check-package-source-parity.mjs`

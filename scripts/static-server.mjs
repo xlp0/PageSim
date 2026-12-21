@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Built-in static server executor for LandingPage.
+ * Built-in static server executor for PageSim.
  * Replaces retired legacy builtin without external runtime dependency.
  */
 export async function executeStaticServer(config, context = {}, chapterDir = '.') {

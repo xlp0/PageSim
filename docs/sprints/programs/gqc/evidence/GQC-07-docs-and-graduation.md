@@ -25,7 +25,7 @@
 
 ## Historical verification performed on 2026-11-17
 
-Environment: macOS (darwin), Node v26.13.1, repository `LandingPage` at branch `main`, worktree HEAD `3fb2cb8` plus the repairs below. Browser lanes were not re-run; `npm run check:playwright-discovery` lists projects without executing them.
+Environment: macOS (darwin), Node v26.13.1, repository `PageSim` at branch `main`, worktree HEAD `3fb2cb8` plus the repairs below. Browser lanes were not re-run; `npm run check:playwright-discovery` lists projects without executing them.
 
 | Command | Result | What it proves |
 | --- | --- | --- |

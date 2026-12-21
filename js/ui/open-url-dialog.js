@@ -1,5 +1,5 @@
 /**
- * Accessible in-page dialog prompt for external LandingPage URLs (SPRINT-DCI-04).
+ * Accessible in-page dialog prompt for external PageSim URLs (SPRINT-DCI-04).
  */
 
 export function requestExternalUrl(dialog, { validate, returnFocusTo } = {}) {

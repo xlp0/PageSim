@@ -6,7 +6,7 @@
 | BMAD Owner | Architect (`bmad-agent-architect`) and Product Manager (`bmad-agent-pm`) |
 | Classification | Maintained Capability Reference (`DECISIONS.tsv` row 63), distinct from operational quickstarts |
 | Operational Guide | [../01-architecture/landing-page-architecture.md](../01-architecture/landing-page-architecture.md) |
-> **Location**: [`LandingPage/docs/functionalities/00-OVERVIEW-AND-FUNCTIONALITY-MAP.md`](./00-OVERVIEW-AND-FUNCTIONALITY-MAP.md)  
+> **Location**: [`PageSim/docs/functionalities/00-OVERVIEW-AND-FUNCTIONALITY-MAP.md`](./00-OVERVIEW-AND-FUNCTIONALITY-MAP.md)  
 > **Target Project**: [`PageSim`](../../README.md) (`pkc-landing-page-monorepo`)\
 > **Status**: Comprehensive Functional Specification  
 > **Related Architecture**: [`docs/01-architecture/`](../01-architecture/README.md)

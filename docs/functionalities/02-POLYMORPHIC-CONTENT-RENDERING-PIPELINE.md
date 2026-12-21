@@ -6,7 +6,7 @@
 | BMAD Owner | Developer (`bmad-agent-dev`) and Architect (`bmad-agent-architect`) |
 | Classification | Maintained Capability Reference (`DECISIONS.tsv` row 63), distinct from operational quickstarts |
 | Operational Guide | [../03-data-management/CONTENT_RENDERING_SYSTEM.md](../03-data-management/CONTENT_RENDERING_SYSTEM.md) |
-> **Location**: [`LandingPage/docs/functionalities/02-POLYMORPHIC-CONTENT-RENDERING-PIPELINE.md`](./02-POLYMORPHIC-CONTENT-RENDERING-PIPELINE.md)  
+> **Location**: [`PageSim/docs/functionalities/02-POLYMORPHIC-CONTENT-RENDERING-PIPELINE.md`](./02-POLYMORPHIC-CONTENT-RENDERING-PIPELINE.md)  
 > **Source Directory**: [`js/renderers/`](../../js/renderers)  
 > **Primary Classes**: [`RendererRegistry`](../../js/renderers/RendererRegistry.js), [`BaseRenderer`](../../js/renderers/BaseRenderer.js), [`MarkdownRenderer`](../../js/renderers/MarkdownRenderer.js), [`LatexRenderer`](../../js/renderers/LatexRenderer.js), [`AudioRenderer`](../../js/renderers/AudioRenderer.js), [`VideoRenderer`](../../js/renderers/VideoRenderer.js), [`PDFRenderer`](../../js/renderers/PDFRenderer.js)  
 > **Status**: Comprehensive Functional Specification

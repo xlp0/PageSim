@@ -33,7 +33,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const EXPECTED_KERNEL_INTEGRITY =
   'sha512-TaQTfatXItLfVMva+oVDGtyu1ZhgR5oVjmXowbSy5xD/zO1yma1kR1+QlxL/IfD/vy6aizXTaNNb8KPcFV33Gg==';
 
-test('KC-01: clm-kernel@0.0.33 metadata subpaths and LandingPage lockfile integrity are authentic', () => {
+test('KC-01: clm-kernel@0.0.33 metadata subpaths and PageSim lockfile integrity are authentic', () => {
   const pkgJsonPath = findPackageJSON('clm-kernel', import.meta.url);
   const pkgDir = path.dirname(pkgJsonPath);
   const installedPkg = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
@@ -117,7 +117,7 @@ test('KC-02: runConsumerConformance passes on Node SQLite MCardFileSystem with z
 
   const report = await runConsumerConformance(fixture, {
     runtime: 'node',
-    author: primitivesKernel.AgentDid.create('did:key:z6MkLandingPageConformance'),
+    author: primitivesKernel.AgentDid.create('did:key:z6MkPageSimConformance'),
     runtimeFixtures: { registerRuntimeBackends }
   });
 

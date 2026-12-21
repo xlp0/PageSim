@@ -11,7 +11,7 @@
 
 Requires Node.js `>= 22.15.0` (Node `24` LTS recommended) and npm `>= 10.0.0`.
 
-From a standalone `PageSim/` checkout or the workspace’s `LandingPage/` directory, run the following commands.
+From a standalone `PageSim/` checkout or the workspace’s `PageSim/` directory, run the following commands.
 
 ```bash
 npm install
@@ -63,7 +63,7 @@ npm run test:conformance
 ## Repository Structure
 
 ```text
-LandingPage/
+PageSim/
 ├── astro.config.mjs              # Astro 7.4.2 + @astrojs/node middleware + @astrojs/preact
 ├── ws-server.js                  # Sole supported Express + WS + Astro middleware server (:3000)
 ├── package.json                  # Scripts and pinned dependencies (clm-kernel@0.0.33)

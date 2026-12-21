@@ -1,4 +1,4 @@
-# LandingPage — Retired Island Tombstones & ULR-06 Retirement Dependency Ledger
+# PageSim — Retired Island Tombstones & ULR-06 Retirement Dependency Ledger
 # (EPIC-SMR · SMR-13, DoD-SMR-13-02; EPIC-ULR · ULR-06, DoD-ULR-06-01..07)
 #
 # G-Set retirement, not blind deletion. Each entry is a dependency-audited ledger row:
@@ -17,11 +17,11 @@ islands:
   - id: responsive-lab
     artifact: responsive-lab.html
     source: src/pages/responsive-lab.astro  # served at /responsive-lab.html; migrated by c7b78c6 (GQC-02B)
-    successor: "LandingPage: active Astro responsive lab (Program SSG); Studio portal import/card workbench"
+    successor: "PageSim: active Astro responsive lab (Program SSG); Studio portal import/card workbench"
     invariant: INV-SMR-06
     load_bearing: true
     disposition: tombstone
-    owner: "LandingPage -> mcard-studio (Sally / Amelia)"
+    owner: "PageSim -> mcard-studio (Sally / Amelia)"
     migration_test: "npm --prefix mcard-studio test -- tests/portal-samples-Triad-load.test.ts"
     routes:
       - "index.html (nav links + control buttons)"
@@ -45,7 +45,7 @@ islands:
       - tests/features/style-audit.spec.js
       - tests/features/penpot-navigation.spec.js
     note: >-
-      LandingPage owns the sole active responsive viewport verification lab
+      PageSim owns the sole active responsive viewport verification lab
       under Program SSG; mcard-studio owns card workbench rendering and portal
       sample import. The page itself stays reachable from landing page
       navigation and Playwright suites during active Program SSG.
@@ -57,7 +57,7 @@ islands:
     invariant: INV-SMR-07
     load_bearing: true
     disposition: tombstone
-    owner: "LandingPage -> mcard-studio (Winston / Amelia)"
+    owner: "PageSim -> mcard-studio (Winston / Amelia)"
     migration_test: "npm --prefix mcard-studio run check:gates"
     routes:
       - "clm-registry.yaml (/fiber-conformance.html)"
@@ -82,7 +82,7 @@ islands:
     invariant: INV-SMR-07
     load_bearing: true
     disposition: tombstone
-    owner: "LandingPage -> mcard-studio (Winston / Amelia)"
+    owner: "PageSim -> mcard-studio (Winston / Amelia)"
     migration_test: "npm --prefix mcard-studio run check:gates"
     routes:
       - "clm-registry.yaml (/fiber-inspector.html)"
@@ -105,7 +105,7 @@ islands:
     invariant: INV-SMR-07
     load_bearing: true
     disposition: tombstone
-    owner: "LandingPage -> mcard-studio (John / Quinn)"
+    owner: "PageSim -> mcard-studio (John / Quinn)"
     migration_test: "npm --prefix mcard-studio run check:gates"
     routes:
       - "clm-registry.yaml (/sprint-registry.html)"
@@ -124,7 +124,7 @@ islands:
     invariant: INV-SMR-01
     load_bearing: false
     disposition: retired
-    owner: "LandingPage -> mcard-studio (Sally / Amelia)"
+    owner: "PageSim -> mcard-studio (Sally / Amelia)"
     migration_test: "npm run check:net && npm run test:unit"
     routes: []
     imports: []
@@ -144,8 +144,8 @@ islands:
     invariant: INV-ULR-03
     load_bearing: true
     disposition: tombstone
-    owner: "LandingPage -> mcard-studio (Sally / Paige)"
-    migration_test: "node --test LandingPage/tests/single-page-mcard.test.mjs"
+    owner: "PageSim -> mcard-studio (Sally / Paige)"
+    migration_test: "node --test PageSim/tests/single-page-mcard.test.mjs"
     routes:
       - "js/components/HeroContentComponent.js (href pkc-docs-index.html)"
       - "clm-registry.yaml (/pkc-docs-index.html)"
@@ -162,12 +162,12 @@ islands:
 
   - id: clm-registry
     artifact: clm-registry.yaml
-    successor: "LandingPage/data/samples/portal_samples_manifest.yaml"
+    successor: "PageSim/data/samples/portal_samples_manifest.yaml"
     invariant: INV-ULR-03
     load_bearing: true
     disposition: retain
-    owner: "LandingPage (Amelia / Quinn)"
-    migration_test: "node --test LandingPage/tests/single-page-mcard.test.mjs"
+    owner: "PageSim (Amelia / Quinn)"
+    migration_test: "node --test PageSim/tests/single-page-mcard.test.mjs"
     routes:
       - "ws-server.js (/clm-registry.yaml static & fiber routes)"
     imports:
@@ -185,12 +185,12 @@ islands:
 
   - id: ws-server
     artifact: ws-server.js
-    successor: "LandingPage/server/mcard-api.mjs (mounted by ws-server.js)"
+    successor: "PageSim/server/mcard-api.mjs (mounted by ws-server.js)"
     invariant: INV-ULR-05
     load_bearing: true
     disposition: retain
-    owner: "LandingPage (Winston / Amelia)"
-    migration_test: "node --test LandingPage/tests/single-page-mcard.test.mjs"
+    owner: "PageSim (Winston / Amelia)"
+    migration_test: "node --test PageSim/tests/single-page-mcard.test.mjs"
     routes:
       - "Dockerfile (CMD node ws-server.js)"
       - "playwright.config.js (webServer command)"
@@ -206,7 +206,7 @@ islands:
       - index.js (package main entrypoint)
       - package.json (files, scripts.dev, scripts.ws-server)
       - playwright.config.js (webServer)
-    note: "Primary HTTP/WebSocket host entrypoint for LandingPage package and Playwright webServer."
+    note: "Primary HTTP/WebSocket host entrypoint for PageSim package and Playwright webServer."
 
   - id: room-registry
     artifact: room-registry.mjs
@@ -214,8 +214,8 @@ islands:
     invariant: INV-SMR-07
     load_bearing: true
     disposition: retain
-    owner: "LandingPage (Winston / Amelia)"
-    migration_test: "node --test LandingPage/tests/single-page-mcard.test.mjs"
+    owner: "PageSim (Winston / Amelia)"
+    migration_test: "node --test PageSim/tests/single-page-mcard.test.mjs"
     routes: []
     imports:
       - "ws-server.js (import)"
@@ -239,8 +239,8 @@ islands:
     invariant: INV-SMR-07
     load_bearing: true
     disposition: retain
-    owner: "LandingPage (Winston / Amelia)"
-    migration_test: "node --test LandingPage/tests/single-page-mcard.test.mjs"
+    owner: "PageSim (Winston / Amelia)"
+    migration_test: "node --test PageSim/tests/single-page-mcard.test.mjs"
     routes: []
     imports:
       - "ws-server.js (import)"

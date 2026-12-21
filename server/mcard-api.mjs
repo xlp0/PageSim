@@ -391,7 +391,7 @@ router.get('/stats', (req, res) => {
     engine: 'CanonicalTriadBackend (3-table, 3-column Triad SQLite)',
     hashProvider: 'clm-kernel (npm module)',
     defaultAlgorithm: DEFAULT_ALGORITHM,
-    package: 'LandingPage',
+    package: 'PageSim',
   });
 });
 

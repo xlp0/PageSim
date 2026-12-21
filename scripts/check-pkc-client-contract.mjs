@@ -104,7 +104,7 @@ function walkClientFiles(dir, out = []) {
   return out;
 }
 
-export function verifyLandingPageClientContract(rootDir = LANDING_ROOT, { buildFirst = true } = {}) {
+export function verifyPageSimClientContract(rootDir = LANDING_ROOT, { buildFirst = true } = {}) {
   runNegativeControls();
 
   const wsPath = path.join(rootDir, 'ws-server.js');
@@ -122,7 +122,7 @@ export function verifyLandingPageClientContract(rootDir = LANDING_ROOT, { buildF
 
   const astroDir = path.join(rootDir, 'dist', 'client', '_astro');
   const builtFiles = walkClientFiles(astroDir);
-  assert.ok(builtFiles.length > 0, 'Expected non-empty LandingPage dist/client/_astro bundle');
+  assert.ok(builtFiles.length > 0, 'Expected non-empty PageSim dist/client/_astro bundle');
 
   const packageFiles = walkClientFiles(path.join(rootDir, 'packages'));
   const clientSources = [
@@ -162,7 +162,7 @@ export function runSelfTest(rootDir = LANDING_ROOT) {
   fs.writeFileSync(canaryPath, "import React from 'react';\nexport const leak = React;\n", 'utf8');
   let caught = false;
   try {
-    verifyLandingPageClientContract(rootDir, { buildFirst: false });
+    verifyPageSimClientContract(rootDir, { buildFirst: false });
   } catch (err) {
     if (String(err?.message ?? err).includes('__tkn15_react_selftest__.ts') && String(err?.message ?? err).includes('react')) {
       caught = true;
@@ -177,7 +177,7 @@ export function runSelfTest(rootDir = LANDING_ROOT) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const selfTest = process.argv.includes('--self-test');
-  const report = verifyLandingPageClientContract(LANDING_ROOT, { buildFirst: true });
+  const report = verifyPageSimClientContract(LANDING_ROOT, { buildFirst: true });
   if (selfTest) {
     runSelfTest(LANDING_ROOT);
     console.log(

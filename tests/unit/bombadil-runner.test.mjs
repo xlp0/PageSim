@@ -152,7 +152,7 @@ test('reports a Bombadil binary that cannot start as a setup failure', async () 
 
 test('finds a hoisted Bombadil binary above the repository and prefers BOMBADIL_BIN', () => {
   const workspace = tempDir();
-  const repoRoot = path.join(workspace, 'LandingPage');
+  const repoRoot = path.join(workspace, 'PageSim');
   fs.mkdirSync(repoRoot);
   const hoisted = path.join(workspace, 'node_modules', '.bin', 'bombadil');
   fs.mkdirSync(path.dirname(hoisted), { recursive: true });

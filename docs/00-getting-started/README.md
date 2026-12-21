@@ -7,7 +7,7 @@
 | Source of Truth | [`package.json`](../../package.json), [`ws-server.js`](../../ws-server.js), and [`astro.config.mjs`](../../astro.config.mjs) |
 | Drift Gate | `npm run docs:check` |
 
-Welcome to the **PageSim, Universal 4-Modality MCard Browser, and Responsive Test Workbench** (`LandingPage/`).
+Welcome to the **PageSim, Universal 4-Modality MCard Browser, and Responsive Test Workbench** (`PageSim/`).
 
 ## Quick Run (60 Seconds)
 

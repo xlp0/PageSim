@@ -15,7 +15,7 @@ The repository contains three distinct UI roles that must never be conflated:
 
 1. **Workbench pages.** `responsive-lab.html` and top-level `index.html` host the testing controls, viewport stage, target selector, recording ribbon, and conformance panel.
 2. **Single-page MCard viewer.** `index.html?noredirect=1` mounts `js/landing-page-mcard.js` to inspect four MCard content modalities (`markdown`, `TextMarkup`, `webapp`, and `binary`). Viewing an MCard card is not SPA route-graph testing.
-3. **Target applications.** The iframe `#mission-control-iframe` inside `responsive-lab.html` loads a target application under test. A target application has its own Petri net of Pages (Places) and Functional Links (Transitions), separate from the workbench net and separate from LandingPage's `js/nav.js`.
+3. **Target applications.** The iframe `#mission-control-iframe` inside `responsive-lab.html` loads a target application under test. A target application has its own Petri net of Pages (Places) and Functional Links (Transitions), separate from the workbench net and separate from PageSim's `js/nav.js`.
 
 ## HTML census across the repository
 
@@ -44,13 +44,13 @@ Excluding `node_modules`, `playwright-report`, and `test-results`, the repositor
 
 ### PenPot navigation inventory
 
-`design/landing-navigation.penpot` generates `js/nav.js` with `PENPOT_GRAPH_HASH` `7fc5562f37de5880c28963dfbfeb7b976cafb6feb6e8698078528a9d63a41fb4` and `PENPOT_ARCHIVE_HASH` `e4d0e5fd22a754d51d60c7609cfefc92249b93b53edf5826cbfb1e57548f18ad`. It defines 3 LandingPage frames and 4 click interactions:
+`design/landing-navigation.penpot` generates `js/nav.js` with `PENPOT_GRAPH_HASH` `7fc5562f37de5880c28963dfbfeb7b976cafb6feb6e8698078528a9d63a41fb4` and `PENPOT_ARCHIVE_HASH` `e4d0e5fd22a754d51d60c7609cfefc92249b93b53edf5826cbfb1e57548f18ad`. It defines 3 PageSim frames and 4 click interactions:
 
 - `d7570000-0000-8000-8000-000000000011` (`Home`, `index.html`, starting frame) links to `app.html` (`Mission Control`) and `responsive-lab.html` (`Responsive UI Lab`).
 - `d7570000-0000-8000-8000-000000000012` (`Mission Control`, `app.html`) links back to `index.html` (`Home`).
 - `d7570000-0000-8000-8000-000000000013` (`Responsive UI Lab`, `responsive-lab.html`) links back to `index.html` (`Home`).
 
-This graph describes LandingPage workbench routes only. External MPA target assessment via PenPot is marked `optional` (`targetType: "mpa-candidate"`), excluded from the P0 SPA coverage denominator, and deferred to `SPRINT-GQC-05`.
+This graph describes PageSim workbench routes only. External MPA target assessment via PenPot is marked `optional` (`targetType: "mpa-candidate"`), excluded from the P0 SPA coverage denominator, and deferred to `SPRINT-GQC-05`.
 
 ### Responsive Lab target and fixture inventory
 

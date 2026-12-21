@@ -4,7 +4,7 @@
   "timestamp": "2025-12-04T06:55:47Z",
   "test_run": 15,
   "status": "failure",
-  "github_actions_url": "https://github.com/xlp0/LandingPage/actions/runs/19920384403",
+  "github_actions_url": "https://github.com/xlp0/PageSim/actions/runs/19920384403",
   "commit_sha": "2dee8fd780ec6b505e0da03c9801928a0dffd854",
   "branch": "main",
   "actor": "alessandrorumampuk"

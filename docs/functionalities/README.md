@@ -8,9 +8,9 @@
 | Source of Truth | [../01-architecture/landing-page-architecture.md](../01-architecture/landing-page-architecture.md), [../../package.json](../../package.json), and linked runtime modules |
 | Operational Guide | [../00-getting-started/START_HERE.md](../00-getting-started/START_HERE.md) |
 
-> **Location**: [`LandingPage/docs/functionalities/README.md`](./README.md)  
+> **Location**: [`PageSim/docs/functionalities/README.md`](./README.md)  
 > **Platform**: GovTech OS / Personal Knowledge Container (`pkc-landing-page-monorepo`)  
-> **Target Base**: [`LandingPage/`](../../README.md)  
+> **Target Base**: [`PageSim/`](../../README.md)  
 > **Status**: Comprehensive Functional Documentation
 
 ---

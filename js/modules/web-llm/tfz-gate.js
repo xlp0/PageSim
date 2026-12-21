@@ -1,5 +1,5 @@
 /**
- * TFZ Zero-Lease Gate & Outbound Disclosure Policy for LandingPage Web-LLM (PKC-06 / DoD-PKC-06-03).
+ * TFZ Zero-Lease Gate & Outbound Disclosure Policy for PageSim Web-LLM (PKC-06 / DoD-PKC-06-03).
  *
  * Pure browser-safe ES module: ZERO React, ZERO Node built-ins, ZERO ws, ZERO clm-kernel.
  */

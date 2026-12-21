@@ -25,7 +25,7 @@ test.describe('Root Page Characterization for index.html', () => {
       await expect(nav).toBeVisible();
       await expect(nav).toHaveAttribute('id', 'penpot-site-nav');
 
-      const host = page.getByRole('region', { name: 'Active LandingPage MCard' });
+      const host = page.getByRole('region', { name: 'Active PageSim MCard' });
       await expect(host).toBeVisible();
       await expect(host).toHaveAttribute('id', 'single-page-mcard-host');
       await expect(page.locator('#mcard-sovereign-pill')).toBeVisible();

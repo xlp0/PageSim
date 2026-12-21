@@ -2,9 +2,9 @@
  * penpot-screens.mjs
  * Sprint CDO-15: Visual wireframe builders for Penpot Navigation SSOT.
  * Faithfully mirrors the actual content, layout, cards, and UI components of:
- * - LandingPage/index.html (GovTech Platform & Mission Control Overview)
- * - LandingPage/app.html (MCard Manager Cockpit & Telemetry Viewport)
- * - LandingPage/responsive-lab.html (Responsive UI Lab & Viewport Workbench)
+ * - PageSim/index.html (GovTech Platform & Mission Control Overview)
+ * - PageSim/app.html (MCard Manager Cockpit & Telemetry Viewport)
+ * - PageSim/responsive-lab.html (Responsive UI Lab & Viewport Workbench)
  */
 
 export function createRectShape({ id, name, parentId, frameId, pageId, x, y, width, height, fillColor, fillOpacity = 1, strokes = [], radius = 0 }) {
@@ -99,7 +99,7 @@ export function createTextShape({ id, name, parentId, frameId, pageId, x, y, wid
   };
 }
 
-// ── Screen Builders based on actual LandingPage HTML files ───────────────────
+// ── Screen Builders based on actual PageSim HTML files ───────────────────
 
 export function buildIndexHtmlShapes(r, xOffset, pageId) {
   const shapes = [];
@@ -1918,7 +1918,7 @@ export function buildResponsiveLabShapes(r, xOffset, pageId) {
     strokes: [{ strokeColor: '#334155', strokeWidth: 1, strokeOpacity: 1, strokeStyle: 'solid', strokeAlignment: 'inner' }],
   }));
 
-  // Miniature LandingPage Card Grid inside Mockup Screen
+  // Miniature PageSim Card Grid inside Mockup Screen
   shapes.push(createTextShape({
     id: p(seq++),
     name: 'Mini Nav Title',

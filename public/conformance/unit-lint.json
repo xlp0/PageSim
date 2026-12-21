@@ -1,7 +1,7 @@
 {
   "status": "success",
   "command": "unit lint",
-  "unit": "LandingPage",
+  "unit": "PageSim",
   "role": "meta-portal-deployment-unit",
   "archetype": "meta_portal_surface",
   "safety": {
@@ -123,7 +123,7 @@
   ],
   "unwitnessed_triples": 0,
   "self_refinement": {
-    "subject": "mcard:deployment-unit:LandingPage",
+    "subject": "mcard:deployment-unit:PageSim",
     "stages": [
       "capture",
       "assess",
@@ -137,5 +137,5 @@
     "note": "closure is one certified turn, not a shipped feature (INV-CDO-32)"
   },
   "correctness_note": "correctness is the C-layer runtime facet, distinct from the A-layer consistency of its specification",
-  "subject_check": "turn subject must be 'mcard:deployment-unit:LandingPage'"
+  "subject_check": "turn subject must be 'mcard:deployment-unit:PageSim'"
 }

@@ -6,7 +6,7 @@
 | BMAD Owner | Developer (`bmad-agent-dev`) |
 | Classification | Maintained Capability Reference (`DECISIONS.tsv` row 63), distinct from operational quickstarts |
 | Operational Guide | [../06-components/README.md](../06-components/README.md) |
-> **Location**: [`LandingPage/docs/functionalities/07-IN-BROWSER-AI-AND-WEB-LLM-RUNTIME.md`](./07-IN-BROWSER-AI-AND-WEB-LLM-RUNTIME.md)  
+> **Location**: [`PageSim/docs/functionalities/07-IN-BROWSER-AI-AND-WEB-LLM-RUNTIME.md`](./07-IN-BROWSER-AI-AND-WEB-LLM-RUNTIME.md)  
 > **Source Directory**: [`js/modules/web-llm/`](../../js/modules/web-llm)  
 > **Core Engine**: [`@mlc-ai/web-llm`](https://github.com/mlc-ai/web-llm)  
 > **Status**: Comprehensive Functional Specification

@@ -1,5 +1,5 @@
 /**
- * SMR-09 — Three-state External Website LandingPage URL Membrane.
+ * SMR-09 — Three-state External Website PageSim URL Membrane.
  *
  * State 1 — Online & frameable   → live sandboxed embed.
  * State 2 — Online & blocking    → pinned CAS Snapshot Gateway Card + launch CTA.
@@ -26,7 +26,7 @@ export function renderSandboxedFrame(url, { nonce = null } = {}) {
   return [
     `<iframe class="mcard-portal-frame" src="${escapeAttr(url)}"`,
     ` sandbox="${SANDBOX_ATTRIBUTES}" referrerpolicy="no-referrer"${nonceAttr}`,
-    ` loading="lazy" title="External LandingPage (sandboxed)"></iframe>`,
+    ` loading="lazy" title="External PageSim (sandboxed)"></iframe>`,
   ].join('');
 }
 
@@ -34,7 +34,7 @@ export function renderSandboxedFrame(url, { nonce = null } = {}) {
 export function renderGatewayCard({ url = '', snapshotHash = null, reason = 'blocked', launchLabel = '↗ Launch External Website' } = {}) {
   return [
     `<section class="mcard-snapshot-gateway" data-state="snapshot" data-reason="${escapeAttr(reason)}">`,
-    `<header><h2>External LandingPage</h2><p class="mcard-gateway-url">${escapeAttr(url)}</p></header>`,
+    `<header><h2>External PageSim</h2><p class="mcard-gateway-url">${escapeAttr(url)}</p></header>`,
     `<p class="mcard-gateway-notice">This site refuses framing (<code>${escapeAttr(reason)}</code>). `,
     `Showing the pinned content-addressable snapshot instead of a blank frame.</p>`,
     snapshotHash

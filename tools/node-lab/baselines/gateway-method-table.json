@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "685ef59de9467ea8c193293ddae182b821bbc278a2112d23850c6065cf6bbdc6",
-  "rows_sha256": "b61d082a1eb0d63da28f3eac4c93cb151a771a5deae53f04e1cc2c4173a3c093",
+  "schema_sha256": "a5f932a88b9536082dab43cf0fd8c536f153f3f8b1ef658bf7fd93980922ed67",
+  "rows_sha256": "1053f2db439d6e03549ecc0eb05cbe90b6bd3d5f5e4104c3e6f74f8b67a0339d",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -709,6 +709,15 @@
       "applies_to": []
     },
     {
+      "name": "peer.import_revocation",
+      "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
       "name": "peer.join",
       "capability": "routing.manage",
       "streaming": false,
@@ -765,6 +774,15 @@
     {
       "name": "reticulum.binding_export",
       "capability": "routing.manage",
+      "streaming": false,
+      "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "reticulum.identity.replace",
+      "capability": "reticulum.identity.manage",
       "streaming": false,
       "sets": [
         "console"
@@ -910,6 +928,16 @@
     },
     {
       "name": "session.open",
+      "capability": null,
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "stream.cancel",
       "capability": null,
       "streaming": false,
       "sets": [

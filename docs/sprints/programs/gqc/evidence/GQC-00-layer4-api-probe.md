@@ -7,11 +7,11 @@
 - Pinned package in `package.json` and `package-lock.json` is `clm-kernel@0.0.12`.
 - Tarball URL in `package-lock.json` is `https://registry.npmjs.org/clm-kernel/-/clm-kernel-0.0.12.tgz`.
 - Tarball integrity in `package-lock.json` is `sha512-XhAe2H2p+zx92PHQ8D3mZknlOMtzLs/cZUI5Upk7DoLPV0DiNRlPnkt4gmDBy+pXckbaWZYSiO61DJkkkXatow==`.
-- Sibling workspace source at `../clm/kernel/clm_js_core/package.json` is `0.0.13`, which is not resolved by `LandingPage`.
+- Sibling workspace source at `../clm/kernel/clm_js_core/package.json` is `0.0.13`, which is not resolved by `PageSim`.
 
 ## Reproduction command
 
-Run the following command from `LandingPage` after `npm ci`:
+Run the following command from `PageSim` after `npm ci`:
 
 ```bash
 node --input-type=module <<'EOF'

@@ -38,7 +38,7 @@ The planner checked each blocker against the tree of `22:59` before acting on it
 
 | ID | Finding | Check by the planner | Disposition |
 | --- | --- | --- | --- |
-| `B1` | The LandingPage side of `PKC-06` is in the tree. The planned interpreter would duplicate `js/harness/pkc-dragology-preview.js` | Confirmed. The files were created between `22:28` and `22:32`, after the study | Accepted. The interpreter is dropped. `DCI-D02` now forbids a second evaluator. Every drag item moved to the backlog |
+| `B1` | The PageSim side of `PKC-06` is in the tree. The planned interpreter would duplicate `js/harness/pkc-dragology-preview.js` | Confirmed. The files were created between `22:28` and `22:32`, after the study | Accepted. The interpreter is dropped. `DCI-D02` now forbids a second evaluator. Every drag item moved to the backlog |
 | `B2` | Nav selectors built from net data fail the trigger-drift check, which needs each selector as a literal in the source file | Confirmed in `scripts/gen-bombadil-nets.mjs` | Accepted. The nav component lists ten literal links and fails the build when one disagrees with the net (`DCI-D04`) |
 | `B3` | New links break four smoke specs through `tests/fixtures/test-config.js` | Confirmed. The file pins the same-origin links of each page | Accepted. The nav sprint edits the four link sets and runs the smoke project |
 | `B4` | Removing the legacy device key breaks a feature spec | Confirmed in `tests/features/responsive-rotation-and-devices.spec.js` | Accepted. The removal left the program and sits in the backlog |
@@ -105,7 +105,7 @@ The code reviewer also listed about forty claims that it checked and found corre
 - **The program could start while the parent sprint still wrote to shared files.** Fixed. Flag 2 waits for `DoD-PKC-06-03`, and `INV-DCI-05` is proved on each DCI pull request and not on a commit range.
 - **The markup fix waited behind the program.** Fixed. `PR-DCI-01A` holds only the safe rendering and can merge on its own approval.
 - **No registry title holds a tag today.** Confirmed, `0` of `335`. The plan now calls the path latent, and the spec stubs one title with a tag.
-- **The Mentions LandingPage filter repeated search.** Fixed. The filter is gone, and search also matches DoD references.
+- **The Mentions PageSim filter repeated search.** Fixed. The filter is gone, and search also matches DoD references.
 - **The URL dialog was described as a `PUT`.** Confirmed as wrong. Both portal documents pass `onExternalUrl`, so the flow goes to the membrane. The button is tagged `external`.
 - **The root `index.html` also mounts the portal.** Fixed. It gets the same dialog.
 - **The safe-area sentence named tablets.** Confirmed. Only the five phone presets declare insets. The sentence now says so.

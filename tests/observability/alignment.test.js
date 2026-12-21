@@ -46,7 +46,7 @@ describe('DV-CDO-14-05 Directional Alignment and Jacobian Determinant', () => {
   });
 
   it('evaluate integrates alignment and jacobian fixtures cleanly', async () => {
-    const reportMisaligned = await evaluate('LandingPage', {
+    const reportMisaligned = await evaluate('PageSim', {
       fixture: {
         misaligned: true,
         zero_jacobian: true,

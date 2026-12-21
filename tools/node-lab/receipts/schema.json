@@ -38,7 +38,7 @@
           "type": "string",
           "pattern": "^[0-9a-f]{40}$"
         },
-        "LandingPage": {
+        "PageSim": {
           "type": "string",
           "pattern": "^[0-9a-f]{40}$"
         }
@@ -48,7 +48,7 @@
         "root",
         "clm",
         "mcard-studio",
-        "LandingPage"
+        "PageSim"
       ]
     },
     "os": {

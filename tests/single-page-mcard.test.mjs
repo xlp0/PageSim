@@ -2,7 +2,7 @@
  * SMR-09 verification suite — single-page MCard, canonical Triad store.
  *
  * Run from the repository root:
- *   node --test LandingPage/tests/single-page-mcard.test.mjs
+ *   node --test PageSim/tests/single-page-mcard.test.mjs
  *
  * Covers: canonical 3-table schema and hash law (DoD-SMR-09-01), single-page
  * handle revision history (DoD-SMR-09-02), external URL membrane verdicts
@@ -309,7 +309,7 @@ test('DoD-SMR-09-03: the probe reports frameable and blocked verdicts from local
   }
 });
 
-test('DoD-SMR-09-01 (guard): no legacy 4-table DDL survives in LandingPage', () => {
+test('DoD-SMR-09-01 (guard): no legacy 4-table DDL survives in PageSim', () => {
   const legacy = /CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?(mcards|blobs|relations)\b/i;
   const offenders = [];
   const walk = (dir) => {
@@ -329,16 +329,16 @@ test('DoD-SMR-09-01 (guard): no legacy 4-table DDL survives in LandingPage', () 
   assert.deepEqual(offenders, [], `the 4-table rule is broken in: ${offenders.join(', ')}`);
 });
 
-test('(guard): LandingPage and mcard-studio resolve clm-kernel to the PUBLISHED package', () => {
+test('(guard): PageSim and mcard-studio resolve clm-kernel to the PUBLISHED package', () => {
   const workspaceVersion = HAS_SUPERPROJECT
     ? JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'clm/kernel/clm_js_core/package.json'), 'utf8')).version
     : null;
   const consumers = HAS_SUPERPROJECT
     ? [
-        { name: 'LandingPage', root: LANDING_ROOT },
+        { name: 'PageSim', root: LANDING_ROOT },
         { name: 'mcard-studio', root: path.join(REPO_ROOT, 'mcard-studio') },
       ]
-    : [{ name: 'LandingPage', root: LANDING_ROOT }];
+    : [{ name: 'PageSim', root: LANDING_ROOT }];
   for (const { name: consumer, root: consumerRoot } of consumers) {
     const spec = JSON.parse(fs.readFileSync(path.join(consumerRoot, 'package.json'), 'utf8'))
       .dependencies['clm-kernel'];

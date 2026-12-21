@@ -38,8 +38,8 @@ graph TD
         
         %% Entry Point
         subgraph "1. Entry (Lightweight)"
-            LandingPage["Landing Page<br/>(index.html)<br/>⚡ <200ms TTI"]
-            style LandingPage fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+            PageSim["Landing Page<br/>(index.html)<br/>⚡ <200ms TTI"]
+            style PageSim fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
         end
 
         %% Local Execution Environment
@@ -94,8 +94,8 @@ graph TD
     end
 
     %% Flows & Interactions
-    User([User]) ==>|Visits dev.pkc.pub| LandingPage
-    LandingPage -.->|User Access| PTR
+    User([User]) ==>|Visits dev.pkc.pub| PageSim
+    PageSim -.->|User Access| PTR
     
     %% Data Hydration
     InitialBundle -->|Hydrates One-Time| MCardDB
@@ -173,7 +173,7 @@ To "configure everything" effectively, we use a stratified configuration approac
 ### A. Environment Configuration (`.env`)
 Used for server-side infrastructure and secrets. Managed by `THKMesh` orchestration.
 
-*   **Location**: `THKMesh/LandingPage/.env`
+*   **Location**: `THKMesh/PageSim/.env`
 *   **Key Variables**:
     *   `WEBSOCKET_URL`: internal vs external signaling URL (e.g., `wss://dev.pkc.pub/ws/`).
     *   `STUN_SERVERS`: NAT traversal configuration.

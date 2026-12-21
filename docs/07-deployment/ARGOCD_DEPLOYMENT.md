@@ -383,7 +383,7 @@ kubectl logs -n cert-manager deployment/cert-manager
 ## 📚 Repository Structure
 
 ```
-LandingPage/
+PageSim/
 ├── .github/
 │   └── workflows/
 │       ├── argocd-docker-build.yml    # ArgoCD Docker build workflow

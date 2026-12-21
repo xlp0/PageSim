@@ -7,7 +7,7 @@
 | Source of Truth | [`ws-server.js`](../../ws-server.js), [`src/net/workbench-net.yaml`](../../src/net/workbench-net.yaml), [`server/mcard-api.mjs`](../../server/mcard-api.mjs), [`server/test-run-api.mjs`](../../server/test-run-api.mjs), and [`js/harness/`](../../js/harness/) |
 | Drift Gate | `npm run check:net`, `node scripts/check-package-source-parity.mjs`, `npm run docs:check`, and `npm run build` |
 
-This document describes the verified architectural contracts of the **PageSim** repository (`LandingPage/`) within the **MCard_TDD** workspace.
+This document describes the verified architectural contracts of the **PageSim** repository (`PageSim/`) within the **MCard_TDD** workspace.
 
 ---
 

@@ -241,7 +241,7 @@ bindings:
       httpPath: /__tkn_bridge__/invoke
       trigger: Gateway exam.run through test-only invoke seam
       triggerSource:
-        file: LandingPage/tools/node-lab/lib/invoke-shim.js
+        file: PageSim/tools/node-lab/lib/invoke-shim.js
         selector: '[data-testid="pack-run-btn"]'
       ownerPage: console/index.html
       owner: Test Architect
@@ -255,7 +255,7 @@ bindings:
       httpPath: /__tkn_bridge__/invoke
       trigger: Verified digest envelope returned for exam.run
       triggerSource:
-        file: LandingPage/tools/node-lab/lib/invoke-shim.js
+        file: PageSim/tools/node-lab/lib/invoke-shim.js
         selector: '[data-testid="pack-run-btn"]'
       ownerPage: console/index.html
       owner: Test Architect
@@ -269,7 +269,7 @@ bindings:
       httpPath: /__tkn_bridge__/invoke
       trigger: Envelope digest mismatch or hash refusal displays error badge
       triggerSource:
-        file: LandingPage/tools/node-lab/lib/invoke-shim.js
+        file: PageSim/tools/node-lab/lib/invoke-shim.js
         selector: '[data-testid="pkc-error-badge"]'
       ownerPage: console/index.html
       owner: Test Architect

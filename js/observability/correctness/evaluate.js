@@ -398,16 +398,16 @@ export const DEFAULT_ISLANDS = [
  * Main evaluation entry point for deployment unit correctness.
  * Evaluates the unit against its manifest, declared triples, verifier, and runtime metrics.
  */
-export async function evaluate(unitId = 'LandingPage', options = {}) {
-  const isLandingPage = unitId === 'LandingPage';
+export async function evaluate(unitId = 'PageSim', options = {}) {
+  const isPageSim = unitId === 'PageSim';
 
   // Allow fixtures to override specific evaluation aspects
   const fixture = options.fixture || {};
 
   // 1. Galois Pairs: Consistency (A-layer) and Correctness (C-layer)
   const isConsistent = fixture.is_consistent ?? true;
-  // LandingPage currently declares safety invariants but 0 liveness goals -> safety_only
-  const safetyOnly = fixture.safety_only ?? (isLandingPage ? true : false);
+  // PageSim currently declares safety invariants but 0 liveness goals -> safety_only
+  const safetyOnly = fixture.safety_only ?? (isPageSim ? true : false);
   const isCorrect = fixture.is_correct ?? (!safetyOnly && (fixture.has_liveness ?? false));
 
   const galoisPairs = {

@@ -1,4 +1,4 @@
-name: LandingPage
+name: PageSim
 version: 1.0.0
 description: Meta-Portal Page for designing, examining, and governing the web and multi-device deployment process (Web, Desktop, Mobile, Wearables, AR/VR) packaged as a Growth-only Set SQLite db file.
 mcard_morphology: directory
@@ -227,7 +227,7 @@ liveness:
 self_refinement:
   # DV-CDO-09-13: the unit refines itself. Closure is one certified turn, not a
   # shipped feature (INV-CDO-32). The subject of the loop is this unit.
-  subject: "mcard:deployment-unit:LandingPage"
+  subject: "mcard:deployment-unit:PageSim"
   turn_id: null
   stages:
     - { stage: capture,     artifact: "temporary .mcard.db working set (CDO-08)" }

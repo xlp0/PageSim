@@ -152,7 +152,7 @@ type,name,module,path,hash
 "yaml","analyst.agent","bmm","bmad/bmm/agents/analyst.agent.yaml",""
 "yaml","architect.agent","bmm","bmad/bmm/agents/architect.agent.yaml",""
 "yaml","architecture-patterns","bmm","bmad/bmm/workflows/3-solutioning/architecture/architecture-patterns.yaml","9394c1e632e01534f7a1afd676de74b27f1868f58924f21b542af3631679c552"
-"yaml","config","bmm","bmad/bmm/config.yaml","c32d5fe44a27dde7745c5a28564340d2fa810bd701ef372613f33ff15074c0a0"
+"yaml","config","bmm","bmad/bmm/config.yaml","4ba3d961a6176c7eea16be8266339cdf324438e8defa38a413dfb5aaea96d8d3"
 "yaml","decision-catalog","bmm","bmad/bmm/workflows/3-solutioning/architecture/decision-catalog.yaml","f7fc2ed6ec6c4bd78ec808ad70d24751b53b4835e0aad1088057371f545d3c82"
 "yaml","deep-dive","bmm","bmad/bmm/workflows/document-project/workflows/deep-dive.yaml","5bba01ced6a5a703afa9db633cb8009d89fe37ceaa19b012cb4146ff5df5d361"
 "yaml","dev.agent","bmm","bmad/bmm/agents/dev.agent.yaml",""

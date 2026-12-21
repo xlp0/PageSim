@@ -11,7 +11,7 @@
 
 For `PageSim` to browse any content as an MCard (whether static binary media, text, source code, or executable web pages), its storage engine ([`server/mcard-api.mjs`](../../../server/mcard-api.mjs)) and repository boundary must satisfy two foundational laws.
 
-1. **Submodule Duality (`INV-SMO-01`)**. `PageSim` must execute identically when checked out standalone (`git clone https://github.com/xlp0/PageSim.git`) and when mounted as a submodule at `MCard_TDD/LandingPage` orchestrated by the parent [`MCard_TDD/Makefile`](../../../../Makefile). Zero source or test files inside `PageSim` may import relative paths across `../clm` or `../mcard-studio`.
+1. **Submodule Duality (`INV-SMO-01`)**. `PageSim` must execute identically when checked out standalone (`git clone https://github.com/xlp0/PageSim.git`) and when mounted as a submodule at `MCard_TDD/PageSim` orchestrated by the parent [`MCard_TDD/Makefile`](../../../../Makefile). Zero source or test files inside `PageSim` may import relative paths across `../clm` or `../mcard-studio`.
 2. **Binary-Safe Canonical Triad Storage (`INV-SMO-03`)**. In [`server/mcard-api.mjs`](../../../server/mcard-api.mjs), `CanonicalTriadBackend` persists records in the 3-table, 3-column Triad schema (`card(hash, content, g_time)`, `handle_registry(handle, current_hash, updated_at)`, `handle_history(handle, previous_hash, changed_at)`). Currently, `CanonicalTriadBackend.get(hash)` unconditionally decodes `row.content` as UTF-8 (`row.content.toString('utf8')`) before invoking `verifyRecord(row.hash, content, row.g_time)`. When `row.content` holds a binary static media file (`image/png`, `image/jpeg`, `image/webp`, `audio/mpeg`, `video/mp4`, `application/pdf`, or `model/gltf-binary`), UTF-8 decoding replaces non-UTF-8 byte sequences with `U+FFFD` (`\uFFFD`), corrupting the payload and causing `verifyRecord` to fail (`verified: false`).
 
 `SMO-01` fixes `CanonicalTriadBackend` so byte verification always runs on the raw `Buffer` / `Uint8Array` stored in SQLite, preserves raw bytes on `getBytes(hash)` / `get(hash)`, and adds `GET /api/mcard/:hash/raw` so static media MCards stream cleanly to browser media renderers.
@@ -21,8 +21,8 @@ For `PageSim` to browse any content as an MCard (whether static binary media, te
 ## 2. Concrete Implementation Deliverables
 
 ### 2.1 Standalone vs Parent Monorepo Boundary Verification
-- Audit `LandingPage/server/`, `LandingPage/js/`, `LandingPage/scripts/`, and `LandingPage/tests/` to confirm zero `../clm` or `../mcard-studio` filesystem imports exist.
-- Verify that `LandingPage/Makefile` and `MCard_TDD/Makefile` expose aligned lifecycle targets (`dev`, `test:unit`, `test:smoke`) that invoke `PageSim`'s own `package.json` scripts without leaking parent workspace assumptions.
+- Audit `PageSim/server/`, `PageSim/js/`, `PageSim/scripts/`, and `PageSim/tests/` to confirm zero `../clm` or `../mcard-studio` filesystem imports exist.
+- Verify that `PageSim/Makefile` and `MCard_TDD/Makefile` expose aligned lifecycle targets (`dev`, `test:unit`, `test:smoke`) that invoke `PageSim`'s own `package.json` scripts without leaking parent workspace assumptions.
 
 ### 2.2 Binary-Safe Digest Verification and Raw Payload Access in [`server/mcard-api.mjs`](../../../server/mcard-api.mjs)
 - Update `CanonicalTriadBackend.get(hash)` in [`server/mcard-api.mjs`](../../../server/mcard-api.mjs) so that:
@@ -53,7 +53,7 @@ For `PageSim` to browse any content as an MCard (whether static binary media, te
   node --test tests/single-page-mcard.test.mjs
   ```
 - [x] **DoD-SMO-01-03 (Unit Suite Green & Contract D Budget)**:
-  All unit tests in `LandingPage/tests/unit/` pass and `server/mcard-api.mjs` remains `<= 500` LOC:
+  All unit tests in `PageSim/tests/unit/` pass and `server/mcard-api.mjs` remains `<= 500` LOC:
   ```bash
   npm run test:unit && awk 'END { if (NR > 500) exit 1 }' server/mcard-api.mjs
   ```

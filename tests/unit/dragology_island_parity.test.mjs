@@ -15,7 +15,7 @@ import {
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-test('PKC-06 LandingPage Dragology preview parity across pointer, keyboard, and touch', () => {
+test('PKC-06 PageSim Dragology preview parity across pointer, keyboard, and touch', () => {
   const ir = {
     schemaVersion: DRAG_SPEC_IR_SCHEMA_VERSION,
     specId: 'parity-spec',

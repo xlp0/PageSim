@@ -4,7 +4,7 @@ import { evaluate, evaluateCoherence } from '../../js/observability/correctness/
 
 describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   it('DV-CDO-14-01 renders both Galois pairs labelled by layer (Map and Territory separation)', async () => {
-    const report = await evaluate('LandingPage');
+    const report = await evaluate('PageSim');
 
     assert.notEqual(report.galois_pairs, undefined);
     assert.notEqual(report.galois_pairs.consistency, undefined);
@@ -20,7 +20,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-06 never labels a Safety-only unit as "correct" (INV-CDO-06)', async () => {
-    const report = await evaluate('LandingPage');
+    const report = await evaluate('PageSim');
 
     assert.equal(report.safety_liveness.safety_only, true);
     assert.equal(report.safety_liveness.verdict, 'Safety-only');
@@ -30,7 +30,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-02 per-transition Hoare table matches declared net transitions with partial and total labels', async () => {
-    const report = await evaluate('LandingPage');
+    const report = await evaluate('PageSim');
     const triples = report.hoare_triples;
 
     assert.equal(triples.length, 6);
@@ -54,7 +54,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-02 a triple lacking a termination witness cannot be labelled total (INV-CDO-26)', async () => {
-    const report = await evaluate('LandingPage', {
+    const report = await evaluate('PageSim', {
       fixture: {
         hoare_triples: [
           {
@@ -72,7 +72,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-03 resource-bounded triple detects budget breach (out-of-envelope)', async () => {
-    const report = await evaluate('LandingPage', {
+    const report = await evaluate('PageSim', {
       fixture: {
         force_budget_breach: 'ht_dispatch_covers_by_subsumption',
       },
@@ -85,7 +85,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-04 certificate chain names simple verifier and complexity class (INV-CDO-27)', async () => {
-    const report = await evaluate('LandingPage');
+    const report = await evaluate('PageSim');
     const chain = report.certificate_chain;
 
     assert.notEqual(chain.generator, undefined);
@@ -97,7 +97,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-04 unclassified verifier renders as unverifiable (INV-CDO-27)', async () => {
-    const report = await evaluate('LandingPage', {
+    const report = await evaluate('PageSim', {
       fixture: {
         verifier: {
           name: 'unreviewed-evaluator',
@@ -132,13 +132,13 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-09 brittleness disclosure flags stale evidence when age exceeds threshold', async () => {
-    const freshReport = await evaluate('LandingPage', {
+    const freshReport = await evaluate('PageSim', {
       fixture: { age_seconds: 1200, staleness_threshold_seconds: 3600 },
     });
     assert.equal(freshReport.brittleness.is_stale, false);
     assert.equal(freshReport.brittleness.status, 'fresh');
 
-    const staleReport = await evaluate('LandingPage', {
+    const staleReport = await evaluate('PageSim', {
       fixture: { age_seconds: 8000, staleness_threshold_seconds: 3600 },
     });
     assert.equal(staleReport.brittleness.is_stale, true);
@@ -147,11 +147,11 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
   });
 
   it('DV-CDO-14-10 island-level rows check drifted, unbound, and incomplete budget (INV-CDO-28..30)', async () => {
-    const reportPass = await evaluate('LandingPage');
+    const reportPass = await evaluate('PageSim');
     assert.equal(reportPass.islands.length, 5);
     assert.equal(reportPass.unit_green, true);
 
-    const reportDrifted = await evaluate('LandingPage', {
+    const reportDrifted = await evaluate('PageSim', {
       fixture: {
         islands: [
           {
@@ -170,7 +170,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
     assert.equal(reportDrifted.islands[0].island_mcard_binding, 'drifted');
     assert.equal(reportDrifted.unit_green, false);
 
-    const reportUnbound = await evaluate('LandingPage', {
+    const reportUnbound = await evaluate('PageSim', {
       fixture: {
         islands: [
           {
@@ -189,7 +189,7 @@ describe('CDO-14 Correctness and Hoare Triple Headless Evaluation', () => {
     assert.equal(reportUnbound.islands[0].island_mcard_binding, 'unbound');
     assert.equal(reportUnbound.unit_green, false);
 
-    const reportIncomplete = await evaluate('LandingPage', {
+    const reportIncomplete = await evaluate('PageSim', {
       fixture: {
         islands: [
           {

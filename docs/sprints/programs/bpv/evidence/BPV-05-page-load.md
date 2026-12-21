@@ -80,7 +80,7 @@ After these fixes, every remaining move is attributed to a specified change. Unt
 | `npm run test:unit`, `npm run docs:check` | At BPV-05 close: 243 unit tests passed and `docs:check` passed (post-remediation: 274 unit tests and 250 Markdown files pass). |
 | `npm run bombadil:page-load -- --time-limit 2m` after the fixes (`page-load-2026-11-18T02-41-22-933Z`) | exit 0. All six entries ran to the time limit with 0 violations and 0 quiescence warnings. |
 
-The baseline lives in the root repository at `docs/sprints/programs/sty/style/layout-baseline.json`, which is a different git repository from `LandingPage`. A commit needs both.
+The baseline lives in the root repository at `docs/sprints/programs/sty/style/layout-baseline.json`, which is a different git repository from `PageSim`. A commit needs both.
 
 One defect remains that the freeze cannot see, because the baseline was worse. At 360 and 390 px, `index`'s `.top-controls` starts at x = −36.5, so part of the Faro badge is off screen. In the baseline it started at x = −504.
 

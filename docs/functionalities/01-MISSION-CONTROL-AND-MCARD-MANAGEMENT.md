@@ -6,7 +6,7 @@
 | BMAD Owner | Product Manager (`bmad-agent-pm`) and Developer (`bmad-agent-dev`) |
 | Classification | Maintained Capability Reference (`DECISIONS.tsv` row 63), distinct from operational quickstarts |
 | Operational Guide | [../01-architecture/UNIVERSAL_MCARD_BROWSER_ARCHITECTURE.md](../01-architecture/UNIVERSAL_MCARD_BROWSER_ARCHITECTURE.md) |
-> **Location**: [`LandingPage/docs/functionalities/01-MISSION-CONTROL-AND-MCARD-MANAGEMENT.md`](./01-MISSION-CONTROL-AND-MCARD-MANAGEMENT.md)  
+> **Location**: [`PageSim/docs/functionalities/01-MISSION-CONTROL-AND-MCARD-MANAGEMENT.md`](./01-MISSION-CONTROL-AND-MCARD-MANAGEMENT.md)  
 > **Source Files**: [`index.html`](../../src/pages/index.astro), [`server/mcard-api.mjs`](../../server/mcard-api.mjs), [`public/js/PWAManager.js`](../../public/js/PWAManager.js) (legacy `src/pages/app.astro`, `public/js/ViewManager.js`, and `public/config/app-views.json` retired in `SPRINT-SLC-02`)  
 > **Status**: Retired UI Specification (`app.html` retired `SLC-02`; Triad backend active)
 

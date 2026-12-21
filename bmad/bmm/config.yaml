@@ -3,7 +3,7 @@
 # Version: 6.0.0-alpha.7
 # Date: 2025-11-07T07:27:15.969Z
 
-project_name: LandingPage
+project_name: PageSim
 include_game_planning: true
 user_skill_level: intermediate
 tech_docs: '{project-root}/docs'

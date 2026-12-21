@@ -10,7 +10,7 @@
 
 ## Upstream StageShow installation
 
-StageShow `1.1.1` from `benjitaylor/skills` (commit `299140fafd08df55a9c234e610c3f64af3f45531`, MIT license) was installed into `LandingPage` under two non-workspace locations outside `npm` publish sweeps and `docs:check` scans.
+StageShow `1.1.1` from `benjitaylor/skills` (commit `299140fafd08df55a9c234e610c3f64af3f45531`, MIT license) was installed into `PageSim` under two non-workspace locations outside `npm` publish sweeps and `docs:check` scans.
 
 | Location | Contents | Verification role |
 | --- | --- | --- |

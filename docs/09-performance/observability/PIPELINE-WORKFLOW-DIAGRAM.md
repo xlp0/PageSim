@@ -165,7 +165,7 @@ sequenceDiagram
 ## Directory Structure
 
 ```
-LandingPage/
+PageSim/
 ├── .github/
 │   ├── workflows/
 │   │   └── grafana-metrics-collector.yml    ← Main workflow

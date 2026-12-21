@@ -44,7 +44,7 @@ Sistem testing lengkap untuk semua 13 komponen CLM (Cubic Logic Model) dengan Pl
 ### File Structure
 
 ```
-LandingPage/
+PageSim/
 ├── tests/
 │   ├── test-clm-welcome.spec.js                    # Test untuk welcome
 │   ├── test-clm-hero-content.spec.js               # Test untuk hero-content

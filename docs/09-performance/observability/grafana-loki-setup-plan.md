@@ -362,7 +362,7 @@ datasources:
 ### Directory Structure
 
 ```
-LandingPage/
+PageSim/
 ├── docker-compose.yml                    # Main application
 ├── docker-compose.observability.yml      # Observability stack
 ├── observability/

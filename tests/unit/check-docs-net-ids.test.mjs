@@ -310,7 +310,7 @@ describe('GQC-07 documentation alignment and gate contracts', () => {
     withTempDir((tmpDir) => {
       writeRel(tmpDir, 'package.json', JSON.stringify({ scripts: {}, dependencies: { 'clm-kernel': '0.0.26' } }));
       writeRel(tmpDir, 'docs/sprints/_active/INDEX.md', '# Active Index\n\nRuns `npm run nonexistent:script`.\n');
-      writeRel(tmpDir, 'docs/sprints/old-sprint.md', '# Old Sprint\n\nRan from `/Users/alice/workspace/LandingPage`.\n');
+      writeRel(tmpDir, 'docs/sprints/old-sprint.md', '# Old Sprint\n\nRan from `/Users/alice/workspace/PageSim`.\n');
 
       const res = checkDocs({ rootDir: tmpDir, enforceRepoContracts: false });
       assert.equal(res.ok, false);

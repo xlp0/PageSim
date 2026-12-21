@@ -16,26 +16,26 @@ Two requirements govern how `PageSim` consumes `clm-kernel`.
    - `mcard-studio/scripts/config/kernel-version-consensus.json` (later relocated to root `config/kernel-version-consensus.json` in `FRO-01`) (`consensus_version: "0.0.10"`, `lockfile_pin: "0.0.10"`, `manifest_pin: "0.0.10"`, `nested_peer_range: ">=0.0.10 <0.1.0"`)
    - [`mcard-studio/package.json`](../../../../mcard-studio/package.json) and [`mcard-studio/package-lock.json`](../../../../mcard-studio/package-lock.json) (`"clm-kernel": "0.0.10"`)
    - [`mcard-studio/src/packages/mcard-studio/package.json`](../../../../mcard-studio/src/packages/mcard-studio/package.json) (`"clm-kernel": ">=0.0.10 <0.1.0"`)
-   - [`LandingPage/package.json`](../../../package.json) and [`LandingPage/package-lock.json`](../../../package-lock.json) (`"clm-kernel": "0.0.10"`)
-   - [`LandingPage/js/harness/recorder.js`](../../../js/harness/recorder.js) and test fixtures (`clmKernel: '0.0.10'`)
+   - [`PageSim/package.json`](../../../package.json) and [`PageSim/package-lock.json`](../../../package-lock.json) (`"clm-kernel": "0.0.10"`)
+   - [`PageSim/js/harness/recorder.js`](../../../js/harness/recorder.js) and test fixtures (`clmKernel: '0.0.10'`)
    - Live registry verification against `https://registry.npmjs.org/clm-kernel/latest` in `check-kernel-version-consensus.mjs` (unless explicitly run with `--offline` or `MCARD_OFFLINE_CONSENSUS=1` in air-gapped environments), plus on-disk `node_modules/clm-kernel/package.json` verification so installed packages can never drift silently from `kernel-version-consensus.json`.
 
 2. **Universal 4-Modality Type Judgment via `clm-kernel@0.0.10` (`INV-SMO-03`)**.
-   `clm-kernel@0.0.10` exports the 48-type SSOT `TypeInterpreter`, `detectMime`, `isBinary`, `classifyClm`, and `detectDialect`. Meanwhile, [`LandingPage/server/mcard-api.mjs`](../../../server/mcard-api.mjs) still uses a 15-line regex `detectContentType(content)` that recognizes only six MIME strings and knows nothing about static media magic bytes (`PNG`, `JPEG`, `GIF`, `WebP`, `PDF`, `MP3`, `MP4`, `GLB`), source code extensions/dialects (`.ts`, `.js`, `.py`, `.rs`, `.sql`, `.css`, `.clm`), or URL list cards (`text/uri-list`).
-   `SMO-02` replaces that ad-hoc sniff function in `LandingPage/server/mcard-api.mjs` with `clm-kernel@0.0.10`'s `TypeInterpreter` and `detectMime` + `isBinary`, mapping every MCard deterministically to one of the four browser modalities (`media`, `document`, `code`, `webapp`).
+   `clm-kernel@0.0.10` exports the 48-type SSOT `TypeInterpreter`, `detectMime`, `isBinary`, `classifyClm`, and `detectDialect`. Meanwhile, [`PageSim/server/mcard-api.mjs`](../../../server/mcard-api.mjs) still uses a 15-line regex `detectContentType(content)` that recognizes only six MIME strings and knows nothing about static media magic bytes (`PNG`, `JPEG`, `GIF`, `WebP`, `PDF`, `MP3`, `MP4`, `GLB`), source code extensions/dialects (`.ts`, `.js`, `.py`, `.rs`, `.sql`, `.css`, `.clm`), or URL list cards (`text/uri-list`).
+   `SMO-02` replaces that ad-hoc sniff function in `PageSim/server/mcard-api.mjs` with `clm-kernel@0.0.10`'s `TypeInterpreter` and `detectMime` + `isBinary`, mapping every MCard deterministically to one of the four browser modalities (`media`, `document`, `code`, `webapp`).
 
 ---
 
 ## 2. Concrete Implementation Deliverables
 
 ### 2.1 Published Latest `clm-kernel@0.0.10` Alignment Across Consumer Estates
-- Update `mcard-studio/scripts/config/kernel-version-consensus.json` (relocated to root `config/kernel-version-consensus.json` in `FRO-01`), [`mcard-studio/package.json`](../../../../mcard-studio/package.json), [`mcard-studio/package-lock.json`](../../../../mcard-studio/package-lock.json), [`mcard-studio/src/packages/mcard-studio/package.json`](../../../../mcard-studio/src/packages/mcard-studio/package.json), [`LandingPage/package.json`](../../../package.json), [`LandingPage/package-lock.json`](../../../package-lock.json), and [`LandingPage/js/harness/recorder.js`](../../../js/harness/recorder.js) to `"0.0.10"`.
+- Update `mcard-studio/scripts/config/kernel-version-consensus.json` (relocated to root `config/kernel-version-consensus.json` in `FRO-01`), [`mcard-studio/package.json`](../../../../mcard-studio/package.json), [`mcard-studio/package-lock.json`](../../../../mcard-studio/package-lock.json), [`mcard-studio/src/packages/mcard-studio/package.json`](../../../../mcard-studio/src/packages/mcard-studio/package.json), [`PageSim/package.json`](../../../package.json), [`PageSim/package-lock.json`](../../../package-lock.json), and [`PageSim/js/harness/recorder.js`](../../../js/harness/recorder.js) to `"0.0.10"`.
 - Enhance [`mcard-studio/scripts/check-kernel-version-consensus.mjs`](../../../../mcard-studio/scripts/check-kernel-version-consensus.mjs) so that it:
   1. Verifies `node_modules/clm-kernel/package.json` on disk matches `consensus_version` (`0.0.10`).
-  2. Verifies `LandingPage/package.json` and `LandingPage/package-lock.json` match `consensus_version` (`0.0.10`) when `PageSim` is present in the parent workspace.
+  2. Verifies `PageSim/package.json` and `PageSim/package-lock.json` match `consensus_version` (`0.0.10`) when `PageSim` is present in the parent workspace.
   3. Queries `https://registry.npmjs.org/clm-kernel/latest` by default (with graceful offline fallback only when network is unreachable in non-`--online` mode) and fails immediately if the published latest version on npm differs from `consensus_version`.
 
-### 2.2 Universal 4-Modality Content Classification in [`LandingPage/server/mcard-api.mjs`](../../../server/mcard-api.mjs)
+### 2.2 Universal 4-Modality Content Classification in [`PageSim/server/mcard-api.mjs`](../../../server/mcard-api.mjs)
 - Import `TypeInterpreter`, `detectMime`, and `isBinary` from `clm-kernel` (`0.0.10`) in [`server/mcard-api.mjs`](../../../server/mcard-api.mjs).
 - Implement `classifyMCardContent(rawBytes, { handle = '', filename = '', mimeHint = '' } = {})` backed by `TypeInterpreter.createDefault().judge()` and `detectMime`:
   - Returns `{ mimeType, category, universe, isBinary, modality }` where `modality` is one of:

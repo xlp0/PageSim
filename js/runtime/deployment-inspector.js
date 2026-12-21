@@ -392,7 +392,7 @@ export class DeploymentUnitInspector {
         await this.fibrationDashboard.loadAssessmentData();
       }
 
-      const unitName = target.id === 'desktop' ? 'mcard-studio' : 'LandingPage';
+      const unitName = target.id === 'desktop' ? 'mcard-studio' : 'PageSim';
       const unitData = this.fibrationDashboard.units.find(u => u.unit === unitName) || this.fibrationDashboard.units[0];
       await this.fibrationDashboard.mountInspectorMetrics(slotEl, unitData, target);
     } catch (err) {
@@ -408,7 +408,7 @@ export class DeploymentUnitInspector {
       const { evaluate } = await import('../observability/correctness/evaluate.js');
       const { mountCorrectnessPanel } = await import('../observability/correctness/correctness-panel.js');
 
-      const unitName = target.id === 'desktop' ? 'mcard-studio' : 'LandingPage';
+      const unitName = target.id === 'desktop' ? 'mcard-studio' : 'PageSim';
       const correctnessData = await evaluate(unitName);
       mountCorrectnessPanel(slotEl, correctnessData);
     } catch (err) {

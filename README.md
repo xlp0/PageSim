@@ -1,6 +1,6 @@
 # PageSim
 
-PageSim is the PKC responsive test workbench and four-modality MCard browser. Clone [xlp0/PageSim](https://github.com/xlp0/PageSim) for standalone development. In the `MCard_TDD` workspace, its checkout directory is `LandingPage/`.
+PageSim is the PKC responsive test workbench and four-modality MCard browser. Clone [xlp0/PageSim](https://github.com/xlp0/PageSim) for standalone development. In the `MCard_TDD` workspace, its checkout directory is `PageSim/`.
 
 | Field | Value |
 | --- | --- |

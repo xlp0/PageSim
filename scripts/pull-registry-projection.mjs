@@ -3,7 +3,7 @@
  * Explicit consumer pull for coordinator sprint display and witness projections (FRO-02 / INV-FRO-03).
  *
  * Usage:
- *   node LandingPage/scripts/pull-registry-projection.mjs --source <file-or-url> [--witness-source <file-or-url>] [--check]
+ *   node PageSim/scripts/pull-registry-projection.mjs --source <file-or-url> [--witness-source <file-or-url>] [--check]
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -100,18 +100,18 @@ if (opts.check) {
   const gotSprints = JSON.stringify(parsed.sprints ?? null);
   const wantSprints = JSON.stringify(doc.sprints);
   if (gotSprints !== wantSprints) {
-    errors.push('LandingPage/clm-registry.yaml sprints[] differs from --source');
+    errors.push('PageSim/clm-registry.yaml sprints[] differs from --source');
   }
   const gotProv = JSON.stringify(parsed.projection_provenance ?? null);
   const wantProv = JSON.stringify(doc.projection_provenance);
   if (gotProv !== wantProv) {
-    errors.push('LandingPage/clm-registry.yaml projection_provenance differs from --source');
+    errors.push('PageSim/clm-registry.yaml projection_provenance differs from --source');
   }
   if (witnessBytes) {
     if (!fs.existsSync(opts.witnessDest)) {
-      errors.push('LandingPage/public/conformance/witness.json is missing');
+      errors.push('PageSim/public/conformance/witness.json is missing');
     } else if (sha256(fs.readFileSync(opts.witnessDest)) !== sha256(witnessBytes)) {
-      errors.push('LandingPage/public/conformance/witness.json differs from witness source');
+      errors.push('PageSim/public/conformance/witness.json differs from witness source');
     }
   }
 } else {

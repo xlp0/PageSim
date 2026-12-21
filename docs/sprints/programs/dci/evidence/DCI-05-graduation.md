@@ -53,7 +53,7 @@
 
 - Updated [`../../../01-architecture/astro-host-and-islands.md`](../../../../01-architecture/astro-host-and-islands.md), [`../../../functionalities/09-RESPONSIVE-LAB-PENPOT-AND-DESIGN-SYSTEM.md`](../../../../functionalities/09-RESPONSIVE-LAB-PENPOT-AND-DESIGN-SYSTEM.md), and [`../../../00-getting-started/STATUS.md`](../../../../00-getting-started/STATUS.md); regenerated [`../../../01-architecture/workbench-net.md`](../../../../01-architecture/workbench-net.md) (`38` Places, `96` Transitions).
 - Backlog entry conditions on `2026-11-26` ([`../dci-local-backlog.md`](../dci-local-backlog.md)):
-  - **Candidate 1 (`PKC-06` island slot commit)**: Entry condition **unmet** (`LandingPage` `DoD-PKC-06-03` tests pass at `734f209`, but parent `DoD-PKC-06-03` box and owner intent for stage slot commits remain outside `LandingPage`).
+  - **Candidate 1 (`PKC-06` island slot commit)**: Entry condition **unmet** (`PageSim` `DoD-PKC-06-03` tests pass at `734f209`, but parent `DoD-PKC-06-03` box and owner intent for stage slot commits remain outside `PageSim`).
   - **Candidate 2 (`Command line input path`)**: Entry condition **unmet** (requires Candidate 1 and a named user request).
   - **Candidate 3 (`Gesture capture and replay`)**: Entry condition **unmet** (no framed dragging target requested for viewport conformance).
   - **Candidate 4 (`Preset rail scrub preview`)**: Entry condition **unmet** (no tester request or external spike).

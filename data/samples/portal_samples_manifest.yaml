@@ -1,4 +1,4 @@
-generator: LandingPage/scripts/seed-portal-samples.mjs
+generator: PageSim/scripts/seed-portal-samples.mjs
 generated_at: '2026-10-18T00:00:00.000Z'
 hash_algorithm: blake3
 schema: card(hash, content, g_time) · handle_registry · handle_history

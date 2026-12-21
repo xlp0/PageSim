@@ -13,7 +13,7 @@
 
 import { test, expect } from '@playwright/test';
 
-test.describe('LandingPage Presentation Lattice & Observability', () => {
+test.describe('PageSim Presentation Lattice & Observability', () => {
 
   test.beforeEach(async ({ page }) => {
     // The portal lives at ?noredirect=1; bare "/" redirects to the Responsive UI Lab.

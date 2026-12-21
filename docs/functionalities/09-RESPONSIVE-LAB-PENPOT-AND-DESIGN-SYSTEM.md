@@ -6,7 +6,7 @@
 | BMAD Owner | UX Designer (`bmad-agent-ux-designer`), Architect, and Test Architect |
 | Classification | Maintained Capability Reference (`DECISIONS.tsv` row 63), distinct from operational quickstarts |
 | Operational Guide | [../00-getting-started/OPEN_AND_USE.md](../00-getting-started/OPEN_AND_USE.md) |
-> **Location**: [`LandingPage/docs/functionalities/09-RESPONSIVE-LAB-PENPOT-AND-DESIGN-SYSTEM.md`](./09-RESPONSIVE-LAB-PENPOT-AND-DESIGN-SYSTEM.md)  
+> **Location**: [`PageSim/docs/functionalities/09-RESPONSIVE-LAB-PENPOT-AND-DESIGN-SYSTEM.md`](./09-RESPONSIVE-LAB-PENPOT-AND-DESIGN-SYSTEM.md)  
 > **Source Files**: [`responsive-lab.html`](../../src/pages/responsive-lab.astro), [`js/device-registry.js`](../../js/device-registry.js), [`design/landing-navigation.penpot`](../../design/landing-navigation.penpot), [`scripts/penpot-*.mjs`](../../scripts)  
 > **Styles & Tokens**: [`public/css/tokens.css`](../../public/css/tokens.css), [`public/css/semantic-tokens.css`](../../public/css/semantic-tokens.css)  
 > **Status**: Comprehensive Functional Specification

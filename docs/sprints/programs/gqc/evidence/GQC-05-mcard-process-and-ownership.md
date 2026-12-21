@@ -44,7 +44,7 @@ The two active rendering surfaces keep distinct contracts and remain regression-
 
 ## GQC-05.4 Server Product Decision and UI Server-Call Policy
 
-Root `ws-server.js` is the sole supported server product for `LandingPage`. `packages/server/src/ws-server.js` is a dormant unsupported variant retained untouched as dead-code backlog for `GQC-07`.
+Root `ws-server.js` is the sole supported server product for `PageSim`. `packages/server/src/ws-server.js` is a dormant unsupported variant retained untouched as dead-code backlog for `GQC-07`.
 
 | Capability | Root `ws-server.js` (`15,365 B`, `e7dafe7f...`) | Dormant `packages/server/src/ws-server.js` (`18,594 B`, `8c850486...`) |
 | --- | --- | --- |

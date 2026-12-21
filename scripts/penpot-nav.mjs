@@ -177,7 +177,7 @@ if (process.argv[1] && process.argv[1].endsWith('penpot-nav.mjs')) {
   const asJson = args.includes('--json');
 
   if (!targetFile) {
-    console.error('Usage: node LandingPage/scripts/penpot-nav.mjs <file.penpot> [--json]');
+    console.error('Usage: node PageSim/scripts/penpot-nav.mjs <file.penpot> [--json]');
     process.exit(1);
   }
 

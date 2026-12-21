@@ -76,7 +76,7 @@ In `ws-server.js`, request resolution now proceeds in this exact order.
 5. `/public` static mount, `express.static(path.join(__dirname, 'public'))`, and `express.static(path.join(__dirname))`.
 6. Dynamic GET handlers `/health`, `/api/rooms`, `/api/env`, `/api/config`, and `/app-config.json`.
 
-Because `astro.config.mjs` points `publicDir` at the empty directory `./.cache/astro-public`, `dist/client/` contains no `app-config.json`. Requests for `GET /app-config.json` fall through `dist/client/` and `astroSsrHandler` via `next()` and continue hitting the static `LandingPage/app-config.json` file through `express.static(path.join(__dirname))` ahead of the dynamic `app.get('/app-config.json')` handler at bottom of `ws-server.js`. This preserves trunk's exact `labTargets` payload while isolating the static-shadow seam for `SPRINT-GQC-03` to unify cleanly.
+Because `astro.config.mjs` points `publicDir` at the empty directory `./.cache/astro-public`, `dist/client/` contains no `app-config.json`. Requests for `GET /app-config.json` fall through `dist/client/` and `astroSsrHandler` via `next()` and continue hitting the static `PageSim/app-config.json` file through `express.static(path.join(__dirname))` ahead of the dynamic `app.get('/app-config.json')` handler at bottom of `ws-server.js`. This preserves trunk's exact `labTargets` payload while isolating the static-shadow seam for `SPRINT-GQC-03` to unify cleanly.
 
 ## 5. Build-Time Net Parity Report
 

@@ -47,7 +47,7 @@
         "path": "js/pkc-core.js",
         "bytes": 6907,
         "sha256": "060b6cb439430bfbd6ff493ebe4291711e678d862551205bed095f7e7ef05b7e",
-        "contractSummary": "Canonical LandingPage browser loader with GQC-04 topological dependsOn ordering, reverse stop() teardown, and onModuleError containment."
+        "contractSummary": "Canonical PageSim browser loader with GQC-04 topological dependsOn ordering, reverse stop() teardown, and onModuleError containment."
       },
       "packageVariant": {
         "path": "packages/core/src/pkc-core.js",
@@ -68,7 +68,7 @@
         "externalConsumers": [
           "npm consumer importing @pkc/core -> dist/index.js"
         ],
-        "shippedConsumer": "LandingPage public demos use js/pkc-core.js; standalone consumers use @pkc/core dist/index.js"
+        "shippedConsumer": "PageSim public demos use js/pkc-core.js; standalone consumers use @pkc/core dist/index.js"
       }
     },
     {
@@ -119,7 +119,7 @@
           "public/examples/p2p-Next.html"
         ],
         "externalConsumers": [],
-        "shippedConsumer": "LandingPage WebRTC browser demos via js/modules/p2p-serverless/*"
+        "shippedConsumer": "PageSim WebRTC browser demos via js/modules/p2p-serverless/*"
       }
     },
     {

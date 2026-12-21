@@ -42,7 +42,7 @@ graph LR
 ### Struktur File
 
 ```
-LandingPage/
+PageSim/
 ├── tests/
 │   ├── test-clm-welcome.spec.js          # Playwright test untuk welcome component
 │   ├── test-components/                   # Direktori untuk hasil test JSON
@@ -222,7 +222,7 @@ jobs:
 ```yaml
 on:
   workflow_run:
-    workflows: ["Build and Push Docker Image LandingPage"]
+    workflows: ["Build and Push Docker Image PageSim"]
     types:
       - completed
   workflow_dispatch:

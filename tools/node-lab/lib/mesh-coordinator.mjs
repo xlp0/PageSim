@@ -91,12 +91,12 @@ class HostWorkerSession {
     let cmd, args;
     if (cfg.shell === 'powershell') {
       const envSet = Object.entries(envVars).map(([k, v]) => `$env:${k}=${quotePs(v)}`).join('; ');
-      const psCmd = `$ProgressPreference='SilentlyContinue'; $ErrorActionPreference='Stop'; Set-Location ${quotePs(cfg.repo)}; ${envSet}; node LandingPage/tools/node-lab/run.mjs --suite mesh-pkc-network --out ${quotePs(cfg.lab_home + '\\out')}`;
+      const psCmd = `$ProgressPreference='SilentlyContinue'; $ErrorActionPreference='Stop'; Set-Location ${quotePs(cfg.repo)}; ${envSet}; node PageSim/tools/node-lab/run.mjs --suite mesh-pkc-network --out ${quotePs(cfg.lab_home + '\\out')}`;
       cmd = 'ssh';
       args = ['-o', 'BatchMode=yes', '-T', cfg.ssh, 'powershell', '-NoProfile', '-EncodedCommand', encodePs(psCmd)];
     } else {
       const envSet = Object.entries(envVars).map(([k, v]) => `${k}=${quotePosix(v)}`).join(' ');
-      const shellCmd = `${POSIX_PATH_PREFIX}cd ${quotePosix(cfg.repo)} && ${envSet} node LandingPage/tools/node-lab/run.mjs --suite mesh-pkc-network --out ${quotePosix(cfg.lab_home + '/out')}`;
+      const shellCmd = `${POSIX_PATH_PREFIX}cd ${quotePosix(cfg.repo)} && ${envSet} node PageSim/tools/node-lab/run.mjs --suite mesh-pkc-network --out ${quotePosix(cfg.lab_home + '/out')}`;
       if (cfg.ssh === 'local') {
         cmd = 'bash';
         args = ['-lc', shellCmd];

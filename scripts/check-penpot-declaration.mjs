@@ -60,7 +60,7 @@ export function checkDeclaration(unitPath = process.cwd()) {
     if (found) {
       resolvedUnit = found;
     } else {
-      const lp = path.join(resolvedUnit, 'LandingPage');
+      const lp = path.join(resolvedUnit, 'PageSim');
       if (fs.existsSync(path.join(lp, 'mcard.yaml'))) {
         resolvedUnit = lp;
       }

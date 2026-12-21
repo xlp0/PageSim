@@ -1,6 +1,6 @@
 {
   "witness": "cdo-16.fiber-certification",
-  "subject": "mcard:deployment-unit:LandingPage",
+  "subject": "mcard:deployment-unit:PageSim",
   "emitted_from": {
     "net": "clm/tests/petri_nets/fiber_lifecycle.yaml",
     "harness": "scripts/cdo/fiber_conformance.mjs",
