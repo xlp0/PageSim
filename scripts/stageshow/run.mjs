@@ -612,6 +612,16 @@ export async function runLayout(parsedOrOptions, childEnv = process.env) {
   return { audit, exitCode: audit.result.exitCode };
 }
 
+export function sweepResult(rows, strict) {
+  if (!rows.length || rows.some(row => row.status === 'inconclusive' || row.exitCode === 2)) {
+    return { outcome: 'unresolved', origin: 'toolchain', retryable: true, exitCode: 2 };
+  }
+  const issues = rows.some(row => row.status !== 'no-issues-detected' || row.findingsCount > 0 ||
+    row.errorsCount > 0 || row.clippedCount > 0 || row.hasOverflow);
+  return { outcome: issues ? 'failed' : 'passed', origin: 'layout', retryable: false,
+    exitCode: strict && issues ? 1 : 0 };
+}
+
 export async function runSweep(options = {}, childEnv = process.env) {
   const routes = options.routes ?? SWEEP_ROUTES;
   const widths = options.widths ?? SWEEP_WIDTHS;
@@ -685,7 +695,7 @@ export async function runSweep(options = {}, childEnv = process.env) {
     .filter((r) => r.hasOverflow)
     .map((r) => `${r.route}@${r.width}px`);
   const totalOverflows = overflowRoutes.length;
-  const anyNonClean = results.some((r) => r.status !== 'no-issues-detected');
+  const result = sweepResult(results, options.strict);
 
   const summary = {
     generatedAt: new Date().toISOString(),
@@ -696,6 +706,7 @@ export async function runSweep(options = {}, childEnv = process.env) {
     totalErrors,
     totalClipped,
     totalOverflows,
+    result,
     overflowRoutes,
     outputDir: path.relative(REPO_ROOT, outDir),
     results
@@ -713,13 +724,7 @@ export async function runSweep(options = {}, childEnv = process.env) {
     `StageShow sweep totals: snapshots=${results.length} findings=${totalFindings} errors=${totalErrors} clipped=${totalClipped} overflows=${totalOverflows}`
   );
 
-  if (
-    options.strict &&
-    (totalFindings > 0 || totalErrors > 0 || totalClipped > 0 || totalOverflows > 0 || anyNonClean)
-  ) {
-    return 1;
-  }
-  return results.some((r) => r.exitCode === 2 && !options.strict && r.errorsCount > 0 && r.controlsChecked === 0) ? 2 : 0;
+  return result.exitCode;
 }
 
 async function main(argv) {
