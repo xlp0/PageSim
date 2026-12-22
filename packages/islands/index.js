@@ -1,4 +1,5 @@
 import { h, render } from 'preact';
+import { PKC_TOKEN_FALLBACKS } from './pkc-token-interface.js';
 import { PKC_ISLAND_BASE_TAGS } from './tags.js';
 
 export { PKC_ISLAND_BASE_TAGS };
@@ -12,17 +13,19 @@ export function validateCardHash(value) {
   return typeof value === 'string' && STRICT_CARD_HASH_RE.test(value);
 }
 
+const token = name => `var(${name},${PKC_TOKEN_FALLBACKS[name]})`;
+
 const SHADOW_CSS = [
-  ':host{display:block;font-family:var(--pkc-font,system-ui,sans-serif);color:var(--pkc-ink,#182026);}',
-  '.pkc-island{border:1px solid var(--pkc-border,#d0d7de);border-radius:var(--pkc-radius,8px);padding:10px 12px;background:var(--pkc-surface,#fff);}',
-  '.pkc-island:focus-visible,.pkc-island__focus:focus-visible{outline:2px solid var(--pkc-accent,#0969da);outline-offset:2px;}',
-  '.pkc-island__header{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px;}',
-  '.pkc-island__title{font-weight:600;font-size:13px;}',
-  '.pkc-island__badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--pkc-badge-bg,#eaeef2);}',
-  '.pkc-island__badge[data-tone="danger"]{background:var(--pkc-danger-bg,#ffebe9);color:var(--pkc-danger,#cf222e);}',
-  '.pkc-island__badge[data-tone="warning"]{background:var(--pkc-warn-bg,#fff8c5);color:var(--pkc-warn,#9a6700);}',
-  '.pkc-island__badge[data-tone="success"]{background:var(--pkc-ok-bg,#dafbe1);color:var(--pkc-ok,#1a7f37);}',
-  '.pkc-island__hash{font-family:var(--pkc-mono,ui-monospace,monospace);font-size:12px;word-break:break-all;}',
+  `:host{display:block;font-family:${token('--pkc-font')};color:${token('--pkc-ink')};}`,
+  `.pkc-island{border:1px solid ${token('--pkc-border')};border-radius:${token('--pkc-radius')};padding:10px 12px;background:${token('--pkc-surface')};}`,
+  `.pkc-island:focus-visible,.pkc-island__focus:focus-visible{outline:2px solid ${token('--pkc-accent')};outline-offset:2px;}`,
+  `.pkc-island__header{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:6px;}`,
+  `.pkc-island__title{font-weight:600;font-size:13px;}`,
+  `.pkc-island__badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:${token('--pkc-badge-bg')};}`,
+  `.pkc-island__badge[data-tone="danger"]{background:${token('--pkc-danger-bg')};color:${token('--pkc-danger')};}`,
+  `.pkc-island__badge[data-tone="warning"]{background:${token('--pkc-warn-bg')};color:${token('--pkc-warn')};}`,
+  `.pkc-island__badge[data-tone="success"]{background:${token('--pkc-ok-bg')};color:${token('--pkc-ok')};}`,
+  `.pkc-island__hash{font-family:${token('--pkc-mono')};font-size:12px;word-break:break-all;}`,
 ].join('\n');
 
 function toneForState(state, invalid) {

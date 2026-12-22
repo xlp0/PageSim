@@ -1,0 +1,16 @@
+export const PKC_TOKEN_FALLBACKS = Object.freeze({
+  '--pkc-font': 'system-ui,sans-serif',
+  '--pkc-ink': '#182026',
+  '--pkc-border': '#d0d7de',
+  '--pkc-radius': '8px',
+  '--pkc-surface': '#fff',
+  '--pkc-accent': '#0969da',
+  '--pkc-badge-bg': '#eaeef2',
+  '--pkc-danger-bg': '#ffebe9',
+  '--pkc-danger': '#cf222e',
+  '--pkc-warn-bg': '#fff8c5',
+  '--pkc-warn': '#9a6700',
+  '--pkc-ok-bg': '#dafbe1',
+  '--pkc-ok': '#1a7f37',
+  '--pkc-mono': 'ui-monospace,monospace',
+});
