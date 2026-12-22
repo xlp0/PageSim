@@ -420,6 +420,7 @@
             "exam.probe",
             "exam.run",
             "exam.witnesses",
+            "function.admit",
             "grant.issue",
             "grant.revoke",
             "handle.bind",
@@ -931,6 +932,22 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/exam.witnesses/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "function.admit"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/function.admit/params"
               }
             }
           }
@@ -2755,6 +2772,7 @@
             "exam.run",
             "exam.witnesses",
             "fiber.invoke",
+            "function.admit",
             "grant.issue",
             "grant.revoke",
             "handle.bind",
@@ -2865,6 +2883,7 @@
               "exam.probe",
               "exam.run",
               "exam.witnesses",
+              "function.admit",
               "grant.issue",
               "grant.revoke",
               "handle.bind",
@@ -3262,6 +3281,16 @@
         "capability": "exam.run",
         "streaming": false,
         "sets": [
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "function.admit",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
           "console"
         ],
         "applies_to": []
@@ -5487,6 +5516,34 @@
           "required": [
             "items",
             "next_cursor"
+          ]
+        }
+      },
+      "function.admit": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "request_ref": {
+              "type": "string",
+              "pattern": "^(?:blake3|sha256):[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "request_ref"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "decision_ref": {
+              "type": "string",
+              "pattern": "^blake3:[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "decision_ref"
           ]
         }
       },

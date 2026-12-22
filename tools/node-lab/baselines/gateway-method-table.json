@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "a5f932a88b9536082dab43cf0fd8c536f153f3f8b1ef658bf7fd93980922ed67",
-  "rows_sha256": "1053f2db439d6e03549ecc0eb05cbe90b6bd3d5f5e4104c3e6f74f8b67a0339d",
+  "schema_sha256": "e3ceb3270ea0dee4b1f2189f47901c458ed0ae758df45ef64e868e019a2bae7b",
+  "rows_sha256": "2448500342a09de8a19aaaab7ddb431780a76ec9ea3d4a4614a7b9bc0d1c684f",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -261,6 +261,16 @@
       "capability": "exam.run",
       "streaming": false,
       "sets": [
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "function.admit",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
         "console"
       ],
       "applies_to": []
