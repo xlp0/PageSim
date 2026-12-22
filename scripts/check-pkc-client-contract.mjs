@@ -43,7 +43,7 @@ export function checkDependencyManifests(pkg, lock) {
       if (FORBIDDEN_CLIENT_ROOTS.has(name) && (name === 'react' || name === 'react-dom')) {
         violations.push(`${section}.${name} forbidden`);
       }
-      if (/^(?:file:|link:|workspace:)/.test(String(spec)) && (name === '@mcard/studio' || name === 'clm-kernel')) {
+      if (/^(?:file:|link:|workspace:)/.test(String(spec)) && (name === '@pkcjs/studio' || name === 'clm-kernel')) {
         violations.push(`${section}.${name} uses local workspace specifier: ${spec}`);
       }
     }

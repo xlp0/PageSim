@@ -7,7 +7,7 @@ topology:
   places:
     - id: p_page_console
       initialTokens: 1
-      description: Composed desktop Console entry mounting ExaminationPacksPresenter and @pkc/islands
+      description: Composed desktop Console entry mounting ExaminationPacksPresenter and @pkcjs/islands
     - id: p_page_workbench
       initialTokens: 0
       description: Composed desktop Workbench read-only card and pack viewer

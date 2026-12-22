@@ -1,4 +1,4 @@
-# @pkc/p2p
+# @pkcjs/p2p
 
 WebRTC serverless peer-to-peer package directory (`packages/p2p`).
 

@@ -8,7 +8,7 @@ await esbuild.build({
     outfile: 'dist/index.js',
     platform: 'browser',
     target: 'es2020',
-    external: ['@pkc/core']
+    external: ['@pkcjs/core']
 });
 
 // Build individual exports
@@ -26,4 +26,4 @@ await esbuild.build({
     target: 'es2020'
 });
 
-console.log('✅ @pkc/p2p built successfully');
+console.log('✅ @pkcjs/p2p built successfully');

@@ -1,4 +1,4 @@
-.PHONY: help start dev build build-mcard test test-smoke test-ui install publish docker-up docker-down
+.PHONY: help start dev build build-mcard test test-smoke test-ui install docker-up docker-down
 
 # Default goal when running 'make' without arguments
 .DEFAULT_GOAL := help
@@ -46,6 +46,3 @@ test-smoke: ## Run Playwright smoke tests
 
 test-ui: ## Run Playwright tests with UI
 	npm run test:ui
-
-publish: ## Publish all packages to npm
-	npm run publish:all

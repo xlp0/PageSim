@@ -58,7 +58,6 @@
     "build:mcard": "node scripts/build-mcard-bundle.js",
     "build:charts": "node scripts/build-chart-bundles.js",
     "build": "npm run build:astro && npm run build:packages",
-    "publish:all": "npm publish --workspaces",
     "version:major": "npm version major --workspaces",
     "version:minor": "npm version minor --workspaces",
     "version:patch": "npm version patch --workspaces",

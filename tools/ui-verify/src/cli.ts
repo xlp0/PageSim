@@ -1,11 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { emitBombadilSpec } from './emit-bombadil.ts';
 import { blake3Qualified, loadModelWithNet } from './model.ts';
 import { adaptJsonlToTrace, serializeTraceCard } from './trace.ts';
-
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
 function getArg(argv: string[], flag: string): string | undefined {
   const idx = argv.indexOf(flag);
@@ -15,14 +12,26 @@ function getArg(argv: string[], flag: string): string | undefined {
   return undefined;
 }
 
-export function resolveVerifyPath(rawPath: string, _forWrite = false): string {
-  if (path.isAbsolute(rawPath)) {
-    return rawPath;
-  }
-  if (rawPath.startsWith('evidence/bmb-')) {
-    return path.join(REPO_ROOT, 'docs/sprints/programs/bmb', rawPath);
+export function resolveVerifyPath(rawPath: string): string {
+  if (!rawPath || rawPath.split(/[\\/]/).includes('..')) {
+    throw new Error('An explicit file path without parent traversal is required');
   }
   return path.resolve(rawPath);
+}
+
+function writeBundle(out: string, contents: string): string {
+  const target = resolveVerifyPath(out);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  // Replace only the named file, even when it was a link to another artifact.
+  const tmp = fs.mkdtempSync(path.join(path.dirname(target), '.ui-verify-'));
+  try {
+    const file = path.join(tmp, 'bundle');
+    fs.writeFileSync(file, contents, 'utf8');
+    fs.renameSync(file, target);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+  return target;
 }
 
 export function runCli(argv: string[]): number {
@@ -61,9 +70,7 @@ export function runCli(argv: string[]): number {
     const { model, net, modelHash, netHash } = loadModelWithNet(resolveVerifyPath(modelPath), netPath ? resolveVerifyPath(netPath) : undefined);
     const source = emitBombadilSpec(model, net, { modelHash, netHash });
     if (outPath) {
-      const resolvedOut = resolveVerifyPath(outPath, true);
-      fs.mkdirSync(path.dirname(resolvedOut), { recursive: true });
-      fs.writeFileSync(resolvedOut, source, 'utf8');
+      const resolvedOut = writeBundle(outPath, source);
       console.log(
         JSON.stringify(
           {
@@ -100,9 +107,7 @@ export function runCli(argv: string[]): number {
     const traceHash = blake3Qualified(card);
     const serialized = serializeTraceCard(card);
     if (outPath) {
-      const resolvedOut = resolveVerifyPath(outPath, true);
-      fs.mkdirSync(path.dirname(resolvedOut), { recursive: true });
-      fs.writeFileSync(resolvedOut, serialized, 'utf8');
+      const resolvedOut = writeBundle(outPath, serialized);
       console.log(
         JSON.stringify(
           {

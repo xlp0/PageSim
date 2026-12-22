@@ -1,5 +1,5 @@
 {
-    "name": "@pkc/markdown-renderer",
+    "name": "@pkcjs/markdown-renderer",
     "version": "1.0.0",
     "description": "Markdown renderer with LaTeX math and Mermaid diagram support",
     "type": "module",
@@ -44,6 +44,6 @@
         "katex": "^0.16.25"
     },
     "peerDependencies": {
-        "@pkc/core": "^1.0.0"
+        "@pkcjs/core": "^1.0.0"
     }
 }

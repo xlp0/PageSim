@@ -1,8 +1,13 @@
 {
-  "name": "@pkc/islands",
+  "name": "@pkcjs/islands",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xlp0/MCard_TDD.git",
+    "directory": "PageSim/packages/islands"
+  },
   "main": "index.js",
   "exports": {
     ".": "./index.js"

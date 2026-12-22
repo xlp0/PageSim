@@ -7,7 +7,7 @@ await esbuild.build({
     outfile: 'dist/index.js',
     platform: 'browser',
     target: 'es2020',
-    external: ['@pkc/core', 'katex']
+    external: ['@pkcjs/core', 'katex']
 });
 
-console.log('✅ @pkc/markdown-renderer built successfully');
+console.log('✅ @pkcjs/markdown-renderer built successfully');

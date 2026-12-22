@@ -9,7 +9,7 @@
     {
       "id": "markdown-renderer",
       "classification": "shared-source",
-      "owner": "Platform / Docs Shell (@pkc/markdown-renderer)",
+      "owner": "Platform / Docs Shell (@pkcjs/markdown-renderer)",
       "migratedInSprint": "SPRINT-GQC-05",
       "canonicalSource": {
         "path": "packages/markdown-renderer/src/index.js",
@@ -24,7 +24,7 @@
         "expectedReExportTarget": "../../../packages/markdown-renderer/src/index.js"
       },
       "packageMeta": {
-        "packageName": "@pkc/markdown-renderer",
+        "packageName": "@pkcjs/markdown-renderer",
         "packageJson": "packages/markdown-renderer/package.json",
         "exportsDot": "./dist/index.js",
         "buildCommand": "cd packages/markdown-renderer && npm run build",
@@ -33,15 +33,15 @@
           "js/pkc-core.js (module registry dynamic import ./modules/markdown-renderer/index.js)"
         ],
         "externalConsumers": [
-          "npm consumer importing @pkc/markdown-renderer -> dist/index.js"
+          "npm consumer importing @pkcjs/markdown-renderer -> dist/index.js"
         ],
-        "shippedConsumer": "Browser PKC loader and packed @pkc/markdown-renderer dist/index.js"
+        "shippedConsumer": "Browser PKC loader and packed @pkcjs/markdown-renderer dist/index.js"
       }
     },
     {
       "id": "pkc-core",
       "classification": "separate-product-variant",
-      "owner": "Platform / Browser Runtime Loader (js/pkc-core.js) vs Standalone Package (@pkc/core)",
+      "owner": "Platform / Browser Runtime Loader (js/pkc-core.js) vs Standalone Package (@pkcjs/core)",
       "migratedInSprint": null,
       "appVariant": {
         "path": "js/pkc-core.js",
@@ -53,10 +53,10 @@
         "path": "packages/core/src/pkc-core.js",
         "bytes": 4080,
         "sha256": "28044be02851c73f2d71f619be876451c1794f2ef860e6e6fed1ab61ec71bc30",
-        "contractSummary": "Standalone @pkc/core v1.0.0 baseline loader bundled with capabilities.js into packages/core/dist/index.js."
+        "contractSummary": "Standalone @pkcjs/core v1.0.0 baseline loader bundled with capabilities.js into packages/core/dist/index.js."
       },
       "packageMeta": {
-        "packageName": "@pkc/core",
+        "packageName": "@pkcjs/core",
         "packageJson": "packages/core/package.json",
         "exportsDot": "./dist/index.js",
         "buildCommand": "cd packages/core && npm run build",
@@ -66,15 +66,15 @@
           "tests/unit/module-registry-lifecycle.test.mjs"
         ],
         "externalConsumers": [
-          "npm consumer importing @pkc/core -> dist/index.js"
+          "npm consumer importing @pkcjs/core -> dist/index.js"
         ],
-        "shippedConsumer": "PageSim public demos use js/pkc-core.js; standalone consumers use @pkc/core dist/index.js"
+        "shippedConsumer": "PageSim public demos use js/pkc-core.js; standalone consumers use @pkcjs/core dist/index.js"
       }
     },
     {
       "id": "p2p-serverless",
       "classification": "unmigrated-exact-copy-gated",
-      "owner": "P2P Feature Owner (js/modules/p2p-serverless canonical; @pkc/p2p build gated)",
+      "owner": "P2P Feature Owner (js/modules/p2p-serverless canonical; @pkcjs/p2p build gated)",
       "migratedInSprint": null,
       "exactCopies": [
         {
@@ -109,7 +109,7 @@
         }
       ],
       "packageMeta": {
-        "packageName": "@pkc/p2p",
+        "packageName": "@pkcjs/p2p",
         "packageJson": "packages/p2p/package.json",
         "exportsDot": "./dist/index.js",
         "buildCommand": "cd packages/p2p && npm run build (pre-existing broken esbuild default re-export in packages/p2p/src/main.js)",

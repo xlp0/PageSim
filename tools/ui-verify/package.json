@@ -1,5 +1,5 @@
 {
-  "name": "@mcard/ui-verify",
+  "name": "@pkcjs/ui-verify",
   "version": "0.1.0",
   "private": true,
   "type": "module",

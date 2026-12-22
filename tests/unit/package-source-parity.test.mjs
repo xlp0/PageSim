@@ -112,7 +112,7 @@ describe('package ownership, tarball consumer layout, and UI server-call coverag
     }
   });
 
-  it('packs @pkc/core and @pkc/markdown-renderer tarballs into os.tmpdir() and imports built dist/index.js without repo paths', async () => {
+  it('packs @pkcjs/core and @pkcjs/markdown-renderer tarballs into os.tmpdir() and imports built dist/index.js without repo paths', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gqc05-tarball-'));
     try {
       for (const pkgRel of ['packages/core', 'packages/markdown-renderer']) {
@@ -124,10 +124,10 @@ describe('package ownership, tarball consumer layout, and UI server-call coverag
       const tgzFiles = fs.readdirSync(tmpDir).filter((f) => f.endsWith('.tgz'));
       assert.equal(tgzFiles.length, 2);
 
-      const coreTgz = tgzFiles.find((f) => f.includes('pkc-core'));
-      const mdTgz = tgzFiles.find((f) => f.includes('pkc-markdown-renderer'));
-      assert.ok(coreTgz, 'Expected packed @pkc/core tarball');
-      assert.ok(mdTgz, 'Expected packed @pkc/markdown-renderer tarball');
+      const coreTgz = tgzFiles.find((f) => f.includes('pkcjs-core'));
+      const mdTgz = tgzFiles.find((f) => f.includes('pkcjs-markdown-renderer'));
+      assert.ok(coreTgz, 'Expected packed @pkcjs/core tarball');
+      assert.ok(mdTgz, 'Expected packed @pkcjs/markdown-renderer tarball');
 
       const coreUnpack = path.join(tmpDir, 'core-consumer');
       const mdUnpack = path.join(tmpDir, 'md-consumer');

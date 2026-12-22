@@ -10,4 +10,4 @@ await esbuild.build({
     external: [] // No external dependencies
 });
 
-console.log('✅ @pkc/core built successfully');
+console.log('✅ @pkcjs/core built successfully');

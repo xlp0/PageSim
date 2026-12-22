@@ -61,9 +61,9 @@ The repository is structured as an npm workspaces monorepo containing modular li
 
 | Package | Path | Purpose | Key Exports & Dependencies |
 | :--- | :--- | :--- | :--- |
-| **`@pkc/core`** | [`packages/core`](../../packages/core/README.md) | Lightweight module loader and capability detection for browser environments | Feature detection (`webworkers`, `webrtc`, `indexeddb`, `webgpu`), modular loader |
-| **`@pkc/markdown-renderer`** | [`packages/markdown-renderer`](../../packages/markdown-renderer/README.md) | Modular Markdown parser with math and diagram support | `marked`, `katex`, `mermaid`, sanitized HTML generation |
-| **`@pkc/p2p`** | [`packages/p2p`](../../packages/p2p/README.md) | Serverless peer-to-peer networking | WebRTC connection orchestrator, manual SDP/QR code exchange |
+| **`@pkcjs/core`** | [`packages/core`](../../packages/core/README.md) | Lightweight module loader and capability detection for browser environments | Feature detection (`webworkers`, `webrtc`, `indexeddb`, `webgpu`), modular loader |
+| **`@pkcjs/markdown-renderer`** | [`packages/markdown-renderer`](../../packages/markdown-renderer/README.md) | Modular Markdown parser with math and diagram support | `marked`, `katex`, `mermaid`, sanitized HTML generation |
+| **`@pkcjs/p2p`** | [`packages/p2p`](../../packages/p2p/README.md) | Serverless peer-to-peer networking | WebRTC connection orchestrator, manual SDP/QR code exchange |
 | **`pkc-server`** | [`packages/server`](../../packages/server/README.md) | Server utilities, WebSocket gateway & Express middleware | Signaling bridge, room registry, proxy handlers |
 
 ---

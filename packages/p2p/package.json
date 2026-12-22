@@ -1,5 +1,5 @@
 {
-    "name": "@pkc/p2p",
+    "name": "@pkcjs/p2p",
     "version": "1.0.0",
     "description": "Serverless P2P networking using WebRTC with manual invitation exchange",
     "type": "module",
@@ -46,6 +46,6 @@
     },
     "dependencies": {},
     "peerDependencies": {
-        "@pkc/core": "^1.0.0"
+        "@pkcjs/core": "^1.0.0"
     }
 }

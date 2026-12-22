@@ -1,4 +1,4 @@
-// @pkc/p2p - Main entry point
+// @pkcjs/p2p - Main entry point
 // Re-export from index.js which contains the module API
 import P2PModule from './index.js';
 

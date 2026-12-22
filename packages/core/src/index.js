@@ -1,2 +1,2 @@
-// @pkc/core - Main entry point
+// @pkcjs/core - Main entry point
 export { PKC } from './pkc-core.js';

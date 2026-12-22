@@ -143,7 +143,7 @@ Standalone browser capability descriptors in [`modules.json`](../../modules.json
 
 [`scripts/package-source-parity.json`](../../scripts/package-source-parity.json) and [`scripts/check-package-source-parity.mjs`](../../scripts/check-package-source-parity.mjs) enforce ownership across all four workspace package pairs and client server calls.
 
-- **`@pkc/markdown-renderer` (`shared-source`).** [`packages/markdown-renderer/src/index.js`](../../packages/markdown-renderer/src/index.js) is the canonical source built to `packages/markdown-renderer/dist/index.js` and re-exported by `js/modules/markdown-renderer/index.js`.
-- **`@pkc/core` vs `js/pkc-core.js` (`separate-product-variant`).** Kept distinct because `js/pkc-core.js` implements `SPRINT-GQC-04` lifecycle ordering and failure isolation while `@pkc/core` remains the standalone v1.0.0 package.
-- **`@pkc/p2p` (`unmigrated-exact-copy-gated`) and `pkc-server` (`unused-package-copy`).** Guarded against silent drift by SHA-256 parity checks in `scripts/check-package-source-parity.mjs`.
+- **`@pkcjs/markdown-renderer` (`shared-source`).** [`packages/markdown-renderer/src/index.js`](../../packages/markdown-renderer/src/index.js) is the canonical source built to `packages/markdown-renderer/dist/index.js` and re-exported by `js/modules/markdown-renderer/index.js`.
+- **`@pkcjs/core` vs `js/pkc-core.js` (`separate-product-variant`).** Kept distinct because `js/pkc-core.js` implements `SPRINT-GQC-04` lifecycle ordering and failure isolation while `@pkcjs/core` remains the standalone v1.0.0 package.
+- **`@pkcjs/p2p` (`unmigrated-exact-copy-gated`) and `pkc-server` (`unused-package-copy`).** Guarded against silent drift by SHA-256 parity checks in `scripts/check-package-source-parity.mjs`.
 - **Renderer Registry Separation.** `js/landing-page-mcard.js` and `server/mcard-modality.mjs` own the 4-modality viewer (`media`, `document`, `code`, `webapp`) on `index.html?noredirect=1`, whereas `js/renderers/RendererRegistry.js` owns MIME-keyed component isolation under `js/renderers/index.js`.

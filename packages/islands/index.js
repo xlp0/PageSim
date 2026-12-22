@@ -185,7 +185,7 @@ export function registerPkcIslands({
   revision = null,
 } = {}) {
   if (!registry || !baseElement) {
-    throw new Error('CustomElementsRegistry and HTMLElement are required to register @pkc/islands');
+    throw new Error('CustomElementsRegistry and HTMLElement are required to register @pkcjs/islands');
   }
   const defs = [
     ['card', PKC_ISLAND_BASE_TAGS.card, 'Card Element'],

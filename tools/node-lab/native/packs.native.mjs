@@ -22,7 +22,7 @@ export async function run({ paths, profile, output, baseline }) {
     await restoreOrCreate(browser, undefined, randomBytes(24).toString('base64url'));
     await selectWindow(browser, 'console');
 
-    // 1. Verify root composeSubmodules.ts registered all 4 @pkc/islands Custom Elements & manifest.
+    // 1. Verify root composeSubmodules.ts registered all 4 @pkcjs/islands Custom Elements & manifest.
     const composedInfo = await browser.execute(() => {
       const tags = [
         'pkc-card-element',
@@ -36,7 +36,7 @@ export async function run({ paths, profile, output, baseline }) {
         packIds: (globalThis.__TKN_COMPOSED__?.packs ?? []).map((p) => p.id),
       };
     });
-    assert.equal(composedInfo.defined, true, 'Expected all 4 @pkc/islands Custom Elements defined');
+    assert.equal(composedInfo.defined, true, 'Expected all 4 @pkcjs/islands Custom Elements defined');
     assert.equal(composedInfo.schema, 'tkn.packs.v1');
     assert.deepEqual(composedInfo.packIds, ['clm-kernel', 'studio-edge', 'landing-islands', 'mounted-content']);
     tests++;
@@ -104,7 +104,7 @@ export async function run({ paths, profile, output, baseline }) {
     assert.equal(packStatus, 'Partial');
     tests++;
 
-    // 5. Render @pkc/islands elements in a live panel slot with sealed judgment hash & verify Shadow DOM.
+    // 5. Render @pkcjs/islands elements in a live panel slot with sealed judgment hash & verify Shadow DOM.
     const islandCheck = await browser.execute((hash) => {
       const host = document.querySelector('[data-testid="examination-packs-panel"]') || document.body;
       const cardEl = document.createElement('pkc-card-element');
