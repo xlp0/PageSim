@@ -9,6 +9,7 @@
     "directory": "PageSim/packages/islands"
   },
   "main": "index.js",
+  "files": ["index.js"],
   "exports": {
     ".": "./index.js"
   },
