@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/benjitaylor/skills",
+  "subpath": "stageshow",
+  "commit": "299140fafd08df55a9c234e610c3f64af3f45531",
+  "license": "MIT",
+  "copies": [
+    {
+      "source": "tools/stageshow/scripts/layout-core.mjs",
+      "path": "scripts/layout-core.mjs",
+      "upstreamSha256": "28a0e0664932a6a3eededfd7e6ce90bcfd37639161d1cf2cf50e84e26834506e",
+      "sha256": "28a0e0664932a6a3eededfd7e6ce90bcfd37639161d1cf2cf50e84e26834506e"
+    },
+    {
+      "source": "tools/stageshow/scripts/jumps-core.mjs",
+      "path": "scripts/jumps-core.mjs",
+      "upstreamSha256": "ad2c06db75c97f6216854fd4f214fb9246d3827879bd0968dd467d503e529ecd",
+      "sha256": "ad2c06db75c97f6216854fd4f214fb9246d3827879bd0968dd467d503e529ecd"
+    }
+  ]
+}

@@ -28,7 +28,7 @@
   ],
   "scripts": {
     "test": "playwright test",
-    "test:unit": "node --test 'tests/unit/**/*.test.*' 'tests/observability/**/*.test.*' tests/single-page-mcard.test.mjs",
+    "test:unit": "node --test 'packages/islands/tests/**/*.test.mjs' 'tests/unit/**/*.test.*' 'tests/observability/**/*.test.*' tests/single-page-mcard.test.mjs",
     "bombadil:spa": "node scripts/bombadil/run.mjs spa",
     "bombadil:nets": "node scripts/gen-bombadil-nets.mjs",
     "check:bombadil-nets": "node scripts/gen-bombadil-nets.mjs --check",

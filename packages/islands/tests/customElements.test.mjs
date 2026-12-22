@@ -4,11 +4,11 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { JSDOM } from 'jsdom';
+import { PKC_ISLAND_BASE_TAGS } from '@pkcjs/islands/tags';
 import {
-  PKC_ISLAND_BASE_TAGS,
   registerPkcIslands,
   validateCardHash,
-} from '../index.js';
+} from '@pkcjs/islands';
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PKG_DIR = path.resolve(THIS_DIR, '..');
@@ -30,6 +30,8 @@ test('registers all 4 Shadow-DOM Custom Elements with delegatesFocus and valid h
   });
 
   assert.deepEqual(tags, PKC_ISLAND_BASE_TAGS);
+  assert.equal(Object.keys(tags).length, 4);
+  assert.equal(new Set(Object.values(tags)).size, 4);
   for (const tag of Object.values(tags)) {
     assert.ok(window.customElements.get(tag), `Expected ${tag} to be defined`);
   }

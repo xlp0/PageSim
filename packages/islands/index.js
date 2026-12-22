@@ -1,16 +1,12 @@
 import { h, render } from 'preact';
+import { PKC_ISLAND_BASE_TAGS } from './tags.js';
+
+export { PKC_ISLAND_BASE_TAGS };
 
 /**
  * Strict 256-bit content-addressed hash pattern (subset of gateway_schema NodeCardHash).
  */
 export const STRICT_CARD_HASH_RE = /^(?:sha256|blake3|sha3-256):[0-9a-f]{64}$/;
-
-export const PKC_ISLAND_BASE_TAGS = Object.freeze({
-  card: 'pkc-card-element',
-  conformance: 'pkc-conformance-panel',
-  result: 'pkc-result-view',
-  bombadil: 'pkc-bombadil-summary',
-});
 
 export function validateCardHash(value) {
   return typeof value === 'string' && STRICT_CARD_HASH_RE.test(value);

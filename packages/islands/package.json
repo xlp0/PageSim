@@ -1,6 +1,6 @@
 {
   "name": "@pkcjs/islands",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "type": "module",
   "publishConfig": { "access": "public" },
   "repository": {
@@ -9,9 +9,10 @@
     "directory": "PageSim/packages/islands"
   },
   "main": "index.js",
-  "files": ["index.js"],
+  "files": ["index.js", "tags.js", "tags.d.ts"],
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./tags": "./tags.js"
   },
   "dependencies": {
     "preact": "11.1.0"
