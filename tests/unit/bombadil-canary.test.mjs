@@ -6,6 +6,20 @@ import path from 'node:path';
 import { CANARY_PATH, FIXTURE_PATH, renderCanary } from '../../scripts/bombadil/make-canary.mjs';
 import { isDetection, parseCanaryArgs, violatedProperties } from '../../scripts/bombadil/canary.mjs';
 
+test('uses the named 0.8 violation only with a non-empty binary trace', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bombadil-binary-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const trace = path.join(dir, 'trace.bin');
+  const output = ['hashMatchesPlace was violated:', 'Test finished, finding 1 violation!'];
+  assert.deepEqual(violatedProperties(trace, output), []);
+  fs.writeFileSync(trace, '');
+  assert.deepEqual(violatedProperties(trace, output), []);
+  fs.writeFileSync(trace, Buffer.from([0, 255, 1]));
+  assert.deepEqual(violatedProperties(trace, output), ['hashMatchesPlace']);
+  assert.deepEqual(violatedProperties(trace, ['log: hashMatchesPlace was violated:']), []);
+  assert.deepEqual(violatedProperties(trace, ['other was violated:']), ['other']);
+});
+
 test('counts a run only when it exits 2 with a hashMatchesPlace violation', () => {
   assert.equal(isDetection(2, ['hashMatchesPlace']), true);
   assert.equal(isDetection(2, ['noUncaughtExceptions']), false, 'another property does not count');

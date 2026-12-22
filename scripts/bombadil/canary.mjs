@@ -2,7 +2,9 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import { CANARY_PATH, FIXTURE_PATH, renderCanary } from './make-canary.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -36,8 +38,18 @@ function parseTraceLine(line) {
   }
 }
 
-export function violatedProperties(traceFile) {
+export function violatedProperties(traceFile, output = []) {
   if (!fs.existsSync(traceFile)) return [];
+  // Bombadil 0.8 keeps screenshots and states in a binary trace, and reports
+  // the violated property on its own line in the runner output.
+  if (traceFile.endsWith('.bin')) {
+    const trace = fs.statSync(traceFile);
+    if (!trace.isFile() || !trace.size) return [];
+    return output.flatMap(line => {
+      const match = /^(\S+) was violated:$/.exec(line);
+      return match ? [match[1]] : [];
+    });
+  }
   return fs
     .readFileSync(traceFile, 'utf8')
     .split('\n')
@@ -59,13 +71,21 @@ function assertCanaryCurrent() {
 }
 
 function runOnce(timeLimit, outputDir) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    const output = [];
     const child = spawn(process.execPath, [RUNNER, 'spa-canary', '--time-limit', timeLimit, '--output-path', outputDir], {
       cwd: REPO_ROOT,
-      stdio: 'inherit'
+      stdio: ['ignore', 'pipe', 'pipe']
     });
-    child.once('exit', (code) => resolve(code ?? 1));
-    child.once('error', () => resolve(1));
+    for (const stream of ['stdout', 'stderr']) {
+      child[stream].pipe(process[stream], { end: false });
+      createInterface({ input: child[stream] }).on('line', line => {
+        const plain = stripVTControlCharacters(line);
+        if (plain.endsWith(' was violated:')) output.push(plain);
+      });
+    }
+    child.once('error', reject);
+    child.once('close', code => resolve({ code: code ?? 1, output }));
   });
 }
 
@@ -76,8 +96,11 @@ async function main(argv) {
   let detected = 0;
   for (let run = 1; run <= options.runs; run += 1) {
     const outputDir = path.join(REPO_ROOT, 'bombadil-output', `spa-canary-${stamp}-run${run}`);
-    const code = await runOnce(options.timeLimit, outputDir);
-    const properties = violatedProperties(path.join(outputDir, 'trace.jsonl'));
+    const { code, output } = await runOnce(options.timeLimit, outputDir);
+    const binary = path.join(outputDir, 'trace.bin');
+    const properties = fs.existsSync(binary)
+      ? violatedProperties(binary, output)
+      : violatedProperties(path.join(outputDir, 'trace.jsonl'));
     const found = properties.includes(EXPECTED_PROPERTY);
     if (isDetection(code, properties)) detected += 1;
     console.error(`[canary] run ${run}: exit ${code}, ${EXPECTED_PROPERTY} ${found ? 'violated' : 'not violated'}`);
