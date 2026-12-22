@@ -1,6 +1,6 @@
 {
     "name": "@pkcjs/core",
-    "version": "1.0.0",
+    "version": "0.0.1",
     "description": "PKC Core - Lightweight module loader and capability detection for browser environments",
     "type": "module",
     "main": "./dist/index.js",

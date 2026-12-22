@@ -53,7 +53,7 @@
         "path": "packages/core/src/pkc-core.js",
         "bytes": 4080,
         "sha256": "28044be02851c73f2d71f619be876451c1794f2ef860e6e6fed1ab61ec71bc30",
-        "contractSummary": "Standalone @pkcjs/core v1.0.0 baseline loader bundled with capabilities.js into packages/core/dist/index.js."
+        "contractSummary": "Standalone @pkcjs/core v0.0.1 baseline loader bundled with capabilities.js into packages/core/dist/index.js."
       },
       "packageMeta": {
         "packageName": "@pkcjs/core",
@@ -74,7 +74,7 @@
     {
       "id": "p2p-serverless",
       "classification": "unmigrated-exact-copy-gated",
-      "owner": "P2P Feature Owner (js/modules/p2p-serverless canonical; @pkcjs/p2p build gated)",
+      "owner": "P2P Feature Owner (js/modules/p2p-serverless canonical, @pkcjs/p2p package)",
       "migratedInSprint": null,
       "exactCopies": [
         {
@@ -112,8 +112,8 @@
         "packageName": "@pkcjs/p2p",
         "packageJson": "packages/p2p/package.json",
         "exportsDot": "./dist/index.js",
-        "buildCommand": "cd packages/p2p && npm run build (pre-existing broken esbuild default re-export in packages/p2p/src/main.js)",
-        "builtArtifact": null,
+        "buildCommand": "cd packages/p2p && npm run build",
+        "builtArtifact": "packages/p2p/dist/index.js",
         "browserCallers": [
           "js/pkc-core.js",
           "public/examples/p2p-Next.html"

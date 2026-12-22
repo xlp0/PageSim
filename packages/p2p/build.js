@@ -1,6 +1,7 @@
 import esbuild from 'esbuild';
 
-// Build main entry point
+// Keep a single instance of each class across the root and subpath exports.
+const components = ['connection', 'discovery', 'qr-code', 'config'];
 await esbuild.build({
     entryPoints: ['src/main.js'],
     bundle: true,
@@ -8,17 +9,12 @@ await esbuild.build({
     outfile: 'dist/index.js',
     platform: 'browser',
     target: 'es2020',
-    external: ['@pkcjs/core']
+    external: ['@pkcjs/core', ...components.map(name => `./${name}.js`)]
 });
 
 // Build individual exports
 await esbuild.build({
-    entryPoints: [
-        'src/connection.js',
-        'src/discovery.js',
-        'src/qr-code.js',
-        'src/config.js'
-    ],
+    entryPoints: components.map(name => `src/${name}.js`),
     bundle: false, // Don't bundle, just copy for subpath exports
     format: 'esm',
     outdir: 'dist',

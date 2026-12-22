@@ -2,13 +2,13 @@
 
 WebRTC serverless peer-to-peer package directory (`packages/p2p`).
 
-## Ownership and build status in SPRINT-GQC-05
+## Ownership and package checks
 
 - Ownership classification in `scripts/package-source-parity.json` is `unmigrated-exact-copy-gated`, owned by the P2P Feature Owner.
-- `packages/p2p` is not registered in root `package.json#workspaces` and is not built by `npm run build`.
+- The root workspace builds `@pkcjs/p2p` with `npm run build:packages`.
 - `js/modules/p2p-serverless/` (`index.js`, `config.js`, `connection.js`, `discovery.js`, and `qr-code.js`) is the canonical shipped browser implementation used by `modules.json` and `public/examples/`.
-- Standalone `node build.js` inside `packages/p2p` is currently gated on a pre-existing export mismatch in `packages/p2p/src/main.js`, which re-exports `default` from `./connection.js`, `./discovery.js`, `./qr-code.js`, and `./config.js` even though those modules only declare named exports.
-- `scripts/check-package-source-parity.mjs` enforces byte-for-byte SHA-256 parity across all five copied source files until a dedicated package build story resolves `packages/p2p/src/main.js` and adds tarball consumer coverage.
+- Run `npm run test:packages` at the workspace root to install local tarballs in a temporary consumer and compare the root exports with the subpath exports. `QRCode` names the generator and `QRCodeScanner` names the scanner.
+- `scripts/check-package-source-parity.mjs` enforces byte-for-byte SHA-256 parity across all five copied source files.
 
 ## Supported browser import path inside PageSim
 

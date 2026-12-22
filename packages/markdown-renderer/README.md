@@ -4,7 +4,7 @@ PKC browser module descriptor for the Markdown capability slot in `PKC.init()`.
 
 ## Ownership and workspace status
 
-- Workspace package name is `@pkcjs/markdown-renderer` (`1.0.0`), registered in root `package.json#workspaces`.
+- Workspace package name is `@pkcjs/markdown-renderer` (`0.0.1`), registered in root `package.json#workspaces`.
 - Ownership classification in `scripts/package-source-parity.json` is `shared-source`, owned by the Platform and Docs Shell team.
 - Canonical source is `packages/markdown-renderer/src/index.js`.
 - Built package output is `packages/markdown-renderer/dist/index.js`, produced by `npm run build` (`esbuild`).
