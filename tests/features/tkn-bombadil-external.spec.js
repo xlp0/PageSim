@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { test, expect, chromium } from '@playwright/test';
 import { startHttpBridge } from '../../tools/node-lab/lib/http-bridge.mjs';
+import { fixtureBuild } from '../fixtures/drag-build.js';
 import { startComposedStaticServer } from '../../tools/node-lab/lib/static-server.mjs';
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -153,10 +154,9 @@ async function seedFixtureCard(bridge) {
 test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest integrity', () => {
   test('180s clean L4 run, 4 shrunk planted drag faults (TKN-D04), and web-property-receipt', async () => {
     test.setTimeout(600_000);
-    const webDir = process.env.TKN_WEB_BUILD_DIR;
+    const { dir: webDir } = fixtureBuild();
     const nodeBin = process.env.TKN_NODE_BIN;
     const evidenceOut = process.env.TKN_EVIDENCE_OUT;
-    expect(webDir, 'TKN_WEB_BUILD_DIR must be set').toBeTruthy();
     expect(nodeBin, 'TKN_NODE_BIN must be set').toBeTruthy();
     expect(evidenceOut, 'TKN_EVIDENCE_OUT must be set').toBeTruthy();
     expect(fs.existsSync(BOMBADIL_BIN), 'Bombadil 0.8.0 launcher must exist').toBe(true);
@@ -279,9 +279,8 @@ test.describe('TKN-15 Bombadil L4 composed web exploration, faults, and digest i
 
   test('intact client refuses invalid-digest & substituted-bytes, defective verifier trips Bombadil, and reopen uses zero exam.run', async ({ page }) => {
     test.setTimeout(120_000);
-    const webDir = process.env.TKN_WEB_BUILD_DIR;
+    const { dir: webDir } = fixtureBuild();
     const nodeBin = process.env.TKN_NODE_BIN;
-    expect(webDir).toBeTruthy();
     expect(nodeBin).toBeTruthy();
 
     const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tkn15-integrity-'));

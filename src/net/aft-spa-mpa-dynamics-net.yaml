@@ -1,0 +1,64 @@
+schema: urn:gqc:net-envelope:v1
+netId: aft-spa-mpa-dynamics
+targetHandle: mcard:workbench:studio-windows
+entryPlaceId: c_boot
+regions:
+  console: c_boot
+  workbench: w_boot
+# The in-flight request has weight zero. It is not a third session.
+boundaries:
+  focus_request: { from: console, to: workbench, send: request_focus, join: accept_focus }
+maxMarkings: 32
+topology:
+  name: aft-spa-mpa-dynamics
+  places:
+    - { id: c_boot, initialTokens: 1 }
+    - { id: c_ready, initialTokens: 0 }
+    - { id: c_wait, initialTokens: 0 }
+    - { id: focus_request, initialTokens: 0 }
+    - { id: w_boot, initialTokens: 1 }
+    - { id: w_ready, initialTokens: 0 }
+    - { id: w_focused, initialTokens: 0 }
+    - { id: w_preview, initialTokens: 0 }
+    - { id: w_away, initialTokens: 0 }
+    - { id: w_offline, initialTokens: 0 }
+  transitions:
+    - { id: hydrate_console, inputs: [c_boot], outputs: [c_ready] }
+    - { id: hydrate_workbench, inputs: [w_boot], outputs: [w_ready] }
+    - { id: request_focus, inputs: [c_ready], outputs: [c_wait, focus_request] }
+    - { id: accept_focus, inputs: [c_wait, w_ready, focus_request], outputs: [c_ready, w_focused] }
+    - { id: switch_panel, inputs: [w_focused], outputs: [w_ready] }
+    - { id: preview_layout, inputs: [w_ready], outputs: [w_preview] }
+    - { id: cancel_layout, inputs: [w_preview], outputs: [w_ready] }
+    - { id: commit_layout, inputs: [w_preview], outputs: [w_focused] }
+    - { id: navigate_away, inputs: [w_ready], outputs: [w_away] }
+    - { id: restore_cache, inputs: [w_away], outputs: [w_ready] }
+    - { id: reload_workbench, inputs: [w_ready], outputs: [w_boot] }
+    - { id: lose_host, inputs: [w_ready], outputs: [w_offline] }
+    - { id: regain_host, inputs: [w_offline], outputs: [w_ready] }
+bindings:
+  places:
+    c_boot: { kind: view, region: console, route: /console/, routeHandle: 'mcard:view:/console/boot', entry: true }
+    c_ready: { kind: view, region: console, route: /console/, routeHandle: 'mcard:view:/console/ready', deepLinkEntry: true }
+    c_wait: { kind: pending, region: console, capacity: 1, route: /console/, routeHandle: 'mcard:view:/console/wait' }
+    focus_request: { kind: pending, boundary: true, capacity: 1, route: /workbench/, routeHandle: 'mcard:effect:/workbench/focus' }
+    w_boot: { kind: view, region: workbench, route: /workbench/, routeHandle: 'mcard:view:/workbench/boot', entry: true }
+    w_ready: { kind: view, region: workbench, route: /workbench/, routeHandle: 'mcard:view:/workbench/ready', deepLinkEntry: true }
+    w_focused: { kind: view, region: workbench, route: /workbench/, routeHandle: 'mcard:view:/workbench/focus' }
+    w_preview: { kind: view, region: workbench, route: /workbench/, routeHandle: 'mcard:view:/workbench/layout-preview' }
+    w_away: { kind: view, region: workbench, route: /workbench/, routeHandle: 'mcard:view:/workbench/history' }
+    w_offline: { kind: error, region: workbench, route: /workbench/, routeHandle: 'mcard:view:/workbench/offline' }
+  transitions:
+    hydrate_console: { kind: client-route, region: console, fromPlaceId: c_boot, toPlaceId: c_ready }
+    hydrate_workbench: { kind: client-route, region: workbench, fromPlaceId: w_boot, toPlaceId: w_ready }
+    request_focus: { kind: client-route, region: console, fromPlaceId: c_ready, toPlaceId: c_wait }
+    accept_focus: { kind: client-route, region: workbench, fromPlaceId: w_ready, toPlaceId: w_focused }
+    switch_panel: { kind: client-route, region: workbench, fromPlaceId: w_focused, toPlaceId: w_ready }
+    preview_layout: { kind: client-route, region: workbench, fromPlaceId: w_ready, toPlaceId: w_preview }
+    cancel_layout: { kind: recover, region: workbench, fromPlaceId: w_preview, toPlaceId: w_ready }
+    commit_layout: { kind: client-route, region: workbench, fromPlaceId: w_preview, toPlaceId: w_focused }
+    navigate_away: { kind: link, region: workbench, fromPlaceId: w_ready, toPlaceId: w_away }
+    restore_cache: { kind: link, region: workbench, fromPlaceId: w_away, toPlaceId: w_ready }
+    reload_workbench: { kind: link, region: workbench, fromPlaceId: w_ready, toPlaceId: w_boot, newEpoch: true }
+    lose_host: { kind: client-route, region: workbench, fromPlaceId: w_ready, toPlaceId: w_offline }
+    regain_host: { kind: recover, region: workbench, fromPlaceId: w_offline, toPlaceId: w_ready }

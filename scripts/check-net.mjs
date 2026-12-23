@@ -8,6 +8,7 @@ import {
   ColoredPetriVM
 } from 'clm-kernel/petri';
 import { MCardCollection, MemoryBackend } from 'clm-kernel/store';
+import { compileRegions, seedRegions, verifyInterleaving, withinBounds } from './net-regions.mjs';
 import { findTraceFilesDeep, readFirings, toNetTraces } from './bombadil/trace-to-net.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -17,7 +18,8 @@ export const NET_ENVELOPE_SCHEMA = 'urn:gqc:net-envelope:v1';
 export const DEFAULT_NET_FILES = [
   'src/net/workbench-net.yaml',
   'src/net/composed-app-net.yaml',
-  'tests/fixtures/spa-test-target.graph.json'
+  'tests/fixtures/spa-test-target.graph.json',
+  'src/net/aft-spa-mpa-dynamics-net.yaml'
 ];
 
 export const ALLOWED_PLACE_KINDS = new Set([
@@ -88,12 +90,13 @@ function buildSessionWeightMap(places, placeBindings) {
   const weights = {};
   for (const place of places) {
     const kind = placeBindings[place.id]?.kind;
-    weights[place.id] = kind === 'external' ? 0 : 1;
+    weights[place.id] = kind === 'external' || placeBindings[place.id]?.boundary ? 0 : 1;
   }
   return weights;
 }
 
-function computeReachability(parsedTopology, entryPlaceId, placeBindings) {
+function computeReachability(parsedTopology, entryPlaceId, placeBindings, model, fail) {
+  // Include the bounded channel marking in the visited key, even though it has weight zero.
   const sessionPlaceIds = parsedTopology.places
     .map((p) => p.id)
     .filter((id) => placeBindings[id]?.kind !== 'external');
@@ -104,8 +107,9 @@ function computeReachability(parsedTopology, entryPlaceId, placeBindings) {
 
   const makeSeedMarking = (seedPlaceId) => {
     const m = {};
+    const seeds = seedRegions(model, seedPlaceId);
     for (const id of sessionPlaceIds) {
-      m[id] = id === seedPlaceId ? 1 : 0;
+      m[id] = Number(seeds.has(id));
     }
     return m;
   };
@@ -132,7 +136,12 @@ function computeReachability(parsedTopology, entryPlaceId, placeBindings) {
     }
   }
 
+  const limit = model?.maxMarkings ?? Infinity;
   while (queue.length > 0) {
+    if (visitedMarkings.size > limit) {
+      fail(entryPlaceId, 'reachability-bound', 'Reachable marking limit exceeded');
+      break;
+    }
     const current = queue.shift();
     for (const id of sessionPlaceIds) {
       if ((current[id] || 0) > 0) reachedPlaces.add(id);
@@ -162,8 +171,13 @@ function computeReachability(parsedTopology, entryPlaceId, placeBindings) {
         }
       }
 
-      const totalSessionTokens = sessionPlaceIds.reduce((acc, id) => acc + (next[id] || 0), 0);
-      if (totalSessionTokens <= 1) {
+      const totalSessionTokens = sessionPlaceIds.reduce((acc, id) =>
+        acc + (placeBindings[id]?.boundary ? 0 : next[id] || 0), 0);
+      if (model && !withinBounds(model, next)) {
+        fail(transition.id, 'region-capacity', 'Regional session or effect capacity violated');
+        continue;
+      }
+      if (totalSessionTokens <= (model?.entries.length ?? 1)) {
         const key = serializeMarking(next);
         if (!visitedMarkings.has(key)) {
           visitedMarkings.set(key, next);
@@ -438,6 +452,14 @@ export function validateNetEnvelope(
     }
   }
 
+  let model;
+  try {
+    model = compileRegions(envelope);
+  } catch (err) {
+    fail(envelope.netId, 'invalid-regions', err.message);
+    return { valid: false, violations, parsedTopology, sessionInvariantHolds: false };
+  }
+  const regionCount = model?.entries.length ?? 1;
   const sessionWeights = buildSessionWeightMap(parsedTopology.places, placeBindings);
   const initialMarking = {};
   let initialSessionTokens = 0;
@@ -450,14 +472,14 @@ export function validateNetEnvelope(
   }
 
   if (
-    initialSessionTokens !== 1 ||
+    initialSessionTokens !== regionCount || !withinBounds(model, initialMarking) ||
     initialMarking[envelope.entryPlaceId] !== 1 ||
     placeBindings[envelope.entryPlaceId]?.entry !== true
   ) {
     fail(
       envelope.entryPlaceId || 'entryPlaceId',
       'invalid-entry-marking',
-      `Entry marking must hold 1 session token in entryPlaceId "${envelope.entryPlaceId}" (found total=${initialSessionTokens})`
+      `Entry marking must hold ${regionCount} session token in entryPlaceId "${envelope.entryPlaceId}" (found total=${initialSessionTokens})`
     );
   }
 
@@ -479,17 +501,20 @@ export function validateNetEnvelope(
     }
   }
 
-  const initialInvariantOk = matrix.verifyPInvariant(initialMarking, sessionWeights, 1);
+  const initialInvariantOk = matrix.verifyPInvariant(initialMarking, sessionWeights, regionCount);
   const sessionInvariantHolds = allColumnsConserveSession && initialInvariantOk;
-  if (!initialInvariantOk && initialSessionTokens === 1) {
+  if (!initialInvariantOk && initialSessionTokens === regionCount) {
     fail(
       envelope.entryPlaceId || 'entryPlaceId',
       'broken-session-p-invariant',
-      'Initial marking failed IncidenceMatrix.verifyPInvariant(..., 1)'
+      'Initial marking failed IncidenceMatrix.verifyPInvariant(..., ' + regionCount + ')'
     );
   }
 
-  const reachability = computeReachability(parsedTopology, envelope.entryPlaceId, placeBindings);
+  const reachability = computeReachability(parsedTopology, envelope.entryPlaceId, placeBindings, model, fail);
+  for (const [id, { join }] of model?.channels ?? []) {
+    if (!reachability.enabledTransitions.has(join)) fail(id, 'unreachable-boundary', 'Unreachable join ' + join);
+  }
 
   for (const place of parsedTopology.places) {
     const binding = placeBindings[place.id];
@@ -532,7 +557,7 @@ export function validateNetEnvelope(
         fail(
           transition.id,
           'never-enabled-transition',
-          `Transition "${transition.id}" is never enabled in any reachable 1-safe session marking`
+          `Transition "${transition.id}" is never enabled in any reachable ${regionCount}-safe session marking`
         );
       }
     }
@@ -666,7 +691,8 @@ export async function replayNetTrace(envelope, trace) {
   const entryBinding = placeBindings[entryPlaceId];
   const isValidEntry =
     Boolean(entryBinding) &&
-    (entryPlaceId === envelope.entryPlaceId || entryBinding.deepLinkEntry === true);
+    (entryPlaceId === envelope.entryPlaceId || entryBinding.deepLinkEntry === true ||
+      Object.values(envelope.regions ?? {}).includes(entryPlaceId));
 
   if (!isValidEntry) {
     return {
@@ -679,18 +705,34 @@ export async function replayNetTrace(envelope, trace) {
     };
   }
 
+  let model;
+  try {
+    model = compileRegions(envelope);
+  } catch (error) {
+    return { ok: false, traceId, failedEventIndex: -1, reason: 'invalid-regions', message: error.message };
+  }
+  const regionCount = model?.entries.length ?? 1;
+  if (model) {
+    const index = verifyInterleaving(model, events);
+    if (index !== -1) {
+      return { ok: false, traceId, failedEventIndex: index, transitionId: events[index]?.transitionId,
+        reason: 'invalid-interleaving', message: 'Out of sequence or incomplete regional transfer' };
+    }
+  }
+  const seeds = seedRegions(model, entryPlaceId);
   const seededRawTopology = structuredClone(envelope.topology);
   for (const place of seededRawTopology.places) {
-    place.initialTokens = place.id === entryPlaceId ? 1 : 0;
+    place.initialTokens = Number(seeds.has(place.id));
   }
 
   const seededTopology = parsePetriNetYaml(yaml.dump(seededRawTopology));
   const sessionWeights = buildSessionWeightMap(seededTopology.places, placeBindings);
   const vm = new ColoredPetriVM(seededTopology, new MCardCollection(new MemoryBackend()));
 
-  const resolveActiveSessionPlace = (marking) => {
+  const resolveActiveSessionPlace = (marking, region) => {
     const holders = Object.entries(marking)
-      .filter(([placeId, count]) => sessionWeights[placeId] === 1 && count > 0)
+      .filter(([placeId, count]) => sessionWeights[placeId] === 1 && count > 0 &&
+        (!model || placeBindings[placeId].region === region))
       .map(([placeId]) => placeId);
     return holders.length === 1 ? holders[0] : null;
   };
@@ -713,8 +755,8 @@ export async function replayNetTrace(envelope, trace) {
       };
     }
 
-    const currentSessionPlace = resolveActiveSessionPlace(vm.getMarking());
-    if (event.fromPlaceId && currentSessionPlace && event.fromPlaceId !== currentSessionPlace) {
+    const currentSessionPlace = resolveActiveSessionPlace(vm.getMarking(), event.region);
+    if (event.fromPlaceId && (model || currentSessionPlace) && event.fromPlaceId !== currentSessionPlace) {
       return {
         ok: false,
         traceId,
@@ -740,7 +782,8 @@ export async function replayNetTrace(envelope, trace) {
     }
 
     firedTransitionIds.push(transitionId);
-    const invariantOk = vm.matrix.verifyPInvariant(firingRecord.postMarking, sessionWeights, 1);
+    const invariantOk = vm.matrix.verifyPInvariant(firingRecord.postMarking, sessionWeights, regionCount) &&
+      withinBounds(model, firingRecord.postMarking);
     if (!invariantOk) {
       return {
         ok: false,
@@ -752,8 +795,8 @@ export async function replayNetTrace(envelope, trace) {
       };
     }
 
-    const nextSessionPlace = resolveActiveSessionPlace(firingRecord.postMarking);
-    if (event.toPlaceId && nextSessionPlace && event.toPlaceId !== nextSessionPlace) {
+    const nextSessionPlace = resolveActiveSessionPlace(firingRecord.postMarking, event.region);
+    if (event.toPlaceId && (model || nextSessionPlace) && event.toPlaceId !== nextSessionPlace) {
       return {
         ok: false,
         traceId,
@@ -766,8 +809,13 @@ export async function replayNetTrace(envelope, trace) {
   }
 
   const finalMarking = vm.getMarking();
-  const finalPlaceId = resolveActiveSessionPlace(finalMarking);
-  const sessionInvariantHolds = vm.matrix.verifyPInvariant(finalMarking, sessionWeights, 1);
+  const finalPlaceId = resolveActiveSessionPlace(finalMarking, entryBinding.region);
+  const sessionInvariantHolds = vm.matrix.verifyPInvariant(finalMarking, sessionWeights, regionCount) &&
+    withinBounds(model, finalMarking);
+  if (model && (!sessionInvariantHolds || model.channels.some(([id]) => finalMarking[id] !== 0))) {
+    return { ok: false, traceId, failedEventIndex: events.length,
+      reason: 'unsettled-boundary', message: 'Unsettled regional transfer' };
+  }
 
   return {
     ok: true,

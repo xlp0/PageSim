@@ -64,10 +64,23 @@ export function readFirings(traceText, { source = 'trace' } = {}) {
     for (const snapshot of row.snapshots) {
       if (!isNetReport(snapshot)) continue;
       const { netId, nonce, path: page, records } = snapshot.value;
+      const reported = new Set();
       for (const record of Array.isArray(records) ? records : []) {
-        const key = `${nonce}:${record.seq}`;
-        if (firings.has(key)) continue;
-        firings.set(key, {
+        const region = record.region ?? snapshot.value.region;
+        const epoch = record.epoch ?? snapshot.value.epoch;
+        const regional = [region, epoch, record.operationId, record.globalSeq].some(v => v !== undefined);
+        const key = regional ? JSON.stringify([netId, nonce, region, epoch, record.seq]) : nonce + ':' + record.seq;
+        if (regional) {
+          if (!nonce || !Number.isSafeInteger(record.seq) || record.seq < 1 ||
+              reported.has(key) || (record.netId != null && record.netId !== netId) ||
+              (snapshot.value.region != null && region !== snapshot.value.region) ||
+              (snapshot.value.epoch != null && epoch !== snapshot.value.epoch)) {
+            throw new SetupError(source + ': conflicting regional snapshot identity');
+          }
+          reported.add(key);
+        }
+        const firing = {
+          ...(regional ? { region, epoch, operationId: record.operationId, globalSeq: record.globalSeq } : {}),
           transitionId: record.transitionId ?? null,
           fromPlaceId: record.fromPlaceId ?? null,
           toPlaceId: record.toPlaceId ?? null,
@@ -76,7 +89,16 @@ export function readFirings(traceText, { source = 'trace' } = {}) {
           seq: record.seq,
           path: page ?? null,
           timestamp: row.timestamp
-        });
+        };
+        const prior = firings.get(key);
+        if (prior) {
+          // A later snapshot may repeat the same report, never revise its history.
+          if (regional && JSON.stringify({ ...firing, timestamp: prior.timestamp }) !== JSON.stringify(prior)) {
+            throw new SetupError(source + ': conflicting regional snapshot ' + key);
+          }
+          continue;
+        }
+        firings.set(key, firing);
       }
     }
   }
@@ -88,6 +110,17 @@ export function readFirings(traceText, { source = 'trace' } = {}) {
 // (a page restored from the back-forward cache logs no arrival) or a change of net starts a
 // new trace, whose entry is the first firing's source place.
 export function toNetTraces(firings, { resolveNetId = (firing) => firing.netId, source = 'bombadil' } = {}) {
+  // Different regions need not have the same active place or clock. The VM
+  // checks globalSeq in arrival order and pairs sends with their actual joins.
+  if (firings.some(row => 'globalSeq' in row || 'region' in row)) {
+    const netId = resolveNetId(firings[0]);
+    if (firings.some(row => !row.region || resolveNetId(row) !== netId)) {
+      throw new SetupError(source + ': mixed or unscoped regional trace');
+    }
+    const events = firings.map(({ transitionId, fromPlaceId, toPlaceId, region, epoch, operationId, globalSeq }) =>
+      ({ transitionId, fromPlaceId, toPlaceId, region, epoch, operationId, globalSeq }));
+    return [{ traceId: source + '#1', netId, entryPlaceId: events[0].fromPlaceId, events, asserted: false }];
+  }
   const ordered = [...firings].sort((a, b) => a.timestamp - b.timestamp || a.seq - b.seq);
   const traces = [];
   let current = null;

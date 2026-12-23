@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 import { startHttpBridge } from '../../tools/node-lab/lib/http-bridge.mjs';
+import { fixtureBuild } from '../fixtures/drag-build.js';
 import { startComposedStaticServer } from '../../tools/node-lab/lib/static-server.mjs';
 
 const THIS_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -57,8 +58,7 @@ async function replayShrunkActions(page, doc) {
 }
 
 async function withComposedServer(fn) {
-  const webDir = process.env.TKN_WEB_BUILD_DIR;
-  expect(webDir, 'TKN_WEB_BUILD_DIR must be set (INV-TKN-10)').toBeTruthy();
+  const { dir: webDir } = fixtureBuild();
   const nodeBin = process.env.TKN_NODE_BIN;
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tkn15-promoted-'));
   const profileDir = path.join(workDir, 'profile');

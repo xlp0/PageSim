@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolvePlaywrightServerContract } from '../../tests/fixtures/server-contract.js';
+import { runDetached } from './detached.mjs';
+import { EXIT } from './classify.mjs';
 import { ALLOW_URLS, ENTRY_URLS } from '../../tests/bombadil/generated/workbench-net.ts';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -16,6 +18,8 @@ const RESERVED_BOMBADIL_FLAGS = Object.freeze(['--headless', '--exit-on-violatio
 const SIGNAL_EXIT_CODES = Object.freeze({ SIGINT: 130, SIGTERM: 143 });
 
 export const TARGETS = Object.freeze({
+  'dp-static': { spec: 'tests/bombadil/dp-smoke.bombadil.ts', path: '/', planted: false },
+  'dp-planted': { spec: 'tests/bombadil/dp-smoke.bombadil.ts', path: '/', planted: true },
   spa: { spec: 'tests/bombadil/spa-target.bombadil.ts', path: '/tests/fixtures/spa-test-target.html' },
   'spa-canary': { spec: 'tests/bombadil/spa-target.bombadil.ts', path: '/tests/bombadil/fixtures/spa-test-target-canary.html' },
   'lab-smoke': { spec: 'tests/bombadil/lab-smoke.bombadil.ts', path: '/responsive-lab.html' },
@@ -59,7 +63,7 @@ export function parseRunnerArgs(argv) {
     else throw new Error(`Unknown runner option "${arg}". Pass Bombadil options after "--".`);
   }
   assertNotReserved(options.extra);
-  if (!TARGETS[options.target]) {
+  if (!Object.hasOwn(TARGETS, options.target)) {
     throw new Error(`Unknown target "${options.target}". Known targets are ${Object.keys(TARGETS).join(', ')}.`);
   }
   return options;
@@ -122,6 +126,18 @@ export function resolveRunPlan(options, { env = process.env, repoRoot = REPO_ROO
   });
   const target = TARGETS[options.target];
   const outputDir = prepareOutputDir(options.outputPath, { repoRoot, target: options.target, now });
+  if (target.planted !== undefined) {
+    const build = cleanEnv.TKN_WEB_BUILD_DIR;
+    if (!build) throw Error('A detached TKN_WEB_BUILD_DIR is required');
+    const extra = [...envExtraArgs(cleanEnv), ...options.extra];
+    if (extra.some(arg => !['--no-sandbox'].includes(arg))) throw Error('Unexpected detached browser flags');
+    return {
+      detached: true, build, repoRoot, outputDir, extra,
+      bombadilBin: resolveBombadilBin(repoRoot, cleanEnv),
+      bombadilEnv: { ...cleanEnv, DP_BOMBADIL_PLANTED: target.planted ? '1' : '0' },
+      target: options.target, spec: target.spec, planted: target.planted, timeLimit: options.timeLimit
+    };
+  }
   const entries = target.path === null
     ? ENTRY_URLS.map((entryUrl, index) => ({
       startUrl: `${contract.baseURL}${entryUrl}`,
@@ -204,6 +220,7 @@ function serverFailure({ code, signal, error }) {
 }
 
 export async function runPlan(plan, options = {}) {
+  if (plan.detached) return runDetached(plan, options);
   const { spawn = nodeSpawn, fetchImpl = fetch, log = console.error, healthTimeoutMs, handleSignals = false } = options;
   try {
     await assertNothingServing(plan.healthUrl, fetchImpl);
@@ -263,7 +280,7 @@ async function main(argv) {
     process.exitCode = await runPlan(plan, { handleSignals: true });
   } catch (error) {
     console.error(`[bombadil] ${error.message}`);
-    process.exitCode = 1;
+    process.exitCode = TARGETS[argv[0]]?.planted === undefined ? 1 : EXIT.UNAVAILABLE;
   }
 }
 

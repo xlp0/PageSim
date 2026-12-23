@@ -76,23 +76,23 @@ test('GQC-01-UNIT-01 configured Playwright projects partition specs cleanly, enf
   const { projectResults, verdict } = await runPlaywrightDiscovery({ cwd: ROOT_DIR });
   assert.equal(verdict.ok, true, verdict.failures.join('; '));
 
-  const countSpecFiles = (relDir) =>
-    fs.readdirSync(path.join(ROOT_DIR, relDir)).filter((file) => file.endsWith('.spec.js')).length;
-  const expectedSmokeFiles = countSpecFiles('tests/smoke');
-  const expectedComponentFiles = countSpecFiles('tests/components');
-  const expectedFeatureFiles = countSpecFiles('tests/features');
-
   const byName = new Map(projectResults.map((entry) => [entry.project, entry]));
-  assert.ok(expectedSmokeFiles >= 9);
-  assert.ok(expectedComponentFiles >= 14);
-  assert.ok(expectedFeatureFiles >= 17);
-  assert.equal(byName.get('smoke')?.fileCount, expectedSmokeFiles);
-  assert.equal(byName.get('components')?.fileCount, expectedComponentFiles);
-  assert.equal(byName.get('features')?.fileCount, expectedFeatureFiles);
-  assert.equal(
-    verdict.uniqueCategoryFiles,
-    expectedSmokeFiles + expectedComponentFiles + expectedFeatureFiles
-  );
+  const hasRepl = process.env.TKN_EVIDENCE_DIR && process.env.AFT_STUDIO_ORIGIN;
+  let total = 0;
+  for (const [category, minimum] of [['smoke', 9], ['components', 14], ['features', 17]]) {
+    const expected = fs.readdirSync(path.join(ROOT_DIR, 'tests', category), { recursive: true })
+      .filter(file => file.endsWith('.spec.js'))
+      .map(file => [category, ...file.split(path.sep)].join('/'))
+      // This spec registers a test only when both inputs for the live REPL are supplied.
+      .filter(file => file !== 'features/aft/repl-dynamics.spec.js' || hasRepl)
+      .sort();
+    const discovered = byName.get(category);
+    assert.ok(expected.length >= minimum);
+    assert.equal(discovered.fileCount, expected.length);
+    assert.deepEqual(discovered.files.map(file => file.split(path.sep).join('/')).sort(), expected);
+    total += expected.length;
+  }
+  assert.equal(verdict.uniqueCategoryFiles, total);
 
   for (const dir of ['tests/components', 'tests/smoke']) {
     const cjsLeftovers = fs
