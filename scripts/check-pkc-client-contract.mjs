@@ -43,7 +43,7 @@ export function checkDependencyManifests(pkg, lock) {
       if (FORBIDDEN_CLIENT_ROOTS.has(name) && (name === 'react' || name === 'react-dom')) {
         violations.push(`${section}.${name} forbidden`);
       }
-      if (/^(?:file:|link:|workspace:)/.test(String(spec)) && (name === '@pkcjs/studio' || name === 'clm-kernel')) {
+      if (/^(?:file:|link:|workspace:)/.test(String(spec)) && ['@pkcjs/studio', '@pkcjs/poly-ir', 'clm-kernel'].includes(name)) {
         violations.push(`${section}.${name} uses local workspace specifier: ${spec}`);
       }
     }
@@ -53,6 +53,15 @@ export function checkDependencyManifests(pkg, lock) {
     if (pkgName === 'react' || pkgName === 'react-dom') {
       violations.push(`package-lock contains ${lockKey}`);
     }
+  }
+  const pin = pkg?.dependencies?.['@pkcjs/poly-ir'];
+  const poly = lock?.packages?.['node_modules/@pkcjs/poly-ir'];
+  if (!/^\d+\.\d+\.\d+$/.test(pin) ||
+      lock?.packages?.['']?.dependencies?.['@pkcjs/poly-ir'] !== pin ||
+      poly?.version !== pin || poly.link ||
+      poly.resolved !== `https://registry.npmjs.org/@pkcjs/poly-ir/-/poly-ir-${pin}.tgz` ||
+      !/^sha512-[A-Za-z0-9+/]{86}==$/.test(poly.integrity)) {
+    violations.push('@pkcjs/poly-ir requires one exact registry pin and a SHA-512 integrity digest');
   }
   const kernelVersion = pkg?.dependencies?.['clm-kernel'];
   const kernelLock = lock?.packages?.['node_modules/clm-kernel'];
@@ -99,7 +108,7 @@ function walkClientFiles(dir, out = []) {
     if (ent.name === 'node_modules' || ent.name === 'dist' || ent.name === 'tests') continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) walkClientFiles(full, out);
-    else if (/\.(js|mjs|jsx|ts|tsx)$/.test(ent.name)) out.push(full);
+    else if (/\.(?:[cm]?[jt]s|[jt]sx|astro)$/.test(ent.name)) out.push(full);
   }
   return out;
 }
@@ -124,6 +133,12 @@ export function verifyPageSimClientContract(rootDir = LANDING_ROOT, { buildFirst
   const builtFiles = walkClientFiles(astroDir);
   assert.ok(builtFiles.length > 0, 'Expected non-empty PageSim dist/client/_astro bundle');
 
+  const sources = walkClientFiles(path.join(rootDir, 'src'));
+  const reactImports = sources.flatMap(file =>
+    findForbiddenClientImports(fs.readFileSync(file, 'utf8'))
+      .filter(spec => /^react(?:-dom)?(?:\/|$)/.test(spec))
+      .map(spec => path.relative(rootDir, file) + ' imports ' + spec));
+  assert.deepEqual(reactImports, [], 'React import in PageSim source');
   const packageFiles = walkClientFiles(path.join(rootDir, 'packages'));
   const clientSources = [
     ...builtFiles,
@@ -149,6 +164,8 @@ export function verifyPageSimClientContract(rootDir = LANDING_ROOT, { buildFirst
   });
 
   return {
+    reactImportCount: reactImports.length,
+    sourceCount: sources.length,
     wsServerSha256: wsHash,
     builtChunkCount: builtFiles.length,
     islandsScanned: walkClientFiles(path.join(rootDir, 'src', 'islands')).length,
@@ -181,11 +198,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (selfTest) {
     runSelfTest(LANDING_ROOT);
     console.log(
-      `[check-pkc-client-contract] SELF-TEST PASS (wsSha256=${report.wsServerSha256}, chunks=${report.builtChunkCount}, islands=${report.islandsScanned}, packages=${report.packagesScanned})`,
+      `[check-pkc-client-contract] SELF-TEST PASS (wsSha256=${report.wsServerSha256}, chunks=${report.builtChunkCount}, reactImports=${report.reactImportCount}, sources=${report.sourceCount}, islands=${report.islandsScanned}, packages=${report.packagesScanned})`,
     );
   } else {
     console.log(
-      `[check-pkc-client-contract] PASS (wsSha256=${report.wsServerSha256}, chunks=${report.builtChunkCount}, islands=${report.islandsScanned}, packages=${report.packagesScanned})`,
+      `[check-pkc-client-contract] PASS (wsSha256=${report.wsServerSha256}, chunks=${report.builtChunkCount}, reactImports=${report.reactImportCount}, sources=${report.sourceCount}, islands=${report.islandsScanned}, packages=${report.packagesScanned})`,
     );
   }
 }

@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import {
-  DEFAULT_LAB_DRAG_SPEC,
-  DEFAULT_LAB_SNAPSHOT,
-  createAtom,
-  previewDragSpec,
-  projectDragSpecToZx,
-} from '../../js/harness/pkc-dragology-preview.js';
+import { compileDragSpec, projectDragSpecToZx } from '@pkcjs/poly-ir';
+import { DEFAULT_LAB_DRAG_SPEC, DEFAULT_LAB_SNAPSHOT } from '../../tests/fixtures/labDragFixtures.js';
+import { createAtom } from './createAtom.js';
 
-const TARGETS = ['slot-compact', 'slot-tablet', 'slot-desktop'];
-const pkcCardAtom = createAtom({ activeIndex: -1, previewState: 'candidate', lastIntent: null, announcement: 'Ready' });
+const TARGETS = DEFAULT_LAB_DRAG_SPEC.successors.map(({ targetId }) => targetId);
+const lab = compileDragSpec(DEFAULT_LAB_DRAG_SPEC);
 
 export default function PkcCardIsland({ onCommitIntent, onCancelPreview } = {}) {
+  const [pkcCardAtom] = useState(() => createAtom({
+    activeIndex: -1, previewState: 'candidate', lastIntent: null, announcement: 'Ready',
+  }));
   const [view, setView] = useState(() => pkcCardAtom.get());
   const mountedRef = useRef(true);
   const startBtnRef = useRef(null);
@@ -25,12 +24,12 @@ export default function PkcCardIsland({ onCommitIntent, onCancelPreview } = {}) 
       unsub();
       if (typeof onCancelPreview === 'function') onCancelPreview('unmount');
     };
-  }, [onCancelPreview]);
+  }, [onCancelPreview, pkcCardAtom]);
 
   const selectAt = (idx, modality) => {
     if (!mountedRef.current) return;
     const tid = TARGETS[idx];
-    const res = previewDragSpec(DEFAULT_LAB_DRAG_SPEC, DEFAULT_LAB_SNAPSHOT, { selectedTargetId: tid, modality });
+    const res = lab.preview(DEFAULT_LAB_SNAPSHOT, { selectedTargetId: tid, modality });
     pkcCardAtom.set({
       ...pkcCardAtom.get(),
       activeIndex: idx,
@@ -44,7 +43,7 @@ export default function PkcCardIsland({ onCommitIntent, onCancelPreview } = {}) 
     const cur = pkcCardAtom.get();
     const idx = idxOverride ?? cur.activeIndex;
     const tid = TARGETS[idx >= 0 ? idx : 0];
-    const res = previewDragSpec(DEFAULT_LAB_DRAG_SPEC, DEFAULT_LAB_SNAPSHOT, { selectedTargetId: tid, modality });
+    const res = lab.preview(DEFAULT_LAB_SNAPSHOT, { selectedTargetId: tid, modality });
     pkcCardAtom.set({
       activeIndex: idx >= 0 ? idx : 0,
       previewState: res.state,
@@ -87,7 +86,7 @@ export default function PkcCardIsland({ onCommitIntent, onCancelPreview } = {}) 
     }
   };
 
-  const diagram = projectDragSpecToZx(DEFAULT_LAB_DRAG_SPEC, view.previewState);
+  const diagram = projectDragSpecToZx(DEFAULT_LAB_DRAG_SPEC, { previewState: view.previewState });
   const svgW = Math.max(195, diagram.spiders.length * 65);
   const selectedId = view.activeIndex >= 0 ? TARGETS[view.activeIndex] : undefined;
 
