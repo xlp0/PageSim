@@ -29,6 +29,8 @@
   "scripts": {
     "test": "playwright test",
     "test:unit": "node --test 'packages/islands/tests/**/*.test.mjs' 'tests/unit/**/*.test.*' 'tests/observability/**/*.test.*' tests/single-page-mcard.test.mjs",
+    "bombadil:dp-static": "node scripts/bombadil/run.mjs dp-static --time-limit 180s",
+    "bombadil:dp-planted": "node scripts/bombadil/run.mjs dp-planted --time-limit 180s",
     "bombadil:spa": "node scripts/bombadil/run.mjs spa",
     "bombadil:nets": "node scripts/gen-bombadil-nets.mjs",
     "check:bombadil-nets": "node scripts/gen-bombadil-nets.mjs --check",

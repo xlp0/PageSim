@@ -56,14 +56,15 @@ if (process.argv[2] === 'trace') {
   if (!/^http:\\/\\/127\\.0\\.0\\.1:\\d+\\/?$/.test(origin)) throw Error('unexpected origin');
   const first = await fetch(origin);
   if ((await first.text()) !== 'offline fixture') throw Error('wrong build');
-  await fetch(origin);
+  if (MODE !== 'cold') await fetch(origin);
   if (MODE === 'api') await fetch(origin + '/api/probe');
   fs.appendFileSync(CALLS, arg('--time-limit') + ':' + DP_BOMBADIL_PLANTED + '\\n');
   fs.writeFileSync(arg('--output-path'), 'trace');
   if (MODE === 'unavailable') process.exit(1);
-  if (MODE === 'violation' || MODE === 'other') {
+  if (['violation', 'other', 'additional', 'crash'].includes(MODE)) {
     console.log((MODE === 'other' ? 'unexpected' : 'planted_violation') + ' was violated:');
-    console.log('Test finished, finding 1 violation!');
+    if (MODE === 'crash') process.exit(1);
+    console.log(MODE === 'additional' ? 'Test finished, finding 2 violations!' : 'Test finished, finding 1 violation!');
     process.exit(2);
   }
   console.log('${finished}');
@@ -73,6 +74,7 @@ if (process.argv[2] === 'trace') {
 for (const [mode, planted, code, attempts] of [
   ['pass', false, 0, 1], ['violation', false, 1, 1], ['missing', false, 2, 2],
   ['retry', false, 0, 2], ['unavailable', false, 3, 1], ['broken', false, 3, 1],
+  ['cold', false, 2, 2], ['additional', true, 1, 1], ['crash', true, 1, 1],
   ['api', false, 1, 1], ['violation', true, 0, 1], ['other', true, 1, 1],
   ['pass', true, 1, 1], ['missing', true, 2, 2], ['unavailable', true, 3, 1],
   ['absent', false, 3, 0], ['symlink', false, 3, 0],
