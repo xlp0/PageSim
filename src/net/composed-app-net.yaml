@@ -2,6 +2,7 @@ schema: urn:gqc:net-envelope:v1
 netId: tkn-composed-app-net
 targetHandle: mcard:workbench:tkn-composed-app
 entryPlaceId: p_page_console
+fixtureBuild: { variable: TKN_WEB_BUILD_DIR, output: dist-pwa-test }
 topology:
   name: tkn-composed-app-net
   places:

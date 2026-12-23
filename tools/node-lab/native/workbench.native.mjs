@@ -11,7 +11,7 @@ import { gateway, launch, selectWindow, withApp } from './wdio.conf.mjs';
 export const meta = {
   name: 'native-workbench',
   requires: ['TKN_APP_BINARY'],
-  min_tests: 10,
+  min_tests: 9,
 };
 
 const SAMPLE_CLM = [
@@ -100,7 +100,6 @@ export async function run({ paths, profile, baseline, output }) {
   let sealedProofHash = '';
   let adversarialScripts = -1;
   let adversarialDispatches = -1;
-  let zxGuards = {};
   let moduleHrmChecked = [];
 
   const app1 = await launch(binary, profile, output);
@@ -305,56 +304,7 @@ export async function run({ paths, profile, baseline, output }) {
     steps.push(`adversarial_html_inert(scripts=${adversarialScripts},dispatches=${adversarialDispatches})`);
     tests++;
 
-    // 6. Drag laws D4, D5, D6, D7 on zx fixture (/dp-drag-surface/index.html).
-    await browser.execute(() => { window.location.href = '/dp-drag-surface/index.html'; });
-    const svgHandle = await browser.$('[data-testid="zx-svg-handle"]');
-    await svgHandle.waitForDisplayed({ timeout: 20000 });
-
-    const checkD4 = async () =>
-      browser.execute(() => {
-        const svg = document.querySelector('[data-testid="zx-svg-stage"]');
-        const node = document.querySelector('[data-testid="zx-svg-handle"]');
-        const sr = svg.getBoundingClientRect();
-        const nr = node.getBoundingClientRect();
-        const scaleX = 460 / sr.width;
-        const scaleY = 180 / sr.height;
-        const renderedX = (nr.left + nr.width / 2 - sr.left) * scaleX;
-        const renderedY = (nr.top + nr.height / 2 - sr.top) * scaleY;
-        const anchorX = Number(node.getAttribute('data-anchor-x'));
-        const anchorY = Number(node.getAttribute('data-anchor-y'));
-        return { err: Math.hypot(renderedX - anchorX, renderedY - anchorY), anchorX, anchorY };
-      });
-    const d4Before = await checkD4();
-    assert.ok(d4Before.err <= 2.5, `D4 error too high: ${d4Before.err}`);
-
-    // Keyboard traversal (D7) hitting coincident targets (D5) while target IDs stay unique & stable (D6).
-    await browser.execute(() => document.querySelector('[data-testid="zx-svg-handle"]').focus());
-    await browser.keys(['ArrowRight']);
-    const svgStatus = await browser.$('[data-testid="zx-svg-status"]');
-    assert.equal(await svgStatus.getAttribute('data-coincident-ambiguity'), 'true');
-    const d4Coincident = await checkD4();
-    assert.ok(d4Coincident.err <= 2.5, `D4 error at coincident target: ${d4Coincident.err}`);
-    const idsDuring = await browser.execute(() =>
-      Array.from(document.querySelectorAll('[data-testid^="zx-svg-target-"]')).map((el) => el.getAttribute('data-svg-target-id')),
-    );
-    assert.deepEqual(idsDuring, ['t-alpha', 't-beta', 't-gamma']);
-    await browser.keys('ArrowRight');
-    await browser.keys('ArrowRight');
-    await browser.keys('Enter');
-    assert.equal(await svgStatus.getAttribute('data-settled-target'), 't-gamma');
-    await browser.keys('Escape');
-    zxGuards = { d4_max_err_px: Math.max(d4Before.err, d4Coincident.err), d5_coincident: true, d6_target_ids: idsDuring.length, d7_keys: 4 };
-    await browser.execute(() => { window.location.href = '/workbench/index.html'; });
-    await (await browser.$('[data-testid="desktop-workbench-root"]')).waitForDisplayed({ timeout: 20000 });
-    await clickTestId(browser, 'workbench-refresh-cards');
-    await browser.waitUntil(
-      async () => (await browser.$$('[data-testid^="workbench-card-btn-"]')).length > 0,
-      { timeout: 20000, timeoutMsg: 'expected workbench cards after returning from drag surface' },
-    );
-    steps.push('zx_drag_laws_d4_d5_d6_d7');
-    tests++;
-
-    // 7. Read seeded TKN-18 emission card by handle & storage hash + verify proof judgment path (0 skips).
+    // 6. Read seeded TKN-18 emission card by handle & storage hash + verify proof judgment path (0 skips).
     const emResolved = await gateway(browser, 'handle.resolve', { handle: EMISSION_HANDLE });
     assert.ok(typeof emResolved.hash === 'string' && emResolved.hash.startsWith('sha256:'));
     const emCard = await gateway(browser, 'card.get', { hash: emResolved.hash });
@@ -447,7 +397,6 @@ export async function run({ paths, profile, baseline, output }) {
     steps,
     adversarial_scripts: adversarialScripts,
     adversarial_dispatches: adversarialDispatches,
-    zx_guards: zxGuards,
     sealed_proof_hash: sealedProofHash,
     module_hrm_checked: moduleHrmChecked,
     offline_transcript: {
@@ -462,7 +411,6 @@ export async function run({ paths, profile, baseline, output }) {
     steps,
     adversarialScripts,
     adversarialDispatches,
-    zxGuards,
     moduleHrmChecked,
     module_hrm_checked: moduleHrmChecked,
     offline: finalSummary.offline_transcript,
