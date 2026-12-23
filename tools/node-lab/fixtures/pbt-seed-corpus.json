@@ -169,10 +169,10 @@
           "augment"
         ],
         "min_cases": 512,
-        "vectors_digest": "sha256:cd7fe6ac21a0a14156eb3aa8d282f9e07b76bc83b946b45e24aa721222412651"
+        "vectors_digest": "sha256:399241c8644ad42c385a8005b9c46a425c684bedb4e75187f9511957a4db0a43"
       },
       "declared_by": "clm-card-algebra-emitter",
-      "generator_digest": "sha256:b2c3b97bf3ba6b0539afc03c6219db5f7f1f411d5a06a6ce94624445150c216c"
+      "generator_digest": "sha256:efa741650bdba929d887c9185e97769c1cf612709360df7d1ac06764c3c7fd23"
     },
     {
       "schema": "tkn.pbt.generator.v1",
@@ -413,5 +413,5 @@
       }
     }
   ],
-  "manifest_digest": "sha256:db74cb73992bd9102b17bc596ac4c1024082674ea28797d8959b49c6212cd74e"
+  "manifest_digest": "sha256:0a8b86a8b2b4af481450315c98a25528a421d4785d031cec1f7ec0a482b38ff9"
 }
