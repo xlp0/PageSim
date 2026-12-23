@@ -67,6 +67,13 @@ export async function exerciseNavigation(page, info) {
   const api = () => page.waitForResponse(res => new URL(res.url()).pathname === '/api/navigation');
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    const events = [];
+    window.aftNavigation = events;
+    for (const name of ['pageshow', 'pagehide']) {
+      addEventListener(name, e => { if (e.isTrusted) events.push([name, e.persisted]); });
+    }
+  });
   await record(await page.goto(origin + '/navigate?scope=' + scope));
   const start = await readPlace(page, 'library', 0);
   const states = [start];
@@ -91,12 +98,27 @@ export async function exerciseNavigation(page, info) {
   expect(states[4].path).toBe(states[2].path);
   expect(new Set(states.map(row => row.receipt)).size).toBe(5);
 
+  // A second server-rendered document must retain the same tab scope.
+  const deepLink = states[4].path + '&scope=' + scope;
+  await record(await page.goto(origin + deepLink));
+  const second = await readPlace(page, 'card', 4);
+  expect(second.epoch).toBeGreaterThan(start.epoch);
+  const previous = { ...states[4], history: states[4].history + 1 };
+  expect(second).toEqual({ ...previous, path: deepLink, epoch: second.epoch });
+  await page.goBack({ waitUntil: 'commit' });
+  await expect.poll(() => page.evaluate(() => window.aftNavigation))
+    .toEqual([['pageshow', false], ['pagehide', true], ['pageshow', true]]);
+  const events = await page.evaluate(() => window.aftNavigation);
+  const restored = await readPlace(page, 'card', 4);
+  expect(restored).toEqual(previous);
+  await expect(page.getByTestId('nav-view-title')).toBeFocused();
+
   const [boot, document] = await Promise.all([api(), page.reload()]);
   await record(document);
   await record(boot);
   const cold = await readPlace(page, 'card', 4);
-  expect(cold.epoch).toBeGreaterThan(start.epoch);
-  expect(cold).toEqual({ ...states[4], epoch: cold.epoch });
+  expect(cold.epoch).toBeGreaterThan(second.epoch);
+  expect(cold).toEqual({ ...restored, epoch: cold.epoch });
 
   // Replay the original UI request after the old JS realm has been discarded.
   const endpoint = origin + '/api/navigation';
@@ -106,10 +128,10 @@ export async function exerciseNavigation(page, info) {
     projection: { revision: 4, markingHash: cold.marking_ref, receiptHash: cold.receipt } });
   expect(await readPlace(page, 'card', 4)).toEqual(cold);
   expect(errors).toEqual([]);
-  const fixture_ref = save('responses.json', Buffer.from(canonicalJson({ schema: 'aft.ssr-navigation.v1', fixture })));
+  const fixture_ref = save('responses.json', Buffer.from(canonicalJson({ schema: 'aft.ssr-navigation.v2', fixture })));
   save('navigation.json', Buffer.from(JSON.stringify({
-    schema: 'aft.spa-navigation.v1', build_ref, fixture_ref, states, cold,
-    scope_ids: [scope + '/' + start.epoch, scope + '/' + cold.epoch],
+    schema: 'aft.spa-navigation.v2', build_ref, fixture_ref, states, second, events, restored, cold,
+    scope_ids: [start, second, cold].map(row => scope + '/' + row.epoch),
     observed_at: new Date().toISOString(), browser: page.context().browser().version(),
   })));
 }
