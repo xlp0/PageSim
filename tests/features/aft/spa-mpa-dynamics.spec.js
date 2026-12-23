@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { layout, serveWindows } from '../../fixtures/studio-windows.js';
 
+import { exerciseNavigation } from '../../fixtures/hosted-navigation.js';
+import { observeDocuments, readDocument, reconcileWindows, reviewHistory } from '../../fixtures/mpa-observer.js';
+
+const stamp = page => ({ browser: page.context().browser().version(), observed_at: new Date().toISOString() });
 const note = 'assets:clm:smr:note_lifecycle.petri.mcard.json';
 const svg = 'assets:mcard:image:sample.svg';
 const keys = {
@@ -81,7 +85,7 @@ test('Studio reorders tabs, splits the edge and moves the resulting group', asyn
     expect(new Set(states.map(s => s.ref)).size).toBe(4);
     await moveByMenu(page, 'after');
     expect(await snapshot(page, [[svg, note]])).toEqual(before);
-    save('panels.json', JSON.stringify({ ...identity, epoch, states }));
+    save('panels.json', JSON.stringify({ ...identity, ...stamp(page), epoch, states }));
   } finally {
     await server.close();
   }
@@ -90,21 +94,24 @@ test('Studio reorders tabs, splits the edge and moves the resulting group', asyn
 test('Studio restores the focused panel through history and a new document', async ({ page }, info) => {
   const { server, open, save, identity } = await serveWindows(info);
   try {
-    await page.addInitScript(() => {
-      window.shown = [];
-      window.addEventListener('pageshow', e => window.shown.push(e.persisted));
-    });
+    const receiver = await observeDocuments(page, server);
     const first = await openPair(page, open);
     const epoch = await scope(page);
     await moveByMenu(page, 'before');
     const moved = await snapshot(page, [[note, svg]]);
     expect(moved.ref).not.toBe(first.ref);
+    const committed = await readDocument(page);
     await page.goto(server.baseUrl + '/window-build.json');
     await page.goBack({ waitUntil: 'commit' });
     await expect(page.locator(ready)).toBeVisible();
-    await expect.poll(() => page.evaluate(() => window.shown)).toEqual([false, true]);
+    await expect.poll(() => page.evaluate(() => window.aftLifecycle?.shown)).toEqual([false, true]);
     expect(await scope(page)).toBe(epoch);
     expect(await snapshot(page, [[note, svg]])).toEqual(moved);
+    const restored = await readDocument(page);
+    // Queue the console for the writer lease before the workbench unloads.
+    const sender = await page.context().newPage();
+    const consoleScope = await open(sender, 'console');
+    await page.bringToFront();
     await page.reload();
     await expect(page.locator(ready)).toBeVisible();
     await expect(page.locator('.dv-active-group ' + area)).toBeFocused();
@@ -112,8 +119,20 @@ test('Studio restores the focused panel through history and a new document', asy
     const restart = await scope(page);
     expect(restart).toBeGreaterThan(epoch);
     expect(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type)).toBe('reload');
-    save('history.json', JSON.stringify({ ...identity, epoch, restart, first, moved }));
+    const restarted = await readDocument(page);
+    await expect.poll(() => receiver.evaluate(() => window.departures)).toEqual([[epoch, true], [epoch, false]]);
+    const hides = await receiver.evaluate(() => window.departures);
+    await receiver.close();
+    const documents = { committed, restored, restarted, hidden: [hides[0][1]], reloaded: [hides[1][1]] };
+    const handoff = await reconcileWindows(page, sender, consoleScope, documents);
+    const workflow_ref = await reviewHistory(page.context(), documents, save);
+    save('history.json', JSON.stringify({ ...identity, ...stamp(page), epoch, restart, first, moved,
+      documents, workflow_ref, handoff, scope_ids: ['workbench/' + epoch, 'workbench/' + restart, handoff.scope] }));
   } finally {
     await server.close();
   }
+});
+
+test('Studio follows a live client route and rejects a replay after reload', async ({ page }, info) => {
+  await exerciseNavigation(page, info);
 });

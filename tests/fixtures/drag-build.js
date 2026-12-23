@@ -29,10 +29,11 @@ export function address(bytes) {
 
 // Hash the bytes served by the selected build, including the offline manifest.
 // The pack version is only a display label and cannot stand in for build_ref.
-export function fixtureIdentity(build) {
+export function treeIdentity(directory) {
+  if (!fs.lstatSync(directory).isDirectory()) throw Error("Expected build directory");
   const files = [];
-  for (const name of fs.readdirSync(build.dir, { recursive: true }).sort()) {
-    const file = path.join(build.dir, name);
+  for (const name of fs.readdirSync(directory, { recursive: true }).sort()) {
+    const file = path.join(directory, name);
     const stat = fs.lstatSync(file);
     if (stat.isDirectory()) continue;
     if (!stat.isFile()) throw new Error('Unexpected link or special file in test build');
@@ -41,6 +42,11 @@ export function fixtureIdentity(build) {
   }
   files.sort((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)));
   const manifest = Buffer.from(canonicalJson({ schema: 'aft.web-build.v1', files }));
+  return { files, manifest };
+}
+
+export function fixtureIdentity(build) {
+  const { files, manifest } = treeIdentity(build.dir);
   return {
     manifest,
     build_ref: address(manifest),

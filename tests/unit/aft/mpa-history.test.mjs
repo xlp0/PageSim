@@ -42,13 +42,13 @@ for (const [name, mutate] of Object.entries({
 }
 
 test('replays both regions and refuses an old document event at the new hydration', async () => {
-  const records = lifecycleTrace(net, input(), 3, 'blake3:' + '2'.repeat(64));
+  const records = lifecycleTrace(net, input(), 1.5, 'blake3:' + '2'.repeat(64));
   assert.equal(records.events.length, 8);
   const result = await replayNetTrace(net, records);
   assert.equal(result.ok, true, result.message);
   assert.equal(result.finalMarking.w_focused, 1);
-  records.events[4].epoch = 1;
+  records.events[5].epoch = 1;
   const stale = await replayNetTrace(net, records);
   assert.equal(stale.ok, false);
-  assert.equal(stale.failedEventIndex, 4);
+  assert.equal(stale.failedEventIndex, 5);
 });
