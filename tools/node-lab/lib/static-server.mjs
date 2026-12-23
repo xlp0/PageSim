@@ -34,7 +34,9 @@ export async function startComposedStaticServer({
   bridgeToken = '',
   port = 0,
   fixtureHash = null,
+  staticOnly = false,
 }) {
+  if (staticOnly && (bridgeUrl || bridgeToken || fixtureHash)) throw new Error('Static-only builds cannot use a bridge');
   const rootDir = fs.realpathSync(path.resolve(distDir));
   const rawShimSource = fs.readFileSync(SHIM_PATH, 'utf8');
   const shimSource = `window.__TKN_BRIDGE_TOKEN__ = ${JSON.stringify(bridgeToken)};\n${rawShimSource}`;
@@ -51,6 +53,11 @@ export async function startComposedStaticServer({
       return;
     }
 
+    if (staticOnly && pathname.startsWith('/__tkn_bridge__/')) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
     if (pathname === '/__tkn_bridge__/invoke-shim.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
       res.end(shimSource);
@@ -130,7 +137,8 @@ export async function startComposedStaticServer({
 
     const ext = path.extname(realCandidate).toLowerCase();
     const mime = MIME[ext] || 'application/octet-stream';
-    if (ext === '.html') {
+    // Detached Studio uses the exact file body and browser cache semantics.
+    if (ext === '.html' && !staticOnly) {
       let html = fs.readFileSync(realCandidate, 'utf8');
       const injectTag = '<script src="/__tkn_bridge__/invoke-shim.js"></script>';
       html = html.includes('<head>')

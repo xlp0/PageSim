@@ -116,3 +116,30 @@ test('nested reports preserve order and deduplicate only unchanged snapshot hist
   conflict.snapshots[0].value.records[0].operationId = 'changed';
   assert.throws(() => read([first, conflict]), /conflict/i);
 });
+
+test('a repeated firing inside one report or an inconsistent scope cannot be dropped', () => {
+  const first = rows()[0];
+  const value = first.snapshots[0].value;
+  value.records.push({ ...value.records[0] });
+  assert.throws(() => read([first]), /conflicting/);
+  value.records.pop();
+  value.region = 'workbench';
+  assert.throws(() => read([first]), /conflicting/);
+  delete value.region;
+  value.records[0].netId = 'other';
+  assert.throws(() => read([first]), /conflicting/);
+});
+
+test('a reachable overflow is rejected even when each individual arc is well formed', () => {
+  const model = net();
+  model.topology.transitions.push({ id: 'early_retry', inputs: ['c_wait'], outputs: ['c_ready'] });
+  model.bindings.transitions.early_retry = { kind: 'recover', fromPlaceId: 'c_wait', toPlaceId: 'c_ready', region: 'console' };
+  const result = validateNetEnvelope(model);
+  assert.ok(result.violations.some(row => row.rule === 'region-capacity'));
+});
+
+test('a malformed event is refused even before firing', async () => {
+  const data = trace();
+  data.events[0] = null;
+  assert.equal((await replayNetTrace(net(), data)).reason, 'invalid-interleaving');
+});
