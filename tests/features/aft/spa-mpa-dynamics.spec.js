@@ -1,3 +1,4 @@
+import { exerciseHandle } from '../../fixtures/panel-handle.js';
 import { expect, test } from '@playwright/test';
 import { layout, serveWindows } from '../../fixtures/studio-windows.js';
 
@@ -135,4 +136,14 @@ test('Studio restores the focused panel through history and a new document', asy
 
 test('Studio follows a live client route and rejects a replay after reload', async ({ page }, info) => {
   await exerciseNavigation(page, info);
+});
+
+test('Studio moves a workspace handle inside a moved group, cancels and rejects a stale drop', async ({ page }, info) => {
+  const { server, open, save, identity } = await serveWindows(info);
+  try {
+    const result = await exerciseHandle(page, open);
+    save('handle.json', JSON.stringify({ ...identity, ...stamp(page), ...result }));
+  } finally {
+    await server.close();
+  }
 });
