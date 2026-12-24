@@ -5,7 +5,7 @@
 | Audience | Developers and QA engineers onboarding to the PageSim repository |
 | BMAD Owner | Developer (`bmad-agent-dev`) and Architect (`bmad-agent-architect`) |
 | Source of Truth | [`package.json`](../../package.json), [`ws-server.js`](../../ws-server.js), [`astro.config.mjs`](../../astro.config.mjs), and [`src/net/workbench-net.yaml`](../../src/net/workbench-net.yaml) |
-| Consensus Kernel | `clm-kernel@0.0.33` |
+| Consensus Kernel | `clm-kernel@0.0.34` |
 
 ## Prerequisites and Setup
 
@@ -66,7 +66,7 @@ npm run test:conformance
 PageSim/
 ├── astro.config.mjs              # Astro 7.4.2 + @astrojs/node middleware + @astrojs/preact
 ├── ws-server.js                  # Sole supported Express + WS + Astro middleware server (:3000)
-├── package.json                  # Scripts and pinned dependencies (clm-kernel@0.0.33)
+├── package.json                  # Scripts and pinned dependencies (clm-kernel@0.0.34)
 ├── app-config.json               # Approved Responsive Lab target URLs (urn:gqc:lab-config:v1)
 ├── retired-islands.yaml          # Tombstoned legacy surfaces
 ├── src/
@@ -81,7 +81,7 @@ PageSim/
 │   └── nav.js                    # Navigation bar generated from design/landing-navigation.penpot
 ├── server/
 │   ├── mcard-api.mjs             # SQLite Triad backend and /api/mcard routes (Triad Blake3)
-│   ├── mcard-modality.mjs        # 4-modality classifier (KERNEL_PROVENANCE = clm-kernel@0.0.33)
+│   ├── mcard-modality.mjs        # 4-modality classifier (KERNEL_PROVENANCE = clm-kernel@0.0.34)
 │   ├── mcard-probe-policy.mjs    # DNS, private-IP, redirect, and framing SSRF guards
 │   └── test-run-api.mjs          # /api/test-runs, NetMCard, FiringReceiptMCard, and run-link API
 ├── scripts/                      # Net, parity, docs, PenPot, seed, and replay CLI tools

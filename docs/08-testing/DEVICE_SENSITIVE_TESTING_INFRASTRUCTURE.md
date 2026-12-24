@@ -5,7 +5,7 @@
 | Audience | QA engineers, developers, and operators certifying responsive web targets with Responsive UI Lab and Playwright |
 | BMAD Owner | Test Architect and Architect (`bmad-agent-architect`) |
 | Source of Truth | [`js/device-registry.js`](../../js/device-registry.js), [`js/harness/`](../../js/harness/), [`scripts/playwright-replay-driver.mjs`](../../scripts/playwright-replay-driver.mjs), and [`server/test-run-api.mjs`](../../server/test-run-api.mjs) |
-| Consensus Kernel | `clm-kernel@0.0.33` |
+| Consensus Kernel | `clm-kernel@0.0.34` |
 
 ## 1. Overview
 
@@ -101,4 +101,4 @@ Conformance specs live under `tests/conformance/<slug>.conformance.json` (note t
 }
 ```
 
-When all device and orientation combinations across the matrix pass `INV-DEV-01` (`no-horizontal-overflow`) and `INV-DEV-03` (`orientation-preserves-state`), the conformance runner mints `urn:mcard:certification:responsive:v1` hashed with Triad Blake3 (`clm-kernel@0.0.33`) and bound to `urn:mcard:certification_latest:<slug>`.
+When all device and orientation combinations across the matrix pass `INV-DEV-01` (`no-horizontal-overflow`) and `INV-DEV-03` (`orientation-preserves-state`), the conformance runner mints `urn:mcard:certification:responsive:v1` hashed with Triad Blake3 (`clm-kernel@0.0.34`) and bound to `urn:mcard:certification_latest:<slug>`.

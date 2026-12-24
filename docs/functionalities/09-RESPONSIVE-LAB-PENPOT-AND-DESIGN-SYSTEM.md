@@ -90,7 +90,7 @@ Governed by specification **RVP-02**, the device registry replaces ad-hoc CSS me
 - **Layout Freeze & Overflow Detection**: Stress-tests reflow performance by cycling rapidly through viewport dimensions and asserting zero element clipping or horizontal overflow.
 - **Zoom & Pan Scaling (`INV-RVP-02`)**: Scales the preview container via CSS `--frame-scale-factor: s` to fit 4K/desktop viewports on small laptop displays without window scrollbars.
 - **Viewport-Only Fidelity (T0)**: The lab iframe emulates CSS viewport size and rotation only. Pixel ratio, touch and coarse pointer, hover, mobile user agent, media preferences, and safe-area insets need Playwright contexts (T1/T2) or a real device (T3). See the fidelity tiers in the [ERB sprint index](../sprints/08-testing/INDEX.md).
-- **Event Capture Ring Buffer (`INV-ERB-01..05`)** - implemented across `ERB-00..06` and `SPRINT-GQC-00..07` using `clm-kernel@0.0.33`. Captures interaction streams with scale-free normalization $[0.0, 1.0]$ computed in the target's own viewport (same-origin listeners or a cross-origin probe agent), serializes runs canonically into MCard datasets via `clm-kernel`, and feeds Playwright replay and device-sensitive conformance checks.
+- **Event Capture Ring Buffer (`INV-ERB-01..05`)** - implemented across `ERB-00..06` and `SPRINT-GQC-00..07` using `clm-kernel@0.0.34`. Captures interaction streams with scale-free normalization $[0.0, 1.0]$ computed in the target's own viewport (same-origin listeners or a cross-origin probe agent), serializes runs canonically into MCard datasets via `clm-kernel`, and feeds Playwright replay and device-sensitive conformance checks.
 
 ---
 

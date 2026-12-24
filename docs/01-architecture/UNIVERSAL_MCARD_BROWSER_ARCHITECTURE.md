@@ -5,7 +5,7 @@
 | Audience | Developers, architects, and QA engineers working on MCard ingestion, modality classification, and viewer isolation |
 | BMAD Owner | Architect (`bmad-agent-architect`) and Product Manager (`bmad-agent-pm`) |
 | Source of Truth | [`server/mcard-api.mjs`](../../server/mcard-api.mjs), [`server/mcard-modality.mjs`](../../server/mcard-modality.mjs), [`js/landing-page-mcard.js`](../../js/landing-page-mcard.js), and [`package.json`](../../package.json) |
-| Consensus Kernel | `clm-kernel@0.0.33` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.33'`) |
+| Consensus Kernel | `clm-kernel@0.0.34` (`KERNEL_PROVENANCE = 'clm-kernel@0.0.34'`) |
 | Canonical Storage | 3-table, 3-column SQLite Triad (`card`, `handle_registry`, `handle_history`) |
 
 ---
@@ -14,13 +14,13 @@
 
 `PageSim` serves as **Estate 4 (Submodule 3)** of the `MCard_TDD` workspace. While `/responsive-lab.html` (`p_page_responsive_lab`) is the primary Responsive UI Lab workbench, `/?noredirect=1` and `/index.html?noredirect=1` (`p_view_index_mcard_viewer`) expose the **Single-Page Universal 4-Modality MCard Viewer** (the legacy Mission Control IndexedDB host `/app.html` was retired in `SPRINT-SLC-02`).
 
-Every artifact stored in the SQLite Triad (`card(hash, content, g_time)`) is browsable through one content-addressed pipeline across four modalities (`media`, `document`, `code`, `webapp`) while preserving Triad Blake3 integrity (`clm-kernel@0.0.33`) and strict execution isolation. Historical references to `clm-kernel@0.0.10`, `clm-kernel@0.0.23`, `clm-kernel@0.0.24`, and `clm-kernel@0.0.25` in graduated SMO/GQC sprint records denote earlier baselines superseded by `clm-kernel@0.0.33`.
+Every artifact stored in the SQLite Triad (`card(hash, content, g_time)`) is browsable through one content-addressed pipeline across four modalities (`media`, `document`, `code`, `webapp`) while preserving Triad Blake3 integrity (`clm-kernel@0.0.34`) and strict execution isolation. Historical references to `clm-kernel@0.0.10`, `clm-kernel@0.0.23`, `clm-kernel@0.0.24`, and `clm-kernel@0.0.25` in graduated SMO/GQC sprint records denote earlier baselines superseded by `clm-kernel@0.0.34`.
 
 ---
 
 ## 2. The Four Universal Content Modalities
 
-[`server/mcard-modality.mjs`](../../server/mcard-modality.mjs) delegates magic-number inspection, extension resolution, and structural classification to `clm-kernel@0.0.33` (`TypeInterpreter`, `detectMime`, `isBinary`) and maps every card onto one of four modalities.
+[`server/mcard-modality.mjs`](../../server/mcard-modality.mjs) delegates magic-number inspection, extension resolution, and structural classification to `clm-kernel@0.0.34` (`TypeInterpreter`, `detectMime`, `isBinary`) and maps every card onto one of four modalities.
 
 | Modality | Canonical MIME Families | Server and Browser Pipeline | Execution Isolation Contract |
 | :--- | :--- | :--- | :--- |
@@ -36,7 +36,7 @@ Every artifact stored in the SQLite Triad (`card(hash, content, g_time)`) is bro
 ```mermaid
 flowchart LR
   SQLite["Canonical Triad SQLite card(hash, content, g_time)"] --> Verify["Digest Verification verifyRecord(hash, rawBytes, g_time)"]
-  Verify --> Classify["Modality Classifier mcard-modality.mjs + clm-kernel@0.0.33"]
+  Verify --> Classify["Modality Classifier mcard-modality.mjs + clm-kernel@0.0.34"]
   Classify -->|"media"| MediaOut["GET /api/mcard/:hash/raw img, audio, video, pdf iframe"]
   Classify -->|"document"| DocOut["Escaped Document View + transclusion links"]
   Classify -->|"code"| CodeOut["Inert Code View data-execution=inert"]
@@ -48,7 +48,7 @@ flowchart LR
 ## 4. Key Implementation Modules
 
 - [`server/mcard-api.mjs`](../../server/mcard-api.mjs) implements `CanonicalTriadBackend` (`card`, `handle_registry`, `handle_history`) and REST routes (`/api/mcard`, `/api/mcard/landing`, `/api/mcard/probe-url`, `/api/mcard/:hash`, `/api/mcard/:hash/raw`).
-- [`server/mcard-modality.mjs`](../../server/mcard-modality.mjs) implements the 4-modality classifier backed by `clm-kernel@0.0.33`.
+- [`server/mcard-modality.mjs`](../../server/mcard-modality.mjs) implements the 4-modality classifier backed by `clm-kernel@0.0.34`.
 - [`server/mcard-probe-policy.mjs`](../../server/mcard-probe-policy.mjs) implements the SSRF guard, DNS-rebinding validator, redirect hop inspector, and framing header evaluator.
 - [`js/landing-page-mcard.js`](../../js/landing-page-mcard.js) implements the single-page 4-modality MCard viewer and Sovereign HUD Pill (`#mcard-sovereign-pill`) on `/?noredirect=1`.
 - [`js/external-portal-membrane.js`](../../js/external-portal-membrane.js) implements the three-state external portal membrane (`live`, `snapshot`, `offline`).

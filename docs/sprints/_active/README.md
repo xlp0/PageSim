@@ -6,7 +6,7 @@
 | BMAD Owner | Scrum Master |
 | Source of Truth | [`./INDEX.md`](./INDEX.md), [`./DECISIONS.tsv`](./DECISIONS.tsv), and [`../INDEX.md`](../INDEX.md) |
 | Status | `IDLE` (`0` active sprints; `Program DCI` graduated `2026-11-26`) |
-| Consensus Kernel | `clm-kernel@0.0.33` |
+| Consensus Kernel | `clm-kernel@0.0.34` |
 | Drift Gate | `npm run docs:check` |
 
 ## Workspace status

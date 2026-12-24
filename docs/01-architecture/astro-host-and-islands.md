@@ -15,7 +15,7 @@
 | --- | --- | --- | --- |
 | Page Host and SSR Middleware | `astro@7.4.2`, `@astrojs/node@11.1.9` (`mode: 'middleware'`) | Active in production and development | Mounted inside `ws-server.js` after Express API and security middleware |
 | Interactive Client Islands | `@astrojs/preact@6.1.1`, `preact@11.1.0` | Active on `responsive-lab.html` (`9` islands) | Zero island JS is emitted on `astro-wrapped` pages |
-| Petri Net and MCard Kernel | `clm-kernel@0.0.33` | Server and build-time Node only | Never imported inside browser islands or client bundles |
+| Petri Net and MCard Kernel | `clm-kernel@0.0.34` | Server and build-time Node only | Never imported inside browser islands or client bundles |
 | Unit and Integration Runner | `node:test` (`npm run test:unit`) | Canonical | Earlier statements saying `PageSim` did not adopt Astro or Vitest are superseded for Astro, while **Vitest remains un-adopted** for `PageSim` itself (with a single private tool-local Vitest exception scoped strictly to `tools/ui-verify/`) |
 | Browser E2E and Replay Runner | `@playwright/test@^1.57.0` (`1.64.1` locked) (`npm test`) | Canonical | Runs against `ws-server.js` on isolated `TEST_PORT=3001` |
 
