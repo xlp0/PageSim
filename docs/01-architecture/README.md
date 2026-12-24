@@ -36,7 +36,7 @@ Within the `MCard_TDD` workspace, `PageSim` serves as **Estate 4 (Submodule 3)**
 ```
 
 1. **Estate 1 (`MCard_TDD`)** coordinates cross-estate schemas and retirement gates.
-2. **Estate 2 (`clm/`)** provides the pure Cubical Logic Model microkernel published as `clm-kernel@0.0.34` (`0.0.34` in active workspace development).
+2. **Estate 2 (`clm/`)** provides the pure Cubical Logic Model microkernel published as `clm-kernel@0.0.34` (`0.0.35` in active workspace development).
 3. **Estate 3 (`mcard-studio/`)** provides the multi-panel desktop and web studio workspace.
 4. **Estate 4 (`PageSim/`)** provides the Responsive UI Lab workbench (`responsive-lab.html`), the single-page 4-modality MCard viewer (`/?noredirect=1`), and the SSRF-guarded external portal membrane.
 
