@@ -156,6 +156,45 @@ The external driver reaches WebKit, which none of Bombadil's own drivers can. Th
 negative control: the driver applies a distorted motion reading but reports the change it was asked
 for, and the run passes only when Bombadil reports PutGet violated.
 
+**Hosted pages.** Studio's server-rendered pages need the hosted Studio server.
+[`tests/features/aft/terminal-hosted-pages.spec.js`](../../tests/features/aft/terminal-hosted-pages.spec.js)
+drives `/catalog/`, `/mcard-library/`, `/navigate?scope=aft-spa` and `/pcard/render/mermaid` with the
+injected probe (24 runs per engine), and skips itself when no server is given. Studio's dev-only
+harnesses (`parts-gallery`, `zen-harness`, `flux-panel`) answer 404 in a production build, so they are
+not hosted pages. The card routes need a seeded workspace. To run the spec, start Studio's production
+server and point `TKN_STUDIO_ORIGIN` at it:
+
+```bash
+(cd ../mcard-studio && npm run build && HOST=127.0.0.1 PORT=4330 MCARD_DATA_ROOT=$(mktemp -d) MCARD_DISABLE_INPROCESS_WS_SERVER=true node scripts/start-server.mjs) &
+TKN_STUDIO_ORIGIN=http://127.0.0.1:4330 npx playwright test tests/features/aft/terminal-hosted-pages.spec.js
+```
+
+The three route specs share one interpreter,
+[`tests/fixtures/terminal-routes.js`](../../tests/fixtures/terminal-routes.js) (`simulateRoutes`). A spec
+names its routes, where they are served and whether PageSim injects the probe, and the interpreter
+holds the same checks for every route.
+
+`fit` records an element as cut off only when it reaches past the left or right edge and the user
+cannot reach it:
+
+- content inside a sideways-scrolling container is reachable;
+- content inside a visually hidden container (the 1 px screen-reader pattern) is not shown at all.
+
+Screen readings also refresh on `load`, because Firefox can run the injected probe before the viewport
+settles.
+
+On 2026-12-25 all three engines recorded the same hosted findings, all on an iPhone 16 Pro held
+upright. Studio fixed all three, and nothing on a hosted page is now cut off in any engine:
+
+- **`/navigate`.** The navigation surface was wider than the phone and shifted left, cut off at both
+  edges. The card-embed shell centred it with flex `center`, which spills a too-wide child past both
+  edges. The shell now uses `safe center`, its child is capped at the terminal, and long tokens such
+  as the marking hash wrap.
+- **`/pcard/render/mermaid`.** The PCard frame reached 435 px, cutting off its VCard badge and code
+  block. The route's container now has `max-width: min(1000px, 100%)` (and `PCardView`'s
+  `min(900px, 100%)`), and the renderer bridge's header rows wrap.
+- **`/mcard-library/`.** The facet button row ran off the right edge (400 to 608 px). It now wraps.
+
 **Errors belong to their document.** The `noPageErrors` property judges only errors the current
 document raises. An error that arrives between a main-frame navigation request and the next document's
 commit belongs to the document being torn down. The driver reports it as a teardown error, on stderr
