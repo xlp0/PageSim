@@ -56,8 +56,11 @@ A test page reports what it observes through probe attributes on its root:
 - `data-position`;
 - `data-motion` and `data-tilt`.
 
-The page ignores null sensor readings. `mcard-studio`'s `aft-epoch-harness` is the first page with the
-probe; its viewport meta is what makes mobile widths real.
+The page ignores null sensor readings. The probe is one module, `mcard-studio`'s `installTerminalProbe`
+(`src/membrane/workbench/terminalProbe.ts`). It describes each reading as data and marks the root with
+`data-terminal-probe`, which is how the lens finds a probed page. All three test pages carry it:
+`aft-epoch-harness`, `cp03-harness` and `dp-drag-surface`. Each page's viewport meta is what makes mobile
+widths real.
 
 ## 2. The terminal as a lens
 
@@ -92,12 +95,22 @@ It asserts what the page observes and holds PutGet, and checks that the MPA unlo
 decode. Then it writes `aft-terminal-conditions-<engine>.json` with what the page reported. The root
 gate's DoD-AFT-10A-06 drain witness runs it in all three engines.
 
+[`tests/features/aft/terminal-pages.spec.js`](../../tests/features/aft/terminal-pages.spec.js) does the
+same for every other probed test page (`TEST_PAGES`: `cp03-harness` and `dp-drag-surface`). It holds
+PutGet and the pointer reading, requires no page error, and writes `aft-terminal-pages-<engine>.json`.
+That is 12 runs per engine. On its first run, Chromium's mobile emulation showed `dp-drag-surface` laid
+out 462 px wide on a 393 px phone held upright: the ZX SVG stage had a fixed 460 px width plus its
+border. Studio now lets the stage shrink to its container (`width: 100%`, `max-width: 460px`,
+`box-sizing: border-box`); `toSvgCoords` already scales pointer positions by the rendered size. Firefox
+has no mobile emulation and WebKit did not widen the layout, so only Chromium showed it.
+
 **Adaptive exploration.** Bombadil's external driver protocol lets PageSim be the driver.
 [`scripts/bombadil/terminal-driver.mjs`](../../scripts/bombadil/terminal-driver.mjs) is a Moore machine
 over the page:
 
 - **update** is one interpreter (`ACTIONS`) of declarative actions: `Rotate`, `SetPosition`, `Motion`,
-  `Tilt`, `Reassert`, `Reload` and `Click`;
+  `Tilt`, `Reassert`, `Reload` and `Click`. `Click` targets are buttons only; following a link would
+  leave the test page, and navigation is the browser driver's work;
 - **expose** reports one immutable state per step: the terminal as the page reads it, the change the
   last action asked for, the readings before it, the page's clickable test ids, and any page errors.
 

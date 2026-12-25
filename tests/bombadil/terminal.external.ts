@@ -43,7 +43,9 @@ const terminalChanges = weighted([
   [3, actions(() => [{ Rotate: null }])],
   [2, actions(() => [{ SetPosition: { latitude: float([1.2, 1.5]), longitude: float([103.6, 104.0]) } }])],
   [4, actions(() => [{ Motion: { x: float([0, 4]), y: float([0, 4]), z: float([8, 10]) } }])],
-  [4, actions(() => [{ Tilt: { alpha: integer([0, 359]), beta: integer([0, 90]), gamma: integer([0, 90]) } }])],
+  // DeviceOrientation ranges are half-open: alpha [0, 360), beta [-180, 180), gamma [-90, 90). Chromium
+  // refuses gamma 90 itself, as exploration found.
+  [4, actions(() => [{ Tilt: { alpha: integer([0, 359]), beta: integer([0, 90]), gamma: integer([0, 89]) } }])],
   [2, actions(() => [{ Reassert: null }])],
   [1, actions(() => [{ Reload: null }])],
 ]);

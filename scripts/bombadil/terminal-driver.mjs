@@ -98,9 +98,12 @@ export async function apply(page, action, { engine, planted = '' }) {
   }
 }
 
-/** The page's test ids that can be clicked now: the Click directions available from this state. */
+/**
+ * The page's test ids that can be clicked now: the Click directions available from this state. Links
+ * are left out: following one leaves the test page, and navigation is the browser driver's work.
+ */
 async function targets(page) {
-  return page.evaluate(() => [...document.querySelectorAll('button[data-testid], a[data-testid], [role="button"][data-testid]')]
+  return page.evaluate(() => [...document.querySelectorAll('button[data-testid], [role="button"][data-testid]')]
     .filter((element) => !element.disabled && element.getClientRects().length > 0)
     .map((element) => element.getAttribute('data-testid')));
 }

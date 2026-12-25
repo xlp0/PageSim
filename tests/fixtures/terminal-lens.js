@@ -4,14 +4,14 @@
  */
 import { TERMINAL_FIELDS } from './terminal-laws.js';
 
-/** The probe a test page reports its terminal through. */
-export const HARNESS = '[data-testid="aft-epoch-harness"]';
+/** The marker of a test page's terminal probe (mcard-studio's `installTerminalProbe`). */
+export const PROBE = '[data-terminal-probe]';
 /** How long native sensor events get to land before a reading is trusted. */
 export const SETTLE_MS = 300;
 const POSITION_ACCURACY_M = 5;
 
 /** get: the page's own readings, as a frozen object, or null when the page has no probe. */
-export async function get(page, selector = HARNESS) {
+export async function get(page, selector = PROBE) {
   const view = await page.evaluate(({ selector: probe, fields }) => {
     const root = document.querySelector(probe);
     return root ? Object.fromEntries(fields.map((field) => [field, root.getAttribute(`data-${field}`)])) : null;
