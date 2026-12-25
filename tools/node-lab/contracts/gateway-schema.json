@@ -428,6 +428,8 @@
             "handle.list",
             "handle.relocate",
             "handle.resolve",
+            "handle.restore",
+            "handle.retire",
             "identity.chain",
             "identity.create",
             "identity.delegate_agent",
@@ -1060,6 +1062,38 @@
             "properties": {
               "params": {
                 "$ref": "#/x-node/contracts/handle.resolve/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "handle.restore"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.restore/params"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "handle.retire"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/x-node/contracts/handle.retire/params"
               }
             }
           }
@@ -2780,6 +2814,8 @@
             "handle.list",
             "handle.relocate",
             "handle.resolve",
+            "handle.restore",
+            "handle.retire",
             "identity.chain",
             "identity.create",
             "identity.delegate_agent",
@@ -3356,6 +3392,26 @@
       {
         "name": "handle.resolve",
         "capability": "card.read",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "handle.restore",
+        "capability": "card.write",
+        "streaming": false,
+        "sets": [
+          "workbench",
+          "console"
+        ],
+        "applies_to": []
+      },
+      {
+        "name": "handle.retire",
+        "capability": "card.write",
         "streaming": false,
         "sets": [
           "workbench",
@@ -5715,6 +5771,9 @@
               "minimum": 1,
               "maximum": 500,
               "default": 100
+            },
+            "retired": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -5833,6 +5892,90 @@
           "required": [
             "handle",
             "hash"
+          ]
+        }
+      },
+      "handle.restore": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "handle"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "previous": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "transition_hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "handle",
+            "hash",
+            "previous",
+            "transition_hash"
+          ]
+        }
+      },
+      "handle.retire": {
+        "params": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expected_hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "handle",
+            "expected_hash"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "handle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "hash": {
+              "$ref": "#/definitions/NodeCardHash"
+            },
+            "previous": {
+              "$ref": "#/definitions/NodeCardHash"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "handle",
+            "hash",
+            "previous"
           ]
         }
       },

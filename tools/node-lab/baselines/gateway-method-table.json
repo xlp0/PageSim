@@ -1,6 +1,6 @@
 {
-  "schema_sha256": "e3ceb3270ea0dee4b1f2189f47901c458ed0ae758df45ef64e868e019a2bae7b",
-  "rows_sha256": "2448500342a09de8a19aaaab7ddb431780a76ec9ea3d4a4614a7b9bc0d1c684f",
+  "schema_sha256": "3735636982ae5e57b6bb6c343aaee66fe2e59400cc1cddc46d1d61100eef81cb",
+  "rows_sha256": "d84655c774112497c1c0d7708f093e2a7921cc4607907e6d1fdc0ef207d9d3ed",
   "rows": [
     {
       "name": "agent.audit.findings",
@@ -336,6 +336,26 @@
     {
       "name": "handle.resolve",
       "capability": "card.read",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "handle.restore",
+      "capability": "card.write",
+      "streaming": false,
+      "sets": [
+        "workbench",
+        "console"
+      ],
+      "applies_to": []
+    },
+    {
+      "name": "handle.retire",
+      "capability": "card.write",
       "streaming": false,
       "sets": [
         "workbench",
