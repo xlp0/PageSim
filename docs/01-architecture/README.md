@@ -70,6 +70,7 @@ Hosted by `src/pages/responsive-lab.astro` (`astro-islands`, 8 Preact islands in
 
 - **[landing-page-architecture.md](./landing-page-architecture.md)** covers the end-to-end workbench vs target boundary, invariants, three hash domains, Page-as-Place and Functional-Link-as-Transition contracts, and PenPot scope.
 - **[astro-host-and-islands.md](./astro-host-and-islands.md)** covers `astro@7.4.2`, `@astrojs/node@11.1.9` middleware order, the 8 Preact islands on `responsive-lab.html`, port assignments, and UI server-call policy.
+- **[page-simulator.md](./page-simulator.md)** covers PageSim as a page simulator: terminal conditions and their fidelity, the terminal lens and its laws (PutGet, GetPut, PutPut), and adaptive exploration through Bombadil's external driver in WebKit, Chromium and Firefox.
 - **[workbench-net.md](./workbench-net.md)** provides the generated reference table and Mermaid topology for all `39` Places and `87` Transitions in `src/net/workbench-net.yaml`.
 - **[UNIVERSAL_MCARD_BROWSER_ARCHITECTURE.md](./UNIVERSAL_MCARD_BROWSER_ARCHITECTURE.md)** covers the 4-modality MCard classifier (`media`, `document`, `code`, `webapp`) backed by `clm-kernel@0.0.34`.
 - **[MCARD_MODULAR_ARCHITECTURE.md](./MCARD_MODULAR_ARCHITECTURE.md)** covers MCard package boundaries, the three hash domains, and `scripts/check-package-source-parity.mjs`.

@@ -74,7 +74,7 @@ async function attempt(plan, content, spec, witnesses, seconds, ordinal, signal)
   const { server, origin, counts } = await serve(content);
   const start = Date.now();
   try {
-    const result = await execute(plan, ['browser', 'test', '--headless', '--exit-on-violation',
+    const result = await execute(plan, [...(plan.command ?? ['browser', 'test']), '--headless', '--exit-on-violation',
       '--time-limit', seconds + 's', '--output-path', trace, ...plan.extra, origin, wrapper], signal, seconds);
     write(path.join(dir, 'output.log'), result.output);
     const { observed, states, decoded } = await readTrace(plan.bombadilBin, trace, witnesses, plan.bombadilEnv, signal);

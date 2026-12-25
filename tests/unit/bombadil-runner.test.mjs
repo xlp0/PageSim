@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { ENGINES, engineEnv } from '../../scripts/bombadil/engines.mjs';
 import {
   DEFAULT_PORT,
   parseRunnerArgs,
@@ -38,12 +39,35 @@ function fakeChild(exitCode) {
 
 test('parses the target, the runner options and pass-through Bombadil options', () => {
   const options = parseRunnerArgs(['spa', '--time-limit', '5m', '--', '--swarm']);
-  assert.deepEqual(options, { target: 'spa', timeLimit: '5m', outputPath: null, extra: ['--swarm'] });
+  assert.deepEqual(options, { target: 'spa', timeLimit: '5m', outputPath: null, engine: 'chromium', extra: ['--swarm'] });
 });
 
 test('rejects an unknown target and an unknown runner option', () => {
   assert.throws(() => parseRunnerArgs(['nope']), /Unknown target "nope"/);
   assert.throws(() => parseRunnerArgs(['spa', '--headful']), /Unknown runner option "--headful"/);
+});
+
+test('explores in Firefox through the WebDriver BiDi driver when the engine is firefox', () => {
+  assert.equal(parseRunnerArgs(['spa', '--engine', 'firefox']).engine, 'firefox');
+  assert.equal(parseRunnerArgs(['spa', '--engine=firefox']).engine, 'firefox');
+  assert.throws(() => parseRunnerArgs(['spa', '--engine', 'webkit']), /Unknown engine "webkit"/);
+  const env = { BOMBADIL_BIN: '/bin/bombadil', FIREFOX: '/opt/firefox' };
+  const plan = resolveRunPlan(parseRunnerArgs(['spa', '--engine', 'firefox']), { env, repoRoot: tempDir() });
+  assert.deepEqual(plan.runs[0].args.slice(0, 4), ['bidi', 'test', '--browser', 'firefox']);
+  assert.equal(plan.engine, 'firefox');
+  assert.equal(plan.bombadilEnv.FIREFOX, '/opt/firefox');
+  const chromium = resolveRunPlan(parseRunnerArgs(['spa']), { env, repoRoot: tempDir() });
+  assert.deepEqual(chromium.runs[0].args.slice(0, 2), ['browser', 'test']);
+});
+
+test('finds the engine executable without changing the given environment', () => {
+  const env = Object.freeze({ PATH: '/bin' });
+  const found = engineEnv('firefox', env, { platform: 'darwin', exists: () => true });
+  assert.equal(found.FIREFOX, ENGINES.firefox.executable.darwin);
+  assert.equal(env.FIREFOX, undefined);
+  assert.equal(engineEnv('firefox', env, { platform: 'darwin', exists: () => false }).FIREFOX, undefined);
+  assert.equal(engineEnv('firefox', { FIREFOX: '/mine' }, { platform: 'darwin', exists: () => true }).FIREFOX, '/mine');
+  assert.deepEqual(engineEnv('chromium', env), { PATH: '/bin' });
 });
 
 test('refuses the repository database', () => {

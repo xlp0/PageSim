@@ -32,6 +32,8 @@
     "bombadil:dp-static": "node scripts/bombadil/run.mjs dp-static --time-limit 180s",
     "bombadil:dp-planted": "node scripts/bombadil/run.mjs dp-planted --time-limit 180s",
     "bombadil:spa": "node scripts/bombadil/run.mjs spa",
+    "bombadil:terminal": "node scripts/bombadil/terminal.mjs",
+    "bombadil:terminal:planted": "node scripts/bombadil/terminal.mjs --planted motion",
     "bombadil:nets": "node scripts/gen-bombadil-nets.mjs",
     "check:bombadil-nets": "node scripts/gen-bombadil-nets.mjs --check",
     "check:explorable-gui": "node scripts/check-explorable-gui.mjs",
@@ -89,7 +91,7 @@
   },
   "homepage": "https://github.com/xlp0/PageSim#readme",
   "devDependencies": {
-    "@antithesishq/bombadil": "0.8.0",
+    "@antithesishq/bombadil": "0.9.0",
     "@playwright/test": "^1.57.0",
     "ajv": "^8.20.0",
     "esbuild": "^0.27.1",

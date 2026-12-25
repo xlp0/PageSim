@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureBuild, fixtureIdentity } from '../../fixtures/drag-build.js';
 import { applySensors, contextOptions, terminalMatrix } from '../../fixtures/terminal-conditions.js';
+import { get } from '../../fixtures/terminal-lens.js';
+import { putGetViolations } from '../../fixtures/terminal-laws.js';
 import { startComposedStaticServer } from '../../../tools/node-lab/lib/static-server.mjs';
 
 const HARNESS = '/aft-epoch-harness/';
@@ -51,10 +53,11 @@ test('the harness observes each simulated terminal condition and still stops its
         await expect(root).toHaveAttribute('data-tilt', `${TILT.alpha},${TILT.beta},${TILT.gamma}`);
         // A touch terminal reports a coarse primary pointer; a desktop terminal a fine one.
         await expect(root).toHaveAttribute('data-pointer', condition.context.hasTouch ? 'coarse' : 'fine');
-        // Record what the page itself reported, not what the simulator set.
-        const read = async (name) => root.getAttribute(`data-${name}`);
-        const observed = {};
-        for (const name of ['viewport', 'orientation', 'pointer', 'position', 'motion', 'tilt']) observed[name] = await read(name);
+        // Record what the page itself reported (the terminal lens's get), not what the simulator set,
+        // and hold the lens's PutGet law over every field the condition set.
+        const observed = { ...(await get(page)) };
+        const set = { viewport: condition.context.viewport, position: POSITION, motion: MOTION, tilt: TILT };
+        expect(putGetViolations(set, observed)).toEqual([]);
 
         await expect.poll(() => ticks.filter((t) => t.epoch === epoch).length).toBeGreaterThan(2);
         await page.goto(server.baseUrl + '/');

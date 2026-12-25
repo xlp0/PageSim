@@ -9,6 +9,7 @@
 
 import { BUILTIN_DEVICES } from '../../js/device-registry.js';
 import { toPlaywrightContext } from './device-matrix.js';
+import { put } from './terminal-lens.js';
 
 export const ENGINES = ['chromium', 'firefox', 'webkit'];
 
@@ -95,24 +96,17 @@ export function contextOptions(condition) {
   return options;
 }
 
+/** Whether the engine can drive tilt natively, so the terminal lens uses it instead of a synthetic event. */
+export function nativeTilt(engine) {
+  return NATIVE[engine].tilt;
+}
+
 /**
- * Drives the condition's sensor readings into the page. Tilt goes through Chromium's native device
- * orientation override where it exists; every engine also receives synthetic devicemotion and
- * deviceorientation events, so a listening page observes the same readings everywhere.
+ * Drives the condition's sensor readings into the page through the terminal lens's put: tilt goes
+ * through Chromium's native device-orientation override where it exists, and every engine also
+ * receives synthetic devicemotion and deviceorientation events.
  */
 export async function applySensors(page, condition) {
   const { motion, tilt } = condition;
-  if (NATIVE[condition.engine].tilt) {
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send('DeviceOrientation.setDeviceOrientationOverride', tilt);
-  }
-  await page.evaluate(({ motion: m, tilt: t }) => {
-    const motionEvent = new Event('devicemotion');
-    Object.defineProperty(motionEvent, 'accelerationIncludingGravity', { value: { ...m } });
-    Object.defineProperty(motionEvent, 'interval', { value: 16 });
-    window.dispatchEvent(motionEvent);
-    const tiltEvent = new Event('deviceorientation');
-    for (const [key, value] of Object.entries(t)) Object.defineProperty(tiltEvent, key, { value });
-    window.dispatchEvent(tiltEvent);
-  }, { motion, tilt });
+  await put(page, { motion, tilt }, { nativeTilt: nativeTilt(condition.engine) });
 }

@@ -5,7 +5,7 @@
 | Audience | QA engineers, Test Architects, and developers who run, extend or triage PageSim's Bombadil exploration |
 | BMAD Owner | Test Architect and Developer (`bmad-agent-dev`) |
 | Source of Truth | [`tests/bombadil/`](../../tests/bombadil/), [`scripts/bombadil/`](../../scripts/bombadil/), [`src/net/workbench-net.yaml`](../../src/net/workbench-net.yaml), [`js/harness/page-state.js`](../../js/harness/page-state.js), [`docker/bombadil/compose.yml`](../../docker/bombadil/compose.yml) |
-| Status | **Current.** This describes how PageSim runs Bombadil today, as built by Program BPV (BPV-00 through BPV-07). `@antithesishq/bombadil` is pinned at `0.7.10`. |
+| Status | **Current.** This describes how PageSim runs Bombadil today. Program BPV built it (BPV-00 through BPV-07) on `0.7.10`. `@antithesishq/bombadil` is now pinned at `0.9.0` (2026-12-25), which adds the Firefox engine (§2.1) and terminal exploration through PageSim's external driver (§11). |
 | Upstream | [antithesishq/bombadil](https://github.com/antithesishq/bombadil) · [Bombadil Manual](https://antithesishq.github.io/bombadil/) |
 | Monorepo context | [Property-Based UI Verification with Bombadil Across the Four Estates](https://github.com/bkoo/MCard_TDD/blob/main/docs/architecture/bombadil-property-based-ui-verification-across-four-estates.md) (`MCard_TDD/docs/architecture/`) |
 
@@ -59,6 +59,31 @@ something already answers there, so it never tests a foreign server.
 
 Exit codes: 0 means clean, 2 means a property was violated, and anything else
 is a setup failure.
+
+### 2.1 Engines
+
+`--engine firefox` runs any target in Firefox (Gecko) through Bombadil 0.9.0's WebDriver BiDi driver.
+The default is `--engine chromium`, which uses the CDP driver. [`scripts/bombadil/engines.mjs`](../../scripts/bombadil/engines.mjs)
+describes each engine as data: the Bombadil command and the executable it needs. Bombadil does not
+download Firefox; the runner sets `FIREFOX` to `/Applications/Firefox.app/Contents/MacOS/firefox` on
+macOS when that file exists and `FIREFOX` is unset. WebKit has no Bombadil driver; it is reached
+through the external driver (§11) and through Playwright.
+
+```bash
+npm run bombadil:workbench -- --engine firefox --time-limit 2m
+```
+
+On 2026-12-25 all four targets passed in both engines: `spa`, `workbench`, `dp-static` (every property
+held, witness observed) and `dp-planted` (planted violation observed). Firefox logs
+`state capture failed, retrying: history changed during capture` during history navigation; the run
+retries and continues. The BiDi driver cannot run fuzzing campaigns or shrink a violation yet.
+
+The two 0.9.0 breaking changes need nothing from PageSim:
+
+- `Scroll` replaces `ScrollUp`/`ScrollDown`. The old names stay readable as deprecated, and
+  `tests/fixtures/bombadil/sample-trace.jsonl` still parses.
+- `--allow-url` now also bounds navigation and instrumentation. The workbench run already stays inside
+  its generated `ALLOW_URLS`.
 
 ## 3. What the specs read
 
@@ -253,6 +278,32 @@ Responsive UI Lab exposes a subprocess-isolated Bombadil dashboard (`BombadilDas
 - **HTTP and SSE Endpoints (`server/test-run-api.mjs`)** mount eight literal routes under `/api/test-runs/bombadil/*` above the parameterised `/:hash` catch-all (`GET /handles`, `POST /trigger`, `POST /stop`, `POST /shrink`, `GET /runs`, `GET /run`, `GET /coverage`, and `GET /stream`).
 - **Triad Handles and Schemas (`js/harness/test-run-schema.js`)** register target trigger URNs (`urn:mcard:bombadil:trigger:<target>` for `spa`, `spa-canary`, `lab-smoke`, `page-load`, and `workbench`), `urn:mcard:bombadil:stop`, `urn:mcard:bombadil:shrink`, and `urn:mcard:bombadil:coverage`, emitting immutable records under `urn:ssg:bombadil-trigger:v1`, `urn:ssg:bombadil-run:v1`, and `urn:ssg:bombadil-coverage:v1` while leaving `urn:mcard:schema:responsive_test_run:v1` closed.
 - **Event Handles and Isolation** expose `lab:bombadil-command` and `lab:bombadil-state` CustomEvents, enforce a single active subprocess mutex (`HTTP 409` on concurrent trigger), restrict callers to loopback by default, spawn `node scripts/bombadil/run.mjs` on ephemeral free ports with `stripServerContractImport()` and `PW_*`/`NODE_OPTIONS` scrubbing, and guard against recursive self-exploration via `BOMBADIL_CHILD_RUN=1` and `BOMBADIL_ENABLE_RUNNER=0`.
+
+## 11. Terminal exploration through the external driver
+
+Bombadil 0.9.0's external driver protocol (version 0) lets PageSim drive the browser itself. Bombadil
+then explores a test page under simulated terminal conditions in any engine, WebKit included. The
+driver is [`scripts/bombadil/terminal-driver.mjs`](../../scripts/bombadil/terminal-driver.mjs) and the
+specification is [`tests/bombadil/terminal.external.ts`](../../tests/bombadil/terminal.external.ts).
+The design, the terminal lens and its laws are in
+[PageSim as a Page Simulator](../01-architecture/page-simulator.md).
+
+```bash
+TKN_WEB_BUILD_DIR=…/mcard-studio/dist-pwa-test npm run bombadil:terminal -- --engine webkit
+TKN_WEB_BUILD_DIR=…/mcard-studio/dist-pwa-test npm run bombadil:terminal:planted
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--engine` | `chromium` | `chromium`, `firefox` or `webkit` |
+| `--device` | `iphone-16-pro` | an ERB-05 device id |
+| `--orientation` | `portrait` | starting orientation |
+| `--route` | `/aft-epoch-harness/` | the test page |
+| `--planted` | none | `motion` plants a PutGet defect for the negative control |
+| `--time-limit` | `60s` | exploration budget |
+
+The runner exits 0 when every lens law held, and for a planted run only when Bombadil reported the
+planted violation. It exits 1 otherwise, and 3 when Bombadil could not finish.
 
 ## References
 

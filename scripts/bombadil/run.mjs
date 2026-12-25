@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolvePlaywrightServerContract } from '../../tests/fixtures/server-contract.js';
 import { runDetached } from './detached.mjs';
 import { EXIT } from './classify.mjs';
+import { DEFAULT_ENGINE, engine, engineEnv } from './engines.mjs';
 import { ALLOW_URLS, ENTRY_URLS } from '../../tests/bombadil/generated/workbench-net.ts';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -49,20 +50,23 @@ export function envExtraArgs(env) {
 
 export function parseRunnerArgs(argv) {
   const [target, ...rest] = argv;
-  const options = { target, timeLimit: DEFAULT_TIME_LIMIT, outputPath: null, extra: [] };
+  const options = { target, timeLimit: DEFAULT_TIME_LIMIT, outputPath: null, engine: DEFAULT_ENGINE, extra: [] };
   for (let i = 0; i < rest.length; i += 1) {
     const arg = rest[i];
     if (arg === '--') {
       options.extra = rest.slice(i + 1);
       break;
     }
-    if (arg === '--time-limit') options.timeLimit = rest[++i];
+    if (arg === '--engine') options.engine = rest[++i];
+    else if (arg.startsWith('--engine=')) options.engine = arg.slice('--engine='.length);
+    else if (arg === '--time-limit') options.timeLimit = rest[++i];
     else if (arg.startsWith('--time-limit=')) options.timeLimit = arg.slice('--time-limit='.length);
     else if (arg === '--output-path') options.outputPath = rest[++i];
     else if (arg.startsWith('--output-path=')) options.outputPath = arg.slice('--output-path='.length);
     else throw new Error(`Unknown runner option "${arg}". Pass Bombadil options after "--".`);
   }
   assertNotReserved(options.extra);
+  engine(options.engine);
   if (!Object.hasOwn(TARGETS, options.target)) {
     throw new Error(`Unknown target "${options.target}". Known targets are ${Object.keys(TARGETS).join(', ')}.`);
   }
@@ -125,6 +129,9 @@ export function resolveRunPlan(options, { env = process.env, repoRoot = REPO_ROO
     TEST_PORT: cleanEnv.BOMBADIL_PORT ?? DEFAULT_PORT
   });
   const target = TARGETS[options.target];
+  const engineName = options.engine ?? DEFAULT_ENGINE;
+  const { command } = engine(engineName);
+  const bombadilEnv = engineEnv(engineName, cleanEnv);
   const outputDir = prepareOutputDir(options.outputPath, { repoRoot, target: options.target, now });
   if (target.planted !== undefined) {
     const build = cleanEnv.TKN_WEB_BUILD_DIR;
@@ -132,9 +139,9 @@ export function resolveRunPlan(options, { env = process.env, repoRoot = REPO_ROO
     const extra = [...envExtraArgs(cleanEnv), ...options.extra];
     if (extra.some(arg => !['--no-sandbox'].includes(arg))) throw Error('Unexpected detached browser flags');
     return {
-      detached: true, build, repoRoot, outputDir, extra,
+      detached: true, build, repoRoot, outputDir, extra, engine: engineName, command,
       bombadilBin: resolveBombadilBin(repoRoot, cleanEnv),
-      bombadilEnv: { ...cleanEnv, DP_BOMBADIL_PLANTED: target.planted ? '1' : '0' },
+      bombadilEnv: { ...bombadilEnv, DP_BOMBADIL_PLANTED: target.planted ? '1' : '0' },
       target: options.target, spec: target.spec, planted: target.planted, timeLimit: options.timeLimit
     };
   }
@@ -152,7 +159,7 @@ export function resolveRunPlan(options, { env = process.env, repoRoot = REPO_ROO
       outputDir: entry.outputDir,
       traceFile: path.join(entry.outputDir, 'trace.bin'),
       args: [
-        'browser', 'test', '--headless', '--exit-on-violation',
+        ...command, '--headless', '--exit-on-violation',
         '--time-limit', options.timeLimit,
         '--output-path', path.join(entry.outputDir, 'trace.bin'),
         ...entry.allowUrls.flatMap((pattern) => ['--allow-url', pattern]),
@@ -169,7 +176,8 @@ export function resolveRunPlan(options, { env = process.env, repoRoot = REPO_ROO
     bombadilArgs: runs[0].args,
     serverArgv: contract.command.split(/\s+/),
     serverEnv: { ...cleanEnv, ...contract.env, BOMBADIL_CHILD_RUN: '1' },
-    bombadilEnv: { ...cleanEnv },
+    engine: engineName,
+    bombadilEnv,
     healthUrl: contract.url,
     outputDir,
     repoRoot

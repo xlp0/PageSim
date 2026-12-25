@@ -1,6 +1,6 @@
 # PageSim
 
-PageSim is the PKC responsive test workbench and four-modality MCard browser. Clone [xlp0/PageSim](https://github.com/xlp0/PageSim) for standalone development. In the `MCard_TDD` workspace, its checkout directory is `PageSim/`.
+PageSim is the PKC responsive test workbench, page simulator and four-modality MCard browser. As a page simulator it drives each test page under simulated terminal conditions (engine, device, orientation, position and sensor readings) in WebKit, Chromium and Firefox; see [PageSim as a Page Simulator](docs/01-architecture/page-simulator.md). Clone [xlp0/PageSim](https://github.com/xlp0/PageSim) for standalone development. In the `MCard_TDD` workspace, its checkout directory is `PageSim/`.
 
 | Field | Value |
 | --- | --- |
@@ -109,14 +109,14 @@ See **[`docs/INDEX.md`](docs/INDEX.md)** and **[`docs/README.md`](docs/README.md
 | Tier | Category | Key Guides | Entry Point |
 | :---: | :--- | :--- | :--- |
 | **00** | **Getting Started** | Onboarding, 5-minute setup, port map, interactive lab controls | [docs/00-getting-started/](docs/00-getting-started/README.md) |
-| **01** | **Architecture** | [PageSim Architecture](docs/01-architecture/landing-page-architecture.md), [Astro Host and Islands](docs/01-architecture/astro-host-and-islands.md), [Workbench Net](docs/01-architecture/workbench-net.md), [Universal 4-Modality MCard Browser](docs/01-architecture/UNIVERSAL_MCARD_BROWSER_ARCHITECTURE.md) | [docs/01-architecture/](docs/01-architecture/README.md) |
+| **01** | **Architecture** | [PageSim Architecture](docs/01-architecture/landing-page-architecture.md), [Astro Host and Islands](docs/01-architecture/astro-host-and-islands.md), [Workbench Net](docs/01-architecture/workbench-net.md), [Page Simulator](docs/01-architecture/page-simulator.md), [Universal 4-Modality MCard Browser](docs/01-architecture/UNIVERSAL_MCARD_BROWSER_ARCHITECTURE.md) | [docs/01-architecture/](docs/01-architecture/README.md) |
 | **02** | **Authentication** | Unified CSP without `unsafe-eval`, privacy redaction (`INV-PRV-01`); legacy `/api/auth` retired in `SLC-04` | [docs/02-authentication/](docs/02-authentication/README.md) |
 | **03** | **Data Management** | Canonical SQLite Triad (`card`, `handle_registry`, `handle_history`), `clm-kernel@0.0.34`, 6-sample corpus | [docs/03-data-management/](docs/03-data-management/README.md) |
 | **04** | **Networking** | WebRTC P2P mesh, WebSocket `/ws/` signaling on port `3000`, SSRF membrane guards | [docs/04-networking/](docs/04-networking/README.md) |
 | **05** | **State Management** | `lab-runtime.js` coordinator, Astro Preact island state, 20-pair `RecordingStateMachine` | [docs/05-state-management/](docs/05-state-management/README.md) |
 | **06** | **Components** | Preact islands, Responsive Lab ES modules, CLM Three Sets framework, 3D Theater | [docs/06-components/](docs/06-components/README.md) |
 | **07** | **Deployment** | Docker (`EXPOSE 3000`, compose `8765:3000`), local Bombadil compose, R2 storage, CI gates | [docs/07-deployment/](docs/07-deployment/README.md) |
-| **08** | **Testing** | `node:test` unit suites, Playwright `smoke`/`components`/`features` projects, replay, conformance | [docs/08-testing/](docs/08-testing/README.md) |
+| **08** | **Testing** | `node:test` unit suites, Playwright `smoke`/`components`/`features` projects, replay, conformance, Bombadil `0.9.0` exploration in Chromium and Firefox, and terminal exploration in all three engines through the external driver ([Bombadil property testing](docs/08-testing/BOMBADIL_PROPERTY_TESTING.md)) | [docs/08-testing/](docs/08-testing/README.md) |
 | **09** | **Performance** | [GQC-06 SPA and Island Baselines](docs/09-performance/gqc-06-spa-and-island-baselines.md), place byte budgets, Grafana Faro/Loki | [docs/09-performance/](docs/09-performance/README.md) |
 | **10** | **Project Management** | BMAD ownership, agile workflows, epics, and stories | [docs/10-project-management/](docs/10-project-management/README.md) |
 | **11** | **Standards** | CSS token contracts (`tokens.css`, `semantic-tokens.css`), clean-room and documentation gates | [docs/11-standards/](docs/11-standards/README.md) |
