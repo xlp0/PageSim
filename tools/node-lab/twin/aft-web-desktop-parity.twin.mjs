@@ -14,7 +14,9 @@ import {
   CONSOLE_PRESENTERS, censusSummary, compareComputedTokens, referenceKey, shellSignature, SHELL_SIGNATURE,
   THEMES, verdict, viewSignatures, WIDTHS, windowChecks, WORKBENCH_GROUPS,
 } from '../lib/aft-parity.mjs';
-import { frontendReference, loadReference, observeWindow, waitForShell } from '../lib/aft-parity-observe.mjs';
+import {
+  frontendReference, loadReference, loadResponsiveOverlay, observeWindow, waitForShell,
+} from '../lib/aft-parity-observe.mjs';
 import { startComposedStaticServer } from '../lib/static-server.mjs';
 
 const ROUTES = Object.freeze({ index: '/', workbench: '/workbench/', console: '/console/' });
@@ -64,7 +66,7 @@ function summarizeWidth(route, observed, rows) {
   };
 }
 
-async function observeRoute(page, baseUrl, route, reference) {
+async function observeRoute(page, baseUrl, route, reference, overlay) {
   const adapter = playwrightAdapter(page);
   const errors = [];
   page.removeAllListeners('pageerror');
@@ -76,7 +78,7 @@ async function observeRoute(page, baseUrl, route, reference) {
   await waitForShell(adapter);
   const observed = await observeWindow(adapter, { units: UNITS, names: reference.names });
   const frontend = await frontendReference(adapter);
-  const checks = windowChecks(route, observed, { units: UNITS, rows: reference.rows, route });
+  const checks = windowChecks(route, observed, { units: UNITS, rows: reference.rows, route, overlay });
   return {
     frontend,
     page_errors: errors,
@@ -97,6 +99,7 @@ async function main() {
     },
   });
   const reference = await loadReference(values.reference ?? undefined, Object.keys(ROUTES));
+  const overlay = await loadResponsiveOverlay();
   const require = createRequire(import.meta.url);
   const playwright = require('playwright');
   const server = await startComposedStaticServer({ distDir: resolve(values.dist), staticOnly: true });
@@ -107,7 +110,7 @@ async function main() {
       try {
         const page = await browser.newPage({ viewport: { width: WIDTHS[0], height: 900 } });
         report.runs[name] = {};
-        for (const route of values.route) report.runs[name][route] = await observeRoute(page, server.baseUrl, route, reference);
+        for (const route of values.route) report.runs[name][route] = await observeRoute(page, server.baseUrl, route, reference, overlay);
       } finally {
         await browser.close();
       }
