@@ -300,6 +300,7 @@ TKN_WEB_BUILD_DIR=…/mcard-studio/dist-pwa-test npm run bombadil:terminal:plant
 | `--orientation` | `portrait` | starting orientation |
 | `--route` | `/aft-epoch-harness/` | the test page |
 | `--planted` | none | `motion` plants a PutGet defect for the negative control |
+| `--probe` | `page` | `inject` installs PageSim's own terminal probe, for production pages that carry none (`/`, `/console/`, `/workbench/`) |
 | `--time-limit` | `60s` | exploration budget |
 
 The runner exits 0 when every lens law held, and for a planted run only when Bombadil reported the

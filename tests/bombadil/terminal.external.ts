@@ -15,6 +15,8 @@ type State = {
   terminal: Terminal;
   targets: string[];
   errors: string[];
+  /** Errors raised while a document was being torn down by a navigation; reported, not judged. */
+  teardownErrors: number;
 };
 
 const state = extract((s: State) => s);
@@ -29,7 +31,7 @@ export const putGet = always(now(() => {
 export const getPut = always(now(() =>
   state.current.applied?.kind !== "Reassert" || sameView(state.current.before, state.current.terminal)));
 
-/** The page reports its terminal in every state and throws nothing while explored. */
+/** The page reports its terminal in every state, and the current document throws nothing while explored. */
 export const probePresent = always(now(() => state.current.terminal !== null));
 export const noPageErrors = always(now(() => state.current.errors.length === 0));
 

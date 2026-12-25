@@ -21,6 +21,7 @@ import { fixtureBuild, fixtureIdentity } from '../../tests/fixtures/drag-build.j
 import { contextOptions, nativeTilt, terminalCondition } from '../../tests/fixtures/terminal-conditions.js';
 import { get, put, SETTLE_MS } from '../../tests/fixtures/terminal-lens.js';
 import { changeFromView } from '../../tests/fixtures/terminal-laws.js';
+import { installInjectedProbe } from '../../tests/fixtures/terminal-probe.js';
 import { startComposedStaticServer } from '../../tools/node-lab/lib/static-server.mjs';
 
 const PROTOCOL = 0;
@@ -30,7 +31,9 @@ const STALL_TIMEOUT_MS = 60_000;
 const CLICK_TIMEOUT_MS = 2_000;
 const COORDINATE_DECIMALS = 4;
 const BROWSERS = Object.freeze({ chromium, firefox, webkit });
-const DEFAULTS = Object.freeze({ engine: 'chromium', device: 'iphone-16-pro', orientation: 'portrait', route: '/aft-epoch-harness/', planted: '' });
+const DEFAULTS = Object.freeze({ engine: 'chromium', device: 'iphone-16-pro', orientation: 'portrait', route: '/aft-epoch-harness/', planted: '', probe: 'page' });
+/** Where the terminal probe comes from: the page's own (a test page), or one PageSim injects (an app page). */
+const PROBES = Object.freeze(['page', 'inject']);
 
 /**
  * Planted defects, for the negative control: the driver puts a distorted change but reports the one
@@ -50,6 +53,7 @@ export function parseDriverArgs(argv) {
   }
   if (!Object.hasOwn(BROWSERS, options.engine)) throw new Error(`Unknown engine "${options.engine}"`);
   if (options.planted && !Object.hasOwn(PLANTED, options.planted)) throw new Error(`Unknown planted defect "${options.planted}"`);
+  if (!PROBES.includes(options.probe)) throw new Error(`Unknown probe "${options.probe}"`);
   return Object.freeze(options);
 }
 
@@ -109,7 +113,7 @@ async function targets(page) {
 }
 
 /** expose: the state Bombadil checks, one immutable object per position. */
-async function observe(page, applied, before, errors) {
+async function observe(page, applied, before, { errors, teardown }) {
   return Object.freeze({
     url: new URL(page.url()).pathname,
     applied: applied ? { kind: applied.kind, change: applied.change } : null,
@@ -117,6 +121,7 @@ async function observe(page, applied, before, errors) {
     terminal: await get(page),
     targets: await targets(page),
     errors: [...errors],
+    teardownErrors: teardown.length,
   });
 }
 
@@ -129,14 +134,26 @@ async function session(options) {
   const condition = terminalCondition({ engine: options.engine, deviceId: options.device, orientation: options.orientation });
   const browser = await BROWSERS[options.engine].launch();
   const context = await browser.newContext(contextOptions(condition));
+  if (options.probe === 'inject') await context.addInitScript(installInjectedProbe);
   const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(String(error.message ?? error)));
+  // Errors belong to the document that raised them. Between a main-frame navigation request and the
+  // next document's commit, the old document is being torn down: WebKit rejects its in-flight fetches
+  // then, and nobody sees that document again, so those errors are reported apart from the page's own.
+  const record = { errors: [], teardown: [] };
+  let navigating = false;
+  page.on('request', (request) => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigating = true; });
+  page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) navigating = false; });
+  page.on('pageerror', (error) => {
+    const message = String(error.message ?? error);
+    if (!navigating) return record.errors.push(message);
+    record.teardown.push(message);
+    process.stderr.write(`[terminal-driver] teardown error: ${message.slice(0, 160)}\n`);
+  });
   const close = async () => {
     await browser.close();
     await server.close();
   };
-  return { page, errors, close, url: server.baseUrl + options.route };
+  return { page, record, close, url: server.baseUrl + options.route };
 }
 
 async function main() {
@@ -145,7 +162,7 @@ async function main() {
   const run = await session(options);
   await run.page.goto(run.url);
   await run.page.waitForTimeout(SETTLE_MS);
-  send({ type: 'state', state: await observe(run.page, null, null, run.errors) });
+  send({ type: 'state', state: await observe(run.page, null, null, run.record) });
   for await (const line of readline.createInterface({ input: process.stdin })) {
     if (!line.trim()) continue;
     const message = JSON.parse(line);
@@ -153,7 +170,7 @@ async function main() {
     if (message.type !== 'apply_action') throw new Error(`Unexpected message ${message.type}`);
     const before = await get(run.page);
     const applied = await apply(run.page, message.action, options);
-    const state = await observe(run.page, applied, before, run.errors);
+    const state = await observe(run.page, applied, before, run.record);
     send({ type: 'state', state, ...(applied.notApplied ? { not_applied: applied.notApplied } : {}) });
   }
   await run.close();

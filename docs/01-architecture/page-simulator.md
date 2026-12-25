@@ -104,6 +104,27 @@ border. Studio now lets the stage shrink to its container (`width: 100%`, `max-w
 `box-sizing: border-box`); `toSvgCoords` already scales pointer positions by the rendered size. Firefox
 has no mobile emulation and WebKit did not widen the layout, so only Chromium showed it.
 
+**Production pages.** The detached PWA's production pages (`/`, the Studio workbench, plus `/console/`
+and `/workbench/`) carry no test probe. Production code should not carry test code, so PageSim installs
+its own probe instead. [`tests/fixtures/terminal-probe.js`](../../tests/fixtures/terminal-probe.js)
+(`installInjectedProbe`) runs as a Playwright init script before the page's scripts. It reports the
+same readings on the document element, with the same marker, so the lens reads every page alike and
+the same laws hold both probes to one contract. Chromium and WebKit run init scripts before the
+document element exists, so the probe waits for it there.
+
+[`tests/features/aft/terminal-app-pages.spec.js`](../../tests/features/aft/terminal-app-pages.spec.js)
+drives the three pages under the default matrix (18 runs per engine). It holds PutGet and the pointer
+reading and requires no page error.
+
+Every terminal spec also checks **fit** (`fit` in `terminal-probe.js`): the page must not scroll
+sideways. Visible elements that a clipping container cuts off at the right edge are recorded as
+`clipped` in the evidence, for review rather than failure. On 2026-12-25 all three engines recorded the
+same layout finding: on an iPhone 16 Pro held upright, the home page's "Storage Service Nodes" and
+"Computational Service Nodes" cards reach 413 px on a 393 px screen and are cut off. A separate
+measurement found the home page's hero title white on `rgb(248,250,252)` in the light colour scheme, a
+contrast ratio of 1.05:1 (16.67:1 in the dark scheme). Both are open findings on the production home
+page; changing it moves the Stage 1C baselines.
+
 **Adaptive exploration.** Bombadil's external driver protocol lets PageSim be the driver.
 [`scripts/bombadil/terminal-driver.mjs`](../../scripts/bombadil/terminal-driver.mjs) is a Moore machine
 over the page:
@@ -129,6 +150,15 @@ TKN_WEB_BUILD_DIR=…/mcard-studio/dist-pwa-test npm run bombadil:terminal:plant
 The external driver reaches WebKit, which none of Bombadil's own drivers can. The planted run is the
 negative control: the driver applies a distorted motion reading but reports the change it was asked
 for, and the run passes only when Bombadil reports PutGet violated.
+
+**Errors belong to their document.** The `noPageErrors` property judges only errors the current
+document raises. An error that arrives between a main-frame navigation request and the next document's
+commit belongs to the document being torn down. The driver reports it as a teardown error, on stderr
+and as `teardownErrors` in the state, and does not judge it. On 2026-12-25 WebKit, and only WebKit,
+raised such errors on the production pages: a reload that lands while a page is fetching its startup
+assets (`/assets/clm/...`, `/assets/mcard/...`) makes WebKit reject those fetches. Some app code path
+leaves the rejections unhandled, so they reach the page as errors. This happened 37 times on
+`/console/` in one 45-second run. It is an open finding for the app, not a simulator failure.
 
 Measured on 2026-12-25 (60-second runs, iPhone 16 Pro, portrait start):
 

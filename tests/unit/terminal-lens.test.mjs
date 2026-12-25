@@ -34,6 +34,8 @@ test('the driver interprets a closed set of declarative actions and refuses unkn
   assert.throws(() => parseDriverArgs(['--engine', 'trident']), /Unknown engine/);
   assert.throws(() => parseDriverArgs(['--speed', 'fast']), /Unknown or empty driver option/);
   assert.throws(() => parseDriverArgs(['--planted', 'tilt']), /Unknown planted defect/);
+  assert.equal(parseDriverArgs(['--probe', 'inject']).probe, 'inject');
+  assert.throws(() => parseDriverArgs(['--probe', 'both']), /Unknown probe/);
   const distorted = PLANTED.motion.distort({ motion: { x: 1, y: 2, z: 3 } });
   assert.deepEqual(putGetViolations({ motion: { x: 1, y: 2, z: 3 } }, expectedView(distorted)), ['motion']);
 });

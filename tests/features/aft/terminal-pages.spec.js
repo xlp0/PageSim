@@ -1,7 +1,7 @@
 // The page simulator drives every probed test page under every terminal condition of the default
 // matrix, in whichever engine the run uses, and holds the terminal lens's PutGet law on each: the page
 // must observe the viewport, orientation, position, motion and tilt the simulator set, report a coarse
-// pointer exactly on touch terminals, and throw nothing. What each page reported is written to
+// pointer exactly on touch terminals, throw nothing, and not scroll sideways. What each page reported is written to
 // TKN_EVIDENCE_DIR as aft-terminal-pages-<engine>.json. The epoch harness has its own spec
 // (terminal-conditions.spec.js), which also checks its decode stops at the unload.
 import { expect, test } from '@playwright/test';
@@ -11,6 +11,7 @@ import { fixtureBuild, fixtureIdentity } from '../../fixtures/drag-build.js';
 import { applySensors, contextOptions, terminalMatrix } from '../../fixtures/terminal-conditions.js';
 import { get, PROBE } from '../../fixtures/terminal-lens.js';
 import { putGetViolations } from '../../fixtures/terminal-laws.js';
+import { fit } from '../../fixtures/terminal-probe.js';
 import { startComposedStaticServer } from '../../../tools/node-lab/lib/static-server.mjs';
 
 /** The test pages that carry the terminal probe, besides the epoch harness. */
@@ -50,7 +51,9 @@ test('every probed test page observes each simulated terminal condition', async 
           const set = { viewport: condition.context.viewport, position: POSITION, motion: MOTION, tilt: TILT };
           expect(putGetViolations(set, observed)).toEqual([]);
           expect(errors).toEqual([]);
-          runs.push({ route, device: condition.device, orientation: condition.orientation, fidelity: condition.fidelity, observed });
+          const fitted = await fit(page);
+          expect(fitted.scrollWidth, `${route} scrolls sideways on ${condition.device} ${condition.orientation}`).toBeLessThanOrEqual(fitted.width);
+          runs.push({ route, device: condition.device, orientation: condition.orientation, fidelity: condition.fidelity, observed, clipped: fitted.clipped });
         } finally {
           await context.close();
         }
