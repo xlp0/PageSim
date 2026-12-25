@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   ABSORBED, CHECKS_PER_WIDTH, censusSummary, compareComputedTokens, CONSOLE_PRESENTERS, expectedCheckCount,
-  platformKey, referenceKey, referenceRows, shellSignature, SHELL_SIGNATURE, verdict, WIDTHS, windowChecks,
+  platformKey, referenceKey, referenceRows, shellSignature, SHELL_SIGNATURE, THEMES, verdict, WIDTHS, windowChecks,
   WORKBENCH_GROUPS,
 } from '../../../tools/node-lab/lib/aft-parity.mjs';
 import { censusViews, reference, shell, windowObservation } from './aft-parity-fixtures.mjs';
@@ -96,7 +96,7 @@ test('a missing unit, a wrong width or a collapsed panel each fail their own che
 });
 
 test('the harness minimum is every per-window check plus flavour, frontend and isolation', () => {
-  assert.equal(expectedCheckCount(), 2 * 3 * 10 + 3);
+  assert.equal(expectedCheckCount(), 2 * 3 * 10 + 4);
   const v = verdict([{ id: 'a', ok: true }, { id: 'b', ok: false, detail: 1 }]);
   assert.deepEqual(v, { checks: 2, passed: 1, failures: [{ id: 'b', ok: false, detail: 1 }] });
 });
@@ -106,4 +106,22 @@ test('platformKey names the two required L5 rows and nothing else', () => {
   assert.equal(platformKey('linux', 'arm64'), 'desktop-linux-arm64');
   assert.throws(() => platformKey('win32', 'x64'), /no AFT-11 L5 row/);
   assert.throws(() => platformKey('darwin', 'x64'), /no AFT-11 L5 row/);
+});
+
+test('the responsive overlay follows Studio source and clears responsive-only divergence', async () => {
+  const { responsiveOverlay } = await import('../../../tools/node-lab/lib/aft-parity.mjs');
+  const presets = [
+    "  { id: 'desktop-wide', handle: H('responsive', 'desktop-wide'), breakpoints: { base: { tokens: { '--mcard-rail-collapsed': '0' } } } },",
+    "  { id: 'tablet-narrow', handle: H('responsive', 'tablet-narrow'), breakpoints: { base: { tokens: { '--mcard-rail-collapsed': '1' } } } },",
+  ].join('\n');
+  const profile = "export function computeResponsiveProfile(width: number): ResponsiveId {\n  if (width >= 1440) return 'desktop-wide';\n  return 'tablet-narrow';\n}\n";
+  const overlay = responsiveOverlay(presets, profile);
+  assert.deepEqual(overlay, { 1440: { '--mcard-rail-collapsed': '0' }, 768: { '--mcard-rail-collapsed': '1' }, 358: { '--mcard-rail-collapsed': '1' } });
+  assert.throws(() => responsiveOverlay('', profile), /responsive axis/);
+  const rows = reference();
+  const patch = Object.fromEntries(THEMES.map((t) => [t, { '--mcard-rail-collapsed': '1' }]));
+  const observed = windowObservation('console', rows, { patch });
+  const narrow = Object.fromEntries(WIDTHS.map((w) => [w, { '--mcard-rail-collapsed': '1' }]));
+  const checks = windowChecks('console', observed, { units: ABSORBED.console, rows, overlay: narrow });
+  assert.deepEqual(checks.filter((c) => !c.ok), []);
 });

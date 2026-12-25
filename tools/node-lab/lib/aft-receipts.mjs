@@ -82,6 +82,7 @@ export function receiptRow(result) {
       windows: Object.fromEntries(WINDOWS.map((label) => [label, windowRow(label, p.windows[label])])),
       frontend: p.frontend,
       isolation: p.isolation,
+      handoff: p.handoff ?? null,
     },
     verdict: { checks: local.checks, passed: local.passed, failures: local.failures },
   };

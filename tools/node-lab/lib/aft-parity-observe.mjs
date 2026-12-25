@@ -4,7 +4,8 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import {
-  probeUnits, REFERENCE_DENSITY, referenceNames, referenceRows, TAB_PREFIX, THEMES, VIEWS, WIDTHS, WINDOW_HEIGHT,
+  probeUnits, REFERENCE_DENSITY, referenceNames, referenceRows, responsiveOverlay, TAB_PREFIX, THEMES, VIEWS, WIDTHS,
+  WINDOW_HEIGHT,
 } from './aft-parity.mjs';
 import {
   applyTheme, censusView, readFrontend, readShell, readTokens, selectView, themeState, viewState,
@@ -15,6 +16,16 @@ export const DEFAULT_REFERENCE = new URL(
   '../../../../docs/sprints/_active/aft/evidence/aft-04d/web-token-reference.json',
   import.meta.url,
 );
+
+const STUDIO_THEME = new URL('../../../../mcard-studio/src/packages/mcard-studio/theme/', import.meta.url);
+
+/** Studio's responsive token overlay per observed width (see aft-parity.mjs responsiveOverlay). */
+export async function loadResponsiveOverlay(theme = STUDIO_THEME) {
+  const [presets, profile] = await Promise.all([
+    readFile(new URL('themePresets.ts', theme), 'utf8'), readFile(new URL('responsiveProfile.ts', theme), 'utf8'),
+  ]);
+  return responsiveOverlay(presets, profile);
+}
 
 /** Read and validate the AFT-04D computed-token reference for the given routes. */
 export async function loadReference(path = DEFAULT_REFERENCE, routes = undefined) {

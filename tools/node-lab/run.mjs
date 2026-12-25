@@ -80,6 +80,12 @@ async function execute(suite, settings) {
     };
     await writeFile(join(dir, 'result.json'), JSON.stringify(evidence, null, 2) + '\n');
     if (failure) throw failure;
+    // A suite that cannot run on this host reports why and seals nothing; the run exits 3.
+    if (typeof outcome?.toolchain_absent === 'string') {
+      console.log(JSON.stringify({ directory: dir, status: 'toolchain_absent', detail: outcome.toolchain_absent }));
+      process.exitCode = 3;
+      return;
+    }
     checkOutcome(suite.meta, evidence);
     console.log(JSON.stringify({ directory: dir, ...evidence }));
   }

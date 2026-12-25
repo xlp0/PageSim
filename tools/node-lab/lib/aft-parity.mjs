@@ -177,7 +177,28 @@ export const distinctTokenSets = (themes) =>
 const check = (id, ok, detail) => ({ id, ok: Boolean(ok), ...(ok ? {} : { detail }) });
 
 /** Checks for one observed window against the absorbed units and the reference rows. */
-export function windowChecks(label, observed, { units, rows, route = label }) {
+/**
+ * The responsive tokens Studio applies at a width, read from its own source exactly as the root gate reads
+ * them (scripts/ci/aft_checks/desktop_parity.py responsive_overlay): RESPONSIVE_PRESETS tokens in
+ * themePresets.ts, chosen by computeResponsiveProfile in responsiveProfile.ts.
+ */
+export function responsiveOverlay(presetsText, profileText, widths = WIDTHS) {
+  const tokens = {};
+  const preset = /\{ id: '([\w-]+)', handle: H\('responsive'[^\n]*?tokens: \{([^}]*)\}/g;
+  for (const [, id, body] of presetsText.matchAll(preset)) {
+    tokens[id] = Object.fromEntries([...body.matchAll(/'(--mcard-[\w-]+)': '([^']*)'/g)].map(([, k, v]) => [k, v]));
+  }
+  const fn = /export function computeResponsiveProfile\(width: number\): ResponsiveId \{([\s\S]*?)\n\}/.exec(profileText);
+  const body = fn?.[1] ?? '';
+  const rules = [...body.matchAll(/if \(width >= (\d+)\) return '([\w-]+)';/g)]
+    .map(([, w, id]) => [Number(w), id]).sort((a, b) => b[0] - a[0]);
+  const fallback = /\n\s*return '([\w-]+)';\s*$/.exec(body)?.[1];
+  if (!Object.keys(tokens).length || !rules.length || !fallback) throw new Error("Studio's responsive axis could not be read");
+  const profile = (width) => rules.find(([w]) => width >= w)?.[1] ?? fallback;
+  return Object.fromEntries(widths.map((width) => [width, tokens[profile(width)] ?? {}]));
+}
+
+export function windowChecks(label, observed, { units, rows, route = label, overlay = {} }) {
   const out = [];
   for (const width of WIDTHS) {
     const at = observed.widths?.[width];
@@ -195,7 +216,8 @@ export function windowChecks(label, observed, { units, rows, route = label }) {
     out.push(check(`${id}/census`, missing.length === 0, { missing }));
     for (const theme of THEMES) {
       const read = at.themes?.[theme];
-      const divergent = read ? compareComputedTokens(rows[referenceKey(theme, route)], read.values) : ['unread'];
+      const expected = { ...rows[referenceKey(theme, route)], ...overlay[width] };
+      const divergent = read ? compareComputedTokens(expected, read.values) : ['unread'];
       out.push(check(`${id}/tokens/${theme}`, read?.applied && divergent.length === 0,
         { divergent, responsive_only: responsiveOnly(divergent) }));
     }
@@ -207,7 +229,7 @@ export function windowChecks(label, observed, { units, rows, route = label }) {
 }
 
 export const CHECKS_PER_WIDTH = 4 + THEMES.length;
-export const GLOBAL_CHECKS = Object.freeze(['flavour', 'frontend', 'isolation']);
+export const GLOBAL_CHECKS = Object.freeze(['flavour', 'frontend', 'isolation', 'handoff']);
 export const expectedCheckCount = () => WINDOWS.length * WIDTHS.length * CHECKS_PER_WIDTH + GLOBAL_CHECKS.length;
 
 /** Fold checks into the verdict the suite returns; `passed` becomes the harness test count. */

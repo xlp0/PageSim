@@ -1,8 +1,9 @@
 // AFT-11 DoD-AFT-11-08: packaged Web <-> Desktop parity at L5. Inside the packaged `workbench` and
 // `console` WebViews, over the WebDriver session, it reads the PkcNodeWorkbenchShell landmarks,
 // the absorbed AFT-04B units, theme switching and computed `--mcard-*` tokens at 1440, 768 and
-// 358 px, plus DEC-32 Q3 window isolation. Every check is counted; `tests` is the passed count,
-// so one failed check drops the run below `min_tests` after result.json holds the observation.
+// 358 px, DEC-32 Q3 window isolation and the DoD-AFT-11-09 console handoff. Every check is counted;
+// `tests` is the passed count, so one failed check drops the run below `min_tests` after result.json
+// holds the observation.
 //
 //   TKN_APP_BINARY=<test-flavour PKC Node binary> \
 //   [AFT_WEB_TOKEN_REFERENCE=<web-token-reference.json>] \
@@ -15,8 +16,9 @@ import {
   ABSORBED, expectedCheckCount, platformKey, SUITE_NAME, verdict, windowChecks, WINDOWS,
 } from '../lib/aft-parity.mjs';
 import {
-  DEFAULT_REFERENCE, frontendReference, loadReference, observeWindow, waitForShell,
+  DEFAULT_REFERENCE, frontendReference, loadReference, loadResponsiveOverlay, observeWindow, waitForShell,
 } from '../lib/aft-parity-observe.mjs';
+import { observeHandoff } from '../lib/aft-handoff.mjs';
 import { checkMethodTable } from '../lib/preflight.mjs';
 import { digestFile } from '../lib/receipt.mjs';
 import { restoreOrCreate } from './first-run.native.mjs';
@@ -35,7 +37,15 @@ const DENIED = /not allowed|CapabilityDenied|denied/i;
 // DEC-32 Q3: no embedded OS shell PTY in a desktop WebView.
 const TERMINAL = '.xterm, [data-testid="activity-bar-terminal-btn"], [data-testid="terminal-view"]';
 
-function webdriverAdapter(browser) {
+// A background window may receive its resize event late; wait this long for the width's responsive tokens.
+const RESPONSIVE_SETTLE_MS = 3000;
+
+function settled(tokens) {
+  const style = getComputedStyle(document.documentElement);
+  return Object.entries(tokens).every(([name, value]) => style.getPropertyValue(name).trim() === value);
+}
+
+function webdriverAdapter(browser, overlay = {}) {
   return {
     evaluate: (fn, arg) => browser.execute(fn, arg),
     evaluateAsync: (fn, arg) => browser.executeAsync(fn, arg),
@@ -46,6 +56,10 @@ function webdriverAdapter(browser) {
       if (inner.width !== width || inner.height !== height) {
         await browser.setWindowSize(2 * width - inner.width, 2 * height - inner.height);
       }
+      // Bounded: a window that never applies them still fails its token check.
+      const tokens = overlay[width] ?? {};
+      const deadline = Date.now() + RESPONSIVE_SETTLE_MS;
+      while (!(await browser.execute(settled, tokens)) && Date.now() < deadline) await browser.pause(100);
     },
     sleep: (ms) => browser.pause(ms),
   };
@@ -84,6 +98,7 @@ const globalCheck = (id, ok, detail) => ({ id, ok: Boolean(ok), ...(ok ? {} : { 
 export async function run({ paths, profile, baseline, output }) {
   const binary = paths.TKN_APP_BINARY;
   const reference = await loadReference(process.env.AFT_WEB_TOKEN_REFERENCE || DEFAULT_REFERENCE);
+  const overlay = await loadResponsiveOverlay();
   const host = { platform: platform(), arch: arch(), release: release() };
   const key = platformKey(host.platform, host.arch);
   const runId = randomUUID();
@@ -92,7 +107,7 @@ export async function run({ paths, profile, baseline, output }) {
   const passphrase = randomBytes(24).toString('base64url');
 
   return withApp({ binary, profile, output }, async ({ browser }) => {
-    const adapter = webdriverAdapter(browser);
+    const adapter = webdriverAdapter(browser, overlay);
     await selectWindow(browser, 'console');
     checkMethodTable(await gateway(browser, 'node.methods'), baseline);
     await restoreOrCreate(browser, undefined, passphrase);
@@ -107,12 +122,15 @@ export async function run({ paths, profile, baseline, output }) {
     }
     const frontend = await frontendReference(adapter);
     const isolation = await observeIsolation(browser);
+    const handoff = await observeHandoff(browser, { selectWindow, gateway, resize: adapter.resize })
+      .then((evidence) => ({ ok: true, evidence }), (error) => ({ ok: false, error: String(error?.message ?? error) }));
 
     const local = verdict([
-      ...WINDOWS.flatMap((label) => windowChecks(label, windows[label], { units: ABSORBED[label], rows: reference.rows })),
+      ...WINDOWS.flatMap((label) => windowChecks(label, windows[label], { units: ABSORBED[label], rows: reference.rows, overlay })),
       globalCheck('flavour', ready.flavour === 'test', { flavour: ready.flavour ?? null }),
       globalCheck('frontend', frontend.ok && frontend.target === 'native', frontend),
       globalCheck('isolation', isolation.ok, isolation),
+      globalCheck('handoff', handoff.ok, handoff),
     ]);
     const aftParity = {
       schema: OBSERVATION_SCHEMA,
@@ -129,6 +147,7 @@ export async function run({ paths, profile, baseline, output }) {
       frontend,
       windows,
       isolation,
+      handoff: handoff.ok ? handoff.evidence : null,
     };
     console.log(JSON.stringify({
       suite: meta.name, run_id: runId, platform: key, passed: local.passed, checks: local.checks,
