@@ -119,11 +119,16 @@ reading and requires no page error.
 Every terminal spec also checks **fit** (`fit` in `terminal-probe.js`): the page must not scroll
 sideways. Visible elements that a clipping container cuts off at the right edge are recorded as
 `clipped` in the evidence, for review rather than failure. On 2026-12-25 all three engines recorded the
-same layout finding: on an iPhone 16 Pro held upright, the home page's "Storage Service Nodes" and
-"Computational Service Nodes" cards reach 413 px on a 393 px screen and are cut off. A separate
-measurement found the home page's hero title white on `rgb(248,250,252)` in the light colour scheme, a
-contrast ratio of 1.05:1 (16.67:1 in the dark scheme). Both are open findings on the production home
-page; changing it moves the Stage 1C baselines.
+same layout finding. On an iPhone 16 Pro held upright, the home page's "Storage Service Nodes" and
+"Computational Service Nodes" cards reached 413 px on a 393 px screen and were cut off: their grid
+forced a 360 px minimum column. A separate measurement found the hero title white on
+`rgb(248,250,252)` in the light colour scheme, a contrast ratio of 1.05:1, because the welcome view
+hard-coded the dark theme's colours. Studio fixed both:
+
+- the grid now uses `minmax(min(360px, 100%), 1fr)`;
+- the welcome view's text colours are theme tokens, keeping the old values as fallbacks.
+
+The hero title now measures 17.06:1 in light and 10.38:1 in dark, and nothing is clipped in any engine.
 
 **Adaptive exploration.** Bombadil's external driver protocol lets PageSim be the driver.
 [`scripts/bombadil/terminal-driver.mjs`](../../scripts/bombadil/terminal-driver.mjs) is a Moore machine
@@ -155,10 +160,19 @@ for, and the run passes only when Bombadil reports PutGet violated.
 document raises. An error that arrives between a main-frame navigation request and the next document's
 commit belongs to the document being torn down. The driver reports it as a teardown error, on stderr
 and as `teardownErrors` in the state, and does not judge it. On 2026-12-25 WebKit, and only WebKit,
-raised such errors on the production pages: a reload that lands while a page is fetching its startup
-assets (`/assets/clm/...`, `/assets/mcard/...`) makes WebKit reject those fetches. Some app code path
-leaves the rejections unhandled, so they reach the page as errors. This happened 37 times on
-`/console/` in one 45-second run. It is an open finding for the app, not a simulator failure.
+raised such errors on the production pages (37 on `/console/` in one 45-second run), when a reload
+landed while a page was fetching its startup assets.
+
+These are not app defects. The app handles those fetches (`hydrateSeedCas` awaits each one inside
+try/catch). A minimal page shows the cause:
+
+- with a fetch awaited inside try/catch and a reload during the transfer, WebKit under Playwright
+  reports 8 page errors, while Chromium and Firefox report none;
+- with the rejection handler attached directly (`.then(onFulfilled, onRejected)`), no engine reports
+  anything;
+- aborting the fetches on `pagehide` does not change WebKit's report.
+
+Classifying them as teardown errors is therefore the fix.
 
 Measured on 2026-12-25 (60-second runs, iPhone 16 Pro, portrait start):
 

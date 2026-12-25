@@ -4,7 +4,8 @@
 // holds the terminal lens's PutGet law and the pointer reading, requires no page error, and requires the
 // page not to scroll sideways. Elements a clipping container cuts off at the right edge are recorded,
 // not failed, in TKN_EVIDENCE_DIR as aft-terminal-app-pages-<engine>.json: they are layout findings to
-// review, and the 2026-12-25 run found the home page's two service-node cards cut off by 20 px on a phone.
+// review. The 2026-12-25 run found the home page's two service-node cards cut off by 20 px on a phone,
+// which Studio then fixed.
 import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
